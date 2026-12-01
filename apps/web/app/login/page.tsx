@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: text(locale, "Log in", "로그인") };
 }
 
-type SearchParams = Promise<{ error?: string; message?: string; next?: string }>;
+type SearchParams = Promise<{ error?: string; message?: string; next?: string; plan?: string }>;
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   const locale = await getLocale();
@@ -25,6 +25,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const next = params.next === "/billing" || params.next === "/dashboard/affiliates" ? params.next : "/dashboard";
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect(next);
+  const plan = next === "/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
+  const signupHref = next === "/billing" ? `/signup?next=/billing${plan ? `&plan=${plan}` : ""}` : "/signup";
 
   return (
     <main className={styles.page}>
@@ -61,7 +63,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           <AuthSubmitButton pendingLabel={tx("Logging in…", "처리 중…")}>{tx("Log in", "로그인")}</AuthSubmitButton>
         </form>
         <p className={styles.switch}>
-          {tx("New to TagWorks?", "처음이신가요?")} <Link href="/signup">{tx("Start free", "무료로 시작하기")}</Link>
+          {tx("New to TagWorks?", "처음이신가요?")} <Link href={signupHref}>{tx("Start free", "무료로 시작하기")}</Link>
         </p>
       </section>
     </main>

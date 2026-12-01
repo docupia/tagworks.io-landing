@@ -9,13 +9,14 @@ import { AuthSubmitButton } from "@/components/auth-submit-button";
 import { createClient } from "@/lib/supabase/server";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { fill, PLANS } from "@/lib/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return { title: text(locale, "Sign up", "회원가입") };
 }
 
-type SearchParams = Promise<{ error?: string }>;
+type SearchParams = Promise<{ error?: string; next?: string; plan?: string }>;
 
 export default async function SignupPage({ searchParams }: { searchParams: SearchParams }) {
   const locale = await getLocale();
@@ -25,6 +26,10 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   if (data.user) redirect("/dashboard");
 
   const params = await searchParams;
+  // Visitors who picked a paid plan on the pricing cards continue to billing after sign-up.
+  const next = params.next === "/billing" ? "/billing" : "/dashboard";
+  const plan = next === "/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
+  const loginHref = next === "/billing" ? `/login?next=/billing${plan ? `&plan=${plan}` : ""}` : "/login";
 
   return (
     <main className={styles.page}>
@@ -38,23 +43,32 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         <p className={styles.eyebrow}>{tx("Create account", "계정 만들기")}</p>
         <h1 className={styles.title}>{tx("Ready to publish your first page?", "첫 페이지를 올려볼까요?")}</h1>
         <p className={styles.description}>{tx("Create an account, upload HTML, and get a permanent link right away.", "계정을 만들고 HTML을 업로드하면 바로 고정 링크가 생깁니다.")}</p>
+        {plan ? (
+          <p className={styles.notice}>
+            {fill(tx("Create your account to continue with {plan}.", "계정을 만들면 {plan} 요금제 구독으로 이어집니다."), { plan: PLANS[plan].name })}
+          </p>
+        ) : null}
         {params.error ? <p className={styles.error}>{params.error}</p> : null}
         <form action={signInWithGoogle}>
           <input type="hidden" name="screen" value="signup" />
-          <input type="hidden" name="next" value="/dashboard" />
+          <input type="hidden" name="next" value={next} />
+          {plan ? <input type="hidden" name="plan" value={plan} /> : null}
           <button type="submit" className={styles.googleButton}>
             {tx("Continue with Google", "Google로 계속하기")}
           </button>
         </form>
 
         <form className={styles.form} action={signUp}>
+          <input type="hidden" name="next" value={next} />
+          {plan ? <input type="hidden" name="plan" value={plan} /> : null}
           <label className={styles.field}>
             {tx("Email", "이메일")}
             <input name="email" type="email" autoComplete="email" required maxLength={254} />
           </label>
           <label className={styles.field}>
             {tx("Password", "비밀번호")}
-            <input name="password" type="password" autoComplete="new-password" minLength={8} required />
+            <input name="password" type="password" autoComplete="new-password" minLength={8} required aria-describedby="password-hint" />
+            <span id="password-hint" className={styles.hint}>{tx("Use at least 8 characters.", "8자 이상 입력해 주세요.")}</span>
           </label>
           <label className={styles.field}>
             {tx("Confirm password", "비밀번호 확인")}
@@ -63,7 +77,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
           <AuthSubmitButton pendingLabel={tx("Creating account…", "처리 중…")}>{tx("Create free account", "무료 계정 만들기")}</AuthSubmitButton>
         </form>
         <p className={styles.switch}>
-          {tx("Already have an account?", "이미 계정이 있나요?")} <Link href="/login">{tx("Log in", "로그인")}</Link>
+          {tx("Already have an account?", "이미 계정이 있나요?")} <Link href={loginHref}>{tx("Log in", "로그인")}</Link>
         </p>
       </section>
     </main>

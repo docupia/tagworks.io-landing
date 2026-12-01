@@ -40,7 +40,7 @@ export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerSt
     if (viewer.kind === "guest") {
       return id === "free"
         ? <Link className={`${styles.action} ${styles.secondary}`} href="/signup">{tx("Start free", "무료로 시작하기")}</Link>
-        : <Link className={styles.action} href="/login?next=/billing">{tx("Log in to subscribe", "로그인하고 구독")}</Link>;
+        : <Link className={styles.action} href={`/login?next=/billing&plan=${id}`}>{tx("Log in to subscribe", "로그인하고 구독")}</Link>;
     }
     const current = viewer.plan === id && (id === "free" || viewer.interval === interval);
     if (current) return <span className={`${styles.action} ${styles.secondary}`} aria-current="true">{tx("Current plan", "현재 플랜")}</span>;

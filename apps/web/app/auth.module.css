@@ -179,3 +179,9 @@
 .wideCard {
   width: min(100%, 560px);
 }
+
+.hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
