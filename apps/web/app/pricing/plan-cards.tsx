@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PayPalCheckoutButton } from "@/app/components/paypal-checkout-button";
-import { text, type Locale } from "@/lib/i18n";
+import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
 import { fill, formatBytes, PLANS, PUBLIC_PLAN_IDS, type BillingInterval, type PlanId } from "@/lib/plans";
 import styles from "./pricing.module.css";
 
@@ -17,6 +17,7 @@ export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerSt
   const [interval, setInterval] = useState<BillingInterval>(
     viewer.kind === "member" && viewer.interval === "year" ? "year" : "month",
   );
+  const number = new Intl.NumberFormat(LOCALE_TAGS[locale]);
 
   const features = (id: PlanId) => {
     const plan = PLANS[id];
@@ -88,6 +89,9 @@ export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerSt
               <ul className={styles.features}>
                 {features(id).map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
+              <p className={styles.viewNote}>
+                {fill(tx("Includes {n} page views a month. Your page stays online if you go over.", "월 {n}회 조회까지 포함돼요. 넘어도 페이지는 계속 열려요."), { n: number.format(plan.monthlyViews) })}
+              </p>
               {action(id)}
             </article>
           );

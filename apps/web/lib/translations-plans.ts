@@ -189,6 +189,12 @@ export const PLAN_TRANSLATIONS: Record<string, Translation> = {
   "Custom plan inquiries": ["カスタムプランのお問い合わせ", "Consultas de plan personalizado", "Anfragen für individuelle Tarife", "定制套餐咨询"],
   "No inquiries yet.": ["まだお問い合わせはありません。", "Aún no hay consultas.", "Noch keine Anfragen.", "暂无咨询。"],
   "{n} links": ["リンク{n}件", "{n} enlaces", "{n} Links", "{n} 个链接"],
+  "Includes {n} page views a month. Your page stays online if you go over.": [
+    "月{n}回の閲覧まで含まれます。超えてもページは公開されたままです。",
+    "Incluye {n} visitas al mes. Si las superas, tu página sigue en línea.",
+    "Enthält {n} Seitenaufrufe pro Monat. Auch darüber hinaus bleibt deine Seite online.",
+    "每月包含 {n} 次浏览。超出后页面仍会保持在线。",
+  ],
   "up to {n} views a month": ["月最大{n}回の閲覧", "hasta {n} visitas al mes", "bis zu {n} Aufrufe pro Monat", "每月最多 {n} 次浏览"],
   "Status": ["ステータス", "Estado", "Status", "状态"],
   "Note": ["メモ", "Nota", "Notiz", "备注"],

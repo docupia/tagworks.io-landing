@@ -146,6 +146,18 @@
   font-weight: 900;
 }
 
+/* Monthly view allowance, shown right above each plan's button. */
+.viewNote {
+  margin: auto 0 12px;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.viewNote + .action {
+  margin-top: 0;
+}
+
 .action,
 .paypalButton {
   display: flex;
