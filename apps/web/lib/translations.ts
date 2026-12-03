@@ -249,6 +249,8 @@ const translations: Record<string, Translation> = {
   "Create an account, upload HTML, and get a permanent link right away.": ["アカウントを作成してHTMLをアップロードすれば、固定リンクがすぐに作成されます。", "Crea una cuenta, sube HTML y obtén un enlace permanente al instante.", "Konto erstellen, HTML hochladen und sofort einen dauerhaften Link erhalten.", "创建账户并上传 HTML，即可立即获得固定链接。"],
   "Confirm password": ["パスワード確認", "Confirmar contraseña", "Passwort bestätigen", "确认密码"],
   "Creating account…": ["アカウント作成中…", "Creando cuenta…", "Konto wird erstellt…", "正在创建账户…"],
+  "Show": ["表示", "Mostrar", "Anzeigen", "显示"],
+  "Hide": ["非表示", "Ocultar", "Verbergen", "隐藏"],
   "Use at least 8 characters.": ["8文字以上で入力してください。", "Usa al menos 8 caracteres.", "Mindestens 8 Zeichen verwenden.", "请至少输入 8 个字符。"],
   "Create your account to continue with {plan}.": ["アカウントを作成すると、{plan}プランの申し込みに進みます。", "Crea tu cuenta para continuar con {plan}.", "Erstelle dein Konto, um mit {plan} fortzufahren.", "创建账户后即可继续订阅 {plan}。"],
   "Create free account": ["無料アカウントを作成", "Crear cuenta gratis", "Kostenloses Konto erstellen", "创建免费账户"],

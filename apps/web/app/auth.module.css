@@ -76,6 +76,42 @@
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13);
 }
 
+.passwordWrap {
+  position: relative;
+  display: grid;
+}
+
+.passwordWrap input {
+  padding-right: 92px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  min-width: 72px;
+  min-height: 36px;
+  padding: 0 10px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  color: var(--ink);
+}
+
+.passwordToggle:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 1px;
+}
+
 .googleButton {
   width: 100%;
   min-height: 46px;

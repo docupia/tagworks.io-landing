@@ -6,6 +6,7 @@ import { signUp, signInWithGoogle } from "@/app/auth-actions";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import styles from "@/app/auth.module.css";
 import { AuthSubmitButton } from "@/components/auth-submit-button";
+import { PasswordField } from "@/components/password-field";
 import { createClient } from "@/lib/supabase/server";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -65,15 +66,22 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
             {tx("Email", "이메일")}
             <input name="email" type="email" autoComplete="email" required maxLength={254} />
           </label>
-          <label className={styles.field}>
-            {tx("Password", "비밀번호")}
-            <input name="password" type="password" autoComplete="new-password" minLength={8} required aria-describedby="password-hint" />
-            <span id="password-hint" className={styles.hint}>{tx("Use at least 8 characters.", "8자 이상 입력해 주세요.")}</span>
-          </label>
-          <label className={styles.field}>
-            {tx("Confirm password", "비밀번호 확인")}
-            <input name="passwordConfirm" type="password" autoComplete="new-password" minLength={8} required />
-          </label>
+          <PasswordField
+            id="signup-password"
+            name="password"
+            label={tx("Password", "비밀번호")}
+            showLabel={tx("Show", "표시")}
+            hideLabel={tx("Hide", "숨기기")}
+            hint={tx("Use at least 8 characters.", "8자 이상 입력해 주세요.")}
+            hintId="password-hint"
+          />
+          <PasswordField
+            id="signup-password-confirm"
+            name="passwordConfirm"
+            label={tx("Confirm password", "비밀번호 확인")}
+            showLabel={tx("Show", "표시")}
+            hideLabel={tx("Hide", "숨기기")}
+          />
           <AuthSubmitButton pendingLabel={tx("Creating account…", "처리 중…")}>{tx("Create free account", "무료 계정 만들기")}</AuthSubmitButton>
         </form>
         <p className={styles.switch}>
