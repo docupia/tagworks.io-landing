@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { BLOG_POSTS } from "../lib/blog-posts";
+import { BLOG_POSTS, CHATGPT_GUIDE_EXAMPLE_URL } from "../lib/blog-posts";
 import { blogPostJsonLd, jsonLd, relatedPosts } from "../lib/blog";
 
 const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
@@ -55,5 +55,16 @@ test("FAQPage JSON-LD covers every visible FAQ item", () => {
       .find((item) => item["@type"] === "FAQPage");
     assert.ok(faqPage?.mainEntity, `${post.slug} is missing FAQPage`);
     assert.deepEqual(faqPage.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), post.faq);
+  }
+});
+
+test("the ChatGPT guide links to a published example only when its URL is set", () => {
+  const post = BLOG_POSTS.find((item) => item.slug === "host-chatgpt-html");
+  assert.ok(post);
+  if (CHATGPT_GUIDE_EXAMPLE_URL) {
+    assert.match(CHATGPT_GUIDE_EXAMPLE_URL, /^https:\/\//, "example URL must be an https:// link");
+    assert.ok(post.body.includes(`href="${CHATGPT_GUIDE_EXAMPLE_URL}"`), "guide must link to the example");
+  } else {
+    assert.doesNotMatch(post.body, /View a published example/, "no example link while the URL is empty");
   }
 });
