@@ -44,6 +44,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         <p className={styles.eyebrow}>{tx("Create account", "계정 만들기")}</p>
         <h1 className={styles.title}>{tx("Ready to publish your first page?", "첫 페이지를 올려볼까요?")}</h1>
         <p className={styles.description}>{tx("Create an account, upload HTML, and get a permanent link right away.", "계정을 만들고 HTML을 업로드하면 바로 고정 링크가 생깁니다.")}</p>
+        {plan ? null : (
+          <p className={styles.freeNote}>{tx("Publish your first page free. No card required.", "첫 페이지는 무료로 발행할 수 있어요. 카드 등록도 필요 없어요.")}</p>
+        )}
         {plan ? (
           <p className={styles.notice}>
             {fill(tx("Create your account to continue with {plan}.", "계정을 만들면 {plan} 요금제 구독으로 이어집니다."), { plan: PLANS[plan].name })}

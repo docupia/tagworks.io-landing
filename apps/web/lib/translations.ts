@@ -247,6 +247,7 @@ const translations: Record<string, Translation> = {
   "New to TagWorks?": ["TagWorksは初めてですか？", "¿Primera vez en TagWorks?", "Neu bei TagWorks?", "第一次使用 TagWorks？"],
   "Ready to publish your first page?": ["最初のページを公開しませんか？", "¿Listo para publicar tu primera página?", "Bereit für deine erste Seite?", "准备发布第一个页面了吗？"],
   "Create an account, upload HTML, and get a permanent link right away.": ["アカウントを作成してHTMLをアップロードすれば、固定リンクがすぐに作成されます。", "Crea una cuenta, sube HTML y obtén un enlace permanente al instante.", "Konto erstellen, HTML hochladen und sofort einen dauerhaften Link erhalten.", "创建账户并上传 HTML，即可立即获得固定链接。"],
+  "Publish your first page free. No card required.": ["最初のページは無料で公開できます。カード登録も不要です。", "Publica tu primera página gratis. Sin tarjeta.", "Veröffentliche deine erste Seite kostenlos. Keine Karte nötig.", "第一个页面可免费发布，无需绑卡。"],
   "Confirm password": ["パスワード確認", "Confirmar contraseña", "Passwort bestätigen", "确认密码"],
   "Creating account…": ["アカウント作成中…", "Creando cuenta…", "Konto wird erstellt…", "正在创建账户…"],
   "Show": ["表示", "Mostrar", "Anzeigen", "显示"],

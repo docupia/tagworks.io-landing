@@ -47,6 +47,14 @@
   line-height: 1.7;
 }
 
+.freeNote {
+  margin: -14px 0 22px;
+  color: var(--olive);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
 .form {
   display: grid;
   gap: 16px;
