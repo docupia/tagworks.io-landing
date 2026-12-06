@@ -254,6 +254,7 @@ const translations: Record<string, Translation> = {
   "Hide": ["非表示", "Ocultar", "Verbergen", "隐藏"],
   "Use at least 8 characters.": ["8文字以上で入力してください。", "Usa al menos 8 caracteres.", "Mindestens 8 Zeichen verwenden.", "请至少输入 8 个字符。"],
   "Create your account to continue with {plan}.": ["アカウントを作成すると、{plan}プランの申し込みに進みます。", "Crea tu cuenta para continuar con {plan}.", "Erstelle dein Konto, um mit {plan} fortzufahren.", "创建账户后即可继续订阅 {plan}。"],
+  "After you create your account, add your PayPal email to join the affiliate program.": ["アカウントを作成したら、PayPalメールを登録してアフィリエイトに参加できます。", "Después de crear tu cuenta, registra tu correo de PayPal para unirte al programa de afiliados.", "Nachdem du dein Konto erstellt hast, trage deine PayPal-Adresse ein, um am Partnerprogramm teilzunehmen.", "创建账户后，填写 PayPal 邮箱即可加入推广计划。"],
   "Create free account": ["無料アカウントを作成", "Crear cuenta gratis", "Kostenloses Konto erstellen", "创建免费账户"],
   "Already have an account?": ["すでにアカウントをお持ちですか？", "¿Ya tienes una cuenta?", "Du hast bereits ein Konto?", "已有账户？"],
   "Enter your email and password.": ["メールとパスワードを入力してください。", "Introduce tu correo y contraseña.", "Gib E-Mail und Passwort ein.", "请输入邮箱和密码。"],

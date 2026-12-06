@@ -12,6 +12,7 @@ export const copy: Record<Locale, readonly string[]> = {
     "Know how payouts work.", "Revenue and refunds", "Revenue and commissions follow UTC calendar months and include refunds. Negative commissions carry forward and offset future commissions.",
     "Manual PayPal payouts", "The operator reviews the payable balance, pays manually through PayPal, and records the transaction reference. View payment records on your affiliate dashboard.",
     "Introduce TagWorks in your next piece of content.", "Add your PayPal email to get started ↗", "Commission & payouts",
+    "Create an account to join", "Already a member?", "Log in to join",
   ],
   ko: [
     "첫 실적이 만드는, 오래가는 보상.", "HTML을 공개 URL로 바꾸는 TagWorks를 소개하세요. 맞춤 프로필이나 제품 링크를 모은 랜딩 페이지로 시작해 보세요.",
@@ -24,6 +25,7 @@ export const copy: Record<Locale, readonly string[]> = {
     "수당과 지급 방식", "매출과 환불", "UTC 월 기준으로 매출과 수당을 계산하고 환불을 반영합니다. 마이너스 수당은 이월하여 이후 수당에서 상계합니다.",
     "PayPal 수동 지급", "운영자가 지급 가능 잔액을 확인해 PayPal로 수동 지급하고 거래 번호를 기록합니다. 지급 내역은 어필리에이트 대시보드에서 확인할 수 있습니다.",
     "다음 콘텐츠에서 TagWorks를 소개하세요.", "PayPal 이메일 등록하고 시작하기 ↗", "수당과 지급",
+    "계정 만들고 참여하기", "이미 회원이신가요?", "로그인하고 참여하기",
   ],
   ja: [
     "最初の売上が、長く続く報酬に。", "HTMLを公開URLに変えるTagWorksを紹介しましょう。プロフィールページや商品リンクをまとめたランディングページから始められます。",
@@ -36,6 +38,7 @@ export const copy: Record<Locale, readonly string[]> = {
     "報酬と支払いについて", "売上と返金", "売上と報酬はUTCの暦月で集計し、返金を反映します。マイナス報酬は繰り越し、今後の報酬と相殺します。",
     "PayPalでの手動支払い", "運営者が支払可能残高を確認し、PayPalで手動送金して取引番号を記録します。支払履歴はアフィリエイト画面で確認できます。",
     "次のコンテンツでTagWorksを紹介しましょう。", "PayPalメールを登録して始める ↗", "報酬と支払い",
+    "アカウントを作成して参加", "すでに会員の方は", "ログインして参加",
   ],
   es: [
     "Tu primera venta. Una recompensa duradera.", "Presenta TagWorks, donde el HTML se convierte en una URL pública. Empieza con un perfil personalizado o una página que reúna enlaces a productos.",
@@ -48,6 +51,7 @@ export const copy: Record<Locale, readonly string[]> = {
     "Cómo funcionan los pagos", "Ingresos y reembolsos", "Los ingresos y las comisiones se calculan por mes natural en UTC e incluyen los reembolsos. Las comisiones negativas se arrastran y se compensan con futuras comisiones.",
     "Pagos manuales por PayPal", "El operador revisa el saldo pagadero, envía el pago manualmente por PayPal y registra la referencia. Consulta los pagos en tu panel de afiliados.",
     "Presenta TagWorks en tu próximo contenido.", "Registra tu correo de PayPal para empezar ↗", "Comisiones y pagos",
+    "Crea una cuenta para unirte", "¿Ya eres miembro?", "Inicia sesión para unirte",
   ],
   de: [
     "Dein erster Verkauf. Eine dauerhafte Belohnung.", "Stelle TagWorks vor: Hier wird HTML zu einer öffentlichen URL. Beginne mit einem individuellen Profil oder einer Landingpage mit Produktlinks.",
@@ -60,6 +64,7 @@ export const copy: Record<Locale, readonly string[]> = {
     "So funktionieren Auszahlungen", "Umsatz und Rückerstattungen", "Umsatz und Provision werden nach UTC-Kalendermonaten berechnet und um Rückerstattungen korrigiert. Negative Provision wird vorgetragen und mit späteren Provisionen verrechnet.",
     "Manuelle PayPal-Auszahlungen", "Der Betreiber prüft das auszahlbare Guthaben, zahlt manuell per PayPal und erfasst die Transaktionsnummer. Zahlungsnachweise findest du im Partner-Dashboard.",
     "Stelle TagWorks in deinem nächsten Beitrag vor.", "PayPal-Adresse eintragen und starten ↗", "Provision und Auszahlung",
+    "Konto erstellen und teilnehmen", "Schon Mitglied?", "Anmelden und teilnehmen",
   ],
   zh: [
     "首笔业绩，长久回报。", "向大家介绍将 HTML 转为公开网址的 TagWorks。从个性化主页或汇集产品链接的落地页开始。",
@@ -72,5 +77,6 @@ export const copy: Record<Locale, readonly string[]> = {
     "了解结算方式", "收入与退款", "收入和佣金按 UTC 自然月统计，并计入退款。负佣金余额结转至后续月份，与未来佣金抵扣。",
     "PayPal 人工付款", "运营方核对可支付余额后，通过 PayPal 人工付款并记录交易编号。可在推广伙伴后台查看付款记录。",
     "在下一篇内容中介绍 TagWorks。", "填写 PayPal 邮箱，立即开始 ↗", "佣金与付款",
+    "创建账户并加入", "已经是会员？", "登录后加入",
   ],
 };

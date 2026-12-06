@@ -27,10 +27,17 @@ const chosenPlan = (formData: FormData) => {
   return plan === "starter" || plan === "pro" ? plan : null;
 };
 
-/** Sign-up screen path that keeps the billing destination and chosen plan. */
+/** Sign-up screen path that keeps the billing or affiliate destination and chosen plan. */
 const signupPath = (next: string, plan: string | null) => {
+  if (next === "/dashboard/affiliates") return "/signup?next=%2Fdashboard%2Faffiliates";
   if (next !== "/billing") return "/signup";
   return `/signup?next=/billing${plan ? `&plan=${plan}` : ""}`;
+};
+
+/** Google sign-in flow name stored in a cookie so the callback knows where to continue. */
+const googleFlow = (next: string, fromSignup: boolean) => {
+  if (fromSignup) return next === "/billing" ? "signup-billing" : next === "/dashboard/affiliates" ? "signup-affiliates" : "signup";
+  return next === "/billing" ? "billing" : next === "/dashboard/affiliates" ? "affiliates" : "login";
 };
 
 export async function signInWithGoogle(formData: FormData) {
@@ -50,7 +57,7 @@ export async function signInWithGoogle(formData: FormData) {
     redirect(withMessage(path, "error", text(locale, "Could not start Google sign-in.", "Google 로그인을 시작하지 못했습니다.")));
   }
 
-  (await cookies()).set("tagworks-google-flow", fromSignup ? (next === "/billing" ? "signup-billing" : "signup") : next === "/billing" ? "billing" : next === "/dashboard/affiliates" ? "affiliates" : "login", {
+  (await cookies()).set("tagworks-google-flow", googleFlow(next, fromSignup), {
     httpOnly: true,
     secure: callback.protocol === "https:",
     sameSite: "lax",
@@ -88,7 +95,7 @@ export async function signUp(formData: FormData) {
   const email = field(formData, "email").toLowerCase();
   const password = field(formData, "password");
   const passwordConfirm = field(formData, "passwordConfirm");
-  const next = safeNext(formData) === "/billing" ? "/billing" : "/dashboard";
+  const next = safeNext(formData);
   const retryPath = signupPath(next, chosenPlan(formData));
 
   if (!email || email.length > 254) {
@@ -132,7 +139,7 @@ export async function signUp(formData: FormData) {
 
   redirect(
     withMessage(
-      next === "/billing" ? "/login?next=/billing" : "/login",
+      next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`,
       "message",
       tx("We sent a confirmation email. Open its link, then log in.", "확인 이메일을 보냈습니다. 이메일의 링크를 연 뒤 로그인해 주세요."),
     ),

@@ -3,11 +3,23 @@ import { getLocale } from "@/lib/i18n-server";
 import { copy } from "./copy";
 import styles from "./page.module.css";
 
-const joinUrl = "/login?next=%2Fdashboard%2Faffiliates";
+const dashboardUrl = "/dashboard/affiliates";
+const signupUrl = "/signup?next=%2Fdashboard%2Faffiliates";
+const loginUrl = "/login?next=%2Fdashboard%2Faffiliates";
 
-export async function AffiliateSection() {
+export async function AffiliateSection({ signedIn = false }: { signedIn?: boolean }) {
   const locale = await getLocale();
   const c = copy[locale];
+  // Signed-in members go straight to the dashboard. New visitors start by creating an
+  // account, with the member login right beside it.
+  const join = (memberLabel: string) => signedIn ? (
+    <Link className="button button-primary" href={dashboardUrl}>{memberLabel}</Link>
+  ) : (
+    <div className={styles.joinActions}>
+      <Link className="button button-primary" href={signupUrl}>{c[23]}</Link>
+      <p>{c[24]} <Link href={loginUrl}>{c[25]}</Link></p>
+    </div>
+  );
   return (
     <section id="affiliates" className={styles.page} aria-labelledby="affiliate-title">
       <div className={styles.hero}>
@@ -15,7 +27,7 @@ export async function AffiliateSection() {
           <p>TAGWORKS AFFILIATE</p>
           <h2 id="affiliate-title">{c[0]}</h2>
           <p>{c[1]}</p>
-          <Link className="button button-primary" href={joinUrl}>{c[2]}</Link>
+          {join(c[2])}
           <p>{c[3]}</p>
         </header>
         <aside className={styles.ticket}>
@@ -36,7 +48,7 @@ export async function AffiliateSection() {
         <details open><summary>{c[16]}</summary><p>{c[17]}</p></details>
         <details><summary>{c[18]}</summary><p>{c[19]}</p></details>
       </section>
-      <footer><h3>{c[20]}</h3><Link className="button button-primary" href={joinUrl}>{c[21]}</Link></footer>
+      <footer><h3>{c[20]}</h3>{join(c[21])}</footer>
     </section>
   );
 }

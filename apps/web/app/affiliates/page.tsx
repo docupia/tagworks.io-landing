@@ -13,7 +13,7 @@ export default async function AffiliatesPage() {
   return (
     <div className={styles.page}>
       <SiteHeader locale={locale} member={user ? user.email ?? "Member" : undefined} current="affiliates" />
-      <main id="main"><AffiliateSection /></main>
+      <main id="main"><AffiliateSection signedIn={Boolean(user)} /></main>
       <SiteFooter locale={locale} />
     </div>
   );
