@@ -42,9 +42,14 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         </Link>
         <LanguageSwitcher locale={locale} />
         </div>
-        <p className={styles.eyebrow}>{tx("Create account", "계정 만들기")}</p>
-        <h1 className={styles.title}>{tx("Ready to publish your first page?", "첫 페이지를 올려볼까요?")}</h1>
-        <p className={styles.description}>{tx("Create an account, upload HTML, and get a permanent link right away.", "계정을 만들고 HTML을 업로드하면 바로 고정 링크가 생깁니다.")}</p>
+        <p className={`${styles.eyebrow} ${styles.hideOnCompact}`}>{tx("Create account", "계정 만들기")}</p>
+        {/* On short mobile screens the intro collapses to one title line plus the free note,
+            so the email fields and the "Create free account" button stay within the first screen. */}
+        <h1 className={styles.title}>
+          <span className={plan ? undefined : styles.hideOnCompact}>{tx("Ready to publish your first page?", "첫 페이지를 올려볼까요?")}</span>
+          {plan ? null : <span className={styles.showOnCompact}>{tx("Create your free account", "무료 계정 만들기")}</span>}
+        </h1>
+        <p className={`${styles.description} ${styles.hideOnCompact}`}>{tx("Create an account, upload HTML, and get a permanent link right away.", "계정을 만들고 HTML을 업로드하면 바로 고정 링크가 생깁니다.")}</p>
         {plan ? null : (
           <p className={styles.freeNote}>{tx("Publish your first page free. No card required.", "첫 페이지는 무료로 발행할 수 있어요. 카드 등록도 필요 없어요.")}</p>
         )}
