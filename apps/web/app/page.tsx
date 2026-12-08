@@ -142,7 +142,10 @@ export default async function HomePage({ searchParams }: {
               <dd><code>POST https://tagworks.io/api/v1/deploy</code></dd>
             </dl>
             <p>{tx("Both require a personal API key. Sign in to create one under Dashboard → API & MCP.", "두 기능 모두 개인 API 키가 필요합니다. 로그인 후 대시보드 → API & MCP에서 키를 발급할 수 있습니다.")}</p>
-            <Link prefetch={false} className={styles.textLink} href="/login?next=%2Fdashboard%2Fapi-keys">{tx("Log in to manage API keys", "로그인하여 API 키 관리")}</Link>
+            <div className={styles.apiLinks}>
+              <Link prefetch={false} className={styles.textLink} href="/login?next=%2Fdashboard%2Fapi-keys">{tx("Log in to manage API keys", "로그인하여 API 키 관리")}</Link>
+              <Link prefetch={false} className={styles.textLink} href="/blog/publish-html-from-claude-code-and-cursor">{tx("See setup for Claude Code and Cursor", "Claude Code·Cursor 설정 방법 보기")}</Link>
+            </div>
           </div>
         </section>
 

@@ -467,6 +467,7 @@ const translations: Record<string, Translation> = {
   "HTML publishing API": ["HTML公開API", "API de publicación HTML", "HTML-Veröffentlichungs-API", "HTML 发布 API"],
   "Both require a personal API key. Sign in to create one under Dashboard → API & MCP.": ["どちらも個人APIキーが必要です。ログインして「API & MCP」から作成してください。", "Ambos requieren una clave API personal. Inicia sesión y créala en API & MCP.", "Beide benötigen einen persönlichen API-Schlüssel. Melde dich an und erstelle ihn unter API & MCP.", "两者都需要个人 API 密钥。请登录后在“API & MCP”中创建。"],
   "Log in to manage API keys": ["ログインしてAPIキーを管理", "Inicia sesión para gestionar claves API", "Anmelden, um API-Schlüssel zu verwalten", "登录以管理 API 密钥"],
+  "See setup for Claude Code and Cursor": ["Claude CodeとCursorの設定方法を見る", "Ver la configuración para Claude Code y Cursor", "Einrichtung für Claude Code und Cursor ansehen", "查看 Claude Code 和 Cursor 的设置方法"],
   "Groups visits by the first query parameter value when present, otherwise by inbound source.": ["最初のクエリパラメータ値があればその値で、なければ流入元で訪問をまとめます。", "Agrupa las visitas por el valor del primer parámetro de consulta si existe; si no, por origen.", "Gruppiert Besuche nach dem ersten Query-Parameter, sonst nach Besucherquelle.", "若有首个查询参数值则按其分组，否则按访问来源分组。"],
   "Edit published page": ["公開ページを編集", "Editar página publicada", "Veröffentlichte Seite bearbeiten", "编辑已发布页面"],
   "This page has used all 3 revisions.": ["このページは3回の修正をすべて使用しました。", "Esta página ya usó sus 3 revisiones.", "Diese Seite hat alle 3 Überarbeitungen verbraucht.", "此页面已用完 3 次修改机会。"],

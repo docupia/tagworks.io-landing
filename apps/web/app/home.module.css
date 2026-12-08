@@ -377,6 +377,12 @@
   color: var(--tw-accent-ink);
 }
 
+.apiLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
 /* Pricing (shared component, styled through the tokens above) */
 .band :global(#pricing) {
   width: min(1160px, calc(100% - 40px));
