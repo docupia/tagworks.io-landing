@@ -33,7 +33,7 @@ export default async function BillingPage({
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/hosting/billing");
+  if (!user) redirect("/account/login?next=/hosting/billing");
 
   const account = await getReconciledAccountPlan(user.id);
   const viewer = await viewerState(user.id);

@@ -1,6 +1,7 @@
 import { BrandMark } from "@/components/marketing/brand-mark";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { carriedDestination } from "@/lib/auth-destinations";
 import { redirect } from "next/navigation";
 import { signIn, signInWithGoogle } from "@/app/auth-actions";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
@@ -22,11 +23,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const supabase = await createClient();
   const params = await searchParams;
-  const next = params.next === "/hosting/billing" || params.next === "/hosting/dashboard/affiliates" ? params.next : "/hosting/dashboard";
+  const next = carriedDestination(params.next);
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect(next);
   const plan = next === "/hosting/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
-  const signupHref = next === "/hosting/billing" ? `/signup?next=/billing${plan ? `&plan=${plan}` : ""}` : "/signup";
+  const signupHref = next === "/hosting/billing"
+    ? `/account/signup?next=/hosting/billing${plan ? `&plan=${plan}` : ""}`
+    : next === "/account" ? "/account/signup?next=%2Faccount" : "/account/signup";
 
   return (
     <main className={styles.page}>

@@ -5,13 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { getPublicUsername } from "@/lib/public-username";
 import { getLocale } from "@/lib/i18n-server";
 import { savePublicUsername } from "./actions";
-import styles from "../dashboard.module.css";
+import styles from "@/app/hosting/dashboard/dashboard.module.css";
 
 export default async function ProfilePage({ searchParams }: {
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const locale = await getLocale();
   const labels = {
     en: ["Public username", "3–30 characters: lowercase letters, numbers and hyphens. Start with a letter. Previous names remain reserved to your account.", "Save", "This username is unavailable.", "Invalid username.", "Saved."],
@@ -24,7 +24,7 @@ export default async function ProfilePage({ searchParams }: {
   const username = await getPublicUsername(user.id);
   const params = await searchParams;
   return <main className={styles.main}>
-    <Link className={styles.backLink} href="/hosting/dashboard">← {text(locale, "My pages", "내 페이지")}</Link>
+    <Link className={styles.backLink} href="/account">← {text(locale, "My account", "내 계정")}</Link>
     <h1>{labels[0]}</h1>
     <p>{labels[1]}</p>
     {params.error ? <p className={styles.error} role="alert">{params.error === "taken" ? labels[3] : labels[4]}</p> : null}

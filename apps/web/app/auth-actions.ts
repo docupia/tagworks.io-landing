@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { attachReferral } from "@/lib/affiliates";
+import { carriedDestination, googleFlowName } from "@/lib/auth-destinations";
 import { getSiteUrl } from "@/lib/env";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -18,7 +19,7 @@ const withMessage = (path: string, key: "error" | "message", message: string) =>
 
 const safeNext = (formData: FormData) => {
   const next = field(formData, "next");
-  return ["/hosting/billing", "/hosting/dashboard/affiliates"].includes(next) ? next : "/hosting/dashboard";
+  return carriedDestination(next);
 };
 
 /** The paid plan a visitor picked on the pricing cards before signing up, if any. */
@@ -29,16 +30,14 @@ const chosenPlan = (formData: FormData) => {
 
 /** Sign-up screen path that keeps the billing or affiliate destination and chosen plan. */
 const signupPath = (next: string, plan: string | null) => {
-  if (next === "/hosting/dashboard/affiliates") return "/signup?next=%2Fhosting%2Fdashboard%2Fhosting%2Faffiliates";
-  if (next !== "/hosting/billing") return "/signup";
-  return `/signup?next=/billing${plan ? `&plan=${plan}` : ""}`;
+  if (next === "/hosting/dashboard/affiliates") return "/account/signup?next=%2Fhosting%2Fdashboard%2Faffiliates";
+  if (next === "/account") return "/account/signup?next=%2Faccount";
+  if (next !== "/hosting/billing") return "/account/signup";
+  return `/account/signup?next=/hosting/billing${plan ? `&plan=${plan}` : ""}`;
 };
 
 /** Google sign-in flow name stored in a cookie so the callback knows where to continue. */
-const googleFlow = (next: string, fromSignup: boolean) => {
-  if (fromSignup) return next === "/hosting/billing" ? "signup-billing" : next === "/hosting/dashboard/affiliates" ? "signup-affiliates" : "signup";
-  return next === "/hosting/billing" ? "billing" : next === "/hosting/dashboard/affiliates" ? "affiliates" : "login";
-};
+const googleFlow = (next: string, fromSignup: boolean) => googleFlowName(next, fromSignup);
 
 export async function signInWithGoogle(formData: FormData) {
   const locale = await getLocale();
@@ -53,7 +52,7 @@ export async function signInWithGoogle(formData: FormData) {
   });
 
   if (error || !data.url) {
-    const path = fromSignup ? signupPath(next, chosenPlan(formData)) : `/login?next=${encodeURIComponent(next)}`;
+    const path = fromSignup ? signupPath(next, chosenPlan(formData)) : `/account/login?next=${encodeURIComponent(next)}`;
     redirect(withMessage(path, "error", text(locale, "Could not start Google sign-in.", "Google 로그인을 시작하지 못했습니다.")));
   }
 
@@ -73,7 +72,7 @@ export async function signIn(formData: FormData) {
   const email = field(formData, "email").toLowerCase();
   const password = field(formData, "password");
   const next = safeNext(formData);
-  const loginPath = next === "/hosting/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`;
+  const loginPath = next === "/hosting/dashboard" ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`;
 
   if (!email || !password) {
     redirect(withMessage(loginPath, "error", tx("Enter your email and password.", "이메일과 비밀번호를 입력해 주세요.")));
@@ -139,7 +138,7 @@ export async function signUp(formData: FormData) {
 
   redirect(
     withMessage(
-      next === "/hosting/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`,
+      next === "/hosting/dashboard" ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`,
       "message",
       tx("We sent a confirmation email. Open its link, then log in.", "확인 이메일을 보냈습니다. 이메일의 링크를 연 뒤 로그인해 주세요."),
     ),

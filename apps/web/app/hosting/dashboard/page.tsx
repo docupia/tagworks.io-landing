@@ -59,7 +59,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   // Applies any plan change first so the list shows what is live right now.
   const account = await getReconciledAccountPlan(user.id);
   const { limits } = account;
@@ -102,7 +102,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <p className={styles.usernameRow}>
               <span>{tx("Public username", "공개 사용자명")}</span>
               <strong>{publicUsername ? `@${publicUsername}` : tx("Not set", "미설정")}</strong>
-              <Link href="/hosting/dashboard/profile">{publicUsername ? tx("Change", "변경") : tx("Set up", "설정")}</Link>
+              <Link href="/account/profile">{publicUsername ? tx("Change", "변경") : tx("Set up", "설정")}</Link>
             </p>
           </div>
           <Link className={styles.primaryButton} href="/hosting/pages/new">{tx("Upload new HTML", "새 HTML 업로드")}</Link>

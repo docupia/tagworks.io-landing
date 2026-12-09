@@ -24,7 +24,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const percent = new Intl.NumberFormat(LOCALE_TAGS[locale], { maximumFractionDigits: 1 });
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
 
   const account = await getAccountPlan(user.id);
   const full = account.limits.analytics === "full";

@@ -1,6 +1,7 @@
 import { BrandMark } from "@/components/marketing/brand-mark";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { carriedDestination } from "@/lib/auth-destinations";
 import { redirect } from "next/navigation";
 import { signUp, signInWithGoogle } from "@/app/auth-actions";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
@@ -25,13 +26,13 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   // Visitors who picked a paid plan on the pricing cards continue to billing after sign-up;
   // visitors from the affiliate page continue to the affiliate dashboard.
-  const next = params.next === "/hosting/billing" || params.next === "/hosting/dashboard/affiliates" ? params.next : "/hosting/dashboard";
+  const next = carriedDestination(params.next);
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect(next);
 
   const plan = next === "/hosting/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
-  const loginHref = next === "/hosting/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
+  const loginHref = next === "/hosting/dashboard" ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
 
   return (
     <main className={styles.page}>

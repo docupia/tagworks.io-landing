@@ -12,7 +12,7 @@ import styles from "./member-shell.module.css";
 
 export async function MemberShell({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const email = user.email ?? "";
@@ -34,7 +34,8 @@ export async function MemberShell({ children }: { children: ReactNode }) {
       />
       <MemberAccountMenu label={tx("Account menu", "계정 메뉴")} initial={(email[0] ?? "?").toUpperCase()}>
         <span className={styles.email}>{email}</span>
-        <Link className={styles.menuItem} href="/hosting/dashboard/profile">{tx("Public username", "공개 사용자명")}</Link>
+        <Link className={styles.menuItem} href="/account">{tx("My account", "내 계정")}</Link>
+        <Link className={styles.menuItem} href="/account/profile">{tx("Public username", "공개 사용자명")}</Link>
         {superAdmin ? <Link className={styles.menuItem} href="/admin">{tx("Admin", "관리자")}</Link> : null}
         <LanguageSwitcher locale={locale} />
         <form action="/auth/signout" method="post">

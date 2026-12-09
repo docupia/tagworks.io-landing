@@ -219,7 +219,7 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
 
   const { data: pageData, error: pageError } = await supabase
     .from("pages")

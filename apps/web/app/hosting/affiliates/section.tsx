@@ -4,8 +4,8 @@ import { copy } from "./copy";
 import styles from "./page.module.css";
 
 const dashboardUrl = "/hosting/dashboard/affiliates";
-const signupUrl = "/signup?next=%2Fhosting%2Fdashboard%2Fhosting%2Faffiliates";
-const loginUrl = "/login?next=%2Fhosting%2Fdashboard%2Fhosting%2Faffiliates";
+const signupUrl = "/account/signup?next=%2Fhosting%2Fdashboard%2Faffiliates";
+const loginUrl = "/account/login?next=%2Fhosting%2Fdashboard%2Faffiliates";
 
 export async function AffiliateSection({ signedIn = false }: { signedIn?: boolean }) {
   const locale = await getLocale();

@@ -82,8 +82,8 @@ export default async function BrandHomePage({ searchParams }: {
             <a href="#works">{tx("Works", "만든 것")}</a>
             <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link>
             {user
-              ? <Link prefetch={false} href="/hosting/dashboard">{tx("My pages", "내 페이지")}</Link>
-              : <Link prefetch={false} href="/login">{tx("Log in", "로그인")}</Link>}
+              ? <Link prefetch={false} href="/account">{tx("My account", "내 계정")}</Link>
+              : <Link prefetch={false} href="/account/login?next=%2Faccount">{tx("Log in", "로그인")}</Link>}
           </nav>
         </div>
       </header>

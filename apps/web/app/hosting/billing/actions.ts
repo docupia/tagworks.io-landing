@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 /** Saves which links stay public when the scheduled plan change takes effect. */
 export async function saveKeptLinks(data: FormData) {
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const account = await getAccountPlan(user.id);
   const target: PlanId = account.pendingPlan ?? "free";
   const ids = data.getAll("keep").map(String).filter((id) => PAGE_ID_PATTERN.test(id));

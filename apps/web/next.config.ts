@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/pricing", destination: "/hosting/pricing", permanent: true },
+      { source: "/login", destination: "/account/login", permanent: true },
+      { source: "/signup", destination: "/account/signup", permanent: true },
+      { source: "/dashboard/profile", destination: "/account/profile", permanent: true },
+      { source: "/hosting/dashboard/profile", destination: "/account/profile", permanent: true },
       { source: "/dashboard", destination: "/hosting/dashboard", permanent: true },
       { source: "/dashboard/:path*", destination: "/hosting/dashboard/:path*", permanent: true },
       { source: "/pages/:path*", destination: "/hosting/pages/:path*", permanent: true },

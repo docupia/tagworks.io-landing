@@ -32,7 +32,7 @@ export function PayPalCheckoutButton({
       });
       const body = await response.json() as { approvalUrl?: string; error?: string };
       if (response.status === 401) {
-        window.location.assign("/login?next=/hosting/billing");
+        window.location.assign("/account/login?next=/hosting/billing");
         return;
       }
       if (!response.ok || !body.approvalUrl) {

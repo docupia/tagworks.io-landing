@@ -1,0 +1,162 @@
+/* Account area (/account): shared by every TagWorks app, so it uses the brand home's calm look. */
+.shell {
+  min-height: 100dvh;
+  background: var(--tw-soft);
+  color: var(--tw-ink);
+}
+
+.inner {
+  width: min(880px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.header {
+  border-bottom: 1px solid var(--tw-line);
+  background: #fff;
+}
+
+.header .inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tw-ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.mark {
+  width: 28px;
+  height: 28px;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-left: auto;
+  font-size: 0.92rem;
+}
+
+.nav a {
+  color: var(--tw-body);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--tw-ink);
+}
+
+.main {
+  padding: 40px 0 24px;
+}
+
+.main h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.email {
+  margin: 6px 0 0;
+  color: var(--tw-muted);
+}
+
+.section {
+  margin-top: 32px;
+}
+
+.section h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.apps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app {
+  padding: 18px 20px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+}
+
+.appHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.appHead h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.plan {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.meta {
+  margin: 8px 0 0;
+  color: var(--tw-text);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.links a {
+  color: var(--tw-accent-dark);
+}
+
+.error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--tw-radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0 48px;
+  color: var(--tw-muted);
+}
+
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tw-body);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

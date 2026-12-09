@@ -7,18 +7,18 @@ import { PUBLIC_USERNAME_PATTERN } from "@/lib/public-username";
 
 export async function savePublicUsername(data: FormData) {
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const username = String(data.get("username") ?? "").trim().toLowerCase();
-  if (!PUBLIC_USERNAME_PATTERN.test(username)) redirect("/hosting/dashboard/profile?error=invalid");
+  if (!PUBLIC_USERNAME_PATTERN.test(username)) redirect("/account/profile?error=invalid");
   try {
     const sql = getDatabase();
     await sql`select public.set_public_username(${user.id}::uuid,${username})`;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "23505") {
-      redirect("/hosting/dashboard/profile?error=taken");
+      redirect("/account/profile?error=taken");
     }
     throw error;
   }
   revalidatePath("/", "layout");
-  redirect("/hosting/dashboard/profile?saved=1");
+  redirect("/account/profile?saved=1");
 }

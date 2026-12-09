@@ -66,7 +66,7 @@ export default async function HostingPage({ searchParams }: {
             <h1 id="hero-title">{tx("Turn AI-made pages into links. See who clicks.", "AI로 만든 페이지를 링크로. 누가 눌렀는지까지.")}</h1>
             <p className={styles.lead}>{tx("Ask your AI to publish your page to TagWorks, or drop in the HTML file. Get a permanent link, a QR code and click tracking in seconds.", "AI에게 TagWorks로 게시해 달라고 하거나 HTML 파일을 올리세요. 고정 링크와 QR 코드, 클릭 분석이 바로 준비돼요.")}</p>
             <div className={styles.ctaRow}>
-              <Link prefetch={false} className={styles.primary} href={user ? "/hosting/pages/new" : "/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
+              <Link prefetch={false} className={styles.primary} href={user ? "/hosting/pages/new" : "/account/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
               <a className={styles.secondary} href="#api-mcp">{tx("Connect your AI", "AI 연결하기")}</a>
             </div>
             <p className={styles.small}>{tx("No card needed · Unlimited edits · Images included", "카드 등록 없음 · 수정 무제한 · 이미지 포함")}</p>
@@ -155,7 +155,7 @@ export default async function HostingPage({ searchParams }: {
             </dl>
             <p>{tx("Both require a personal API key. Sign in to create one under Dashboard → API & MCP.", "두 기능 모두 개인 API 키가 필요합니다. 로그인 후 대시보드 → API & MCP에서 키를 발급할 수 있습니다.")}</p>
             <div className={styles.apiLinks}>
-              <Link prefetch={false} className={styles.textLink} href="/login?next=%2Fhosting%2Fdashboard%2Fapi-keys">{tx("Log in to manage API keys", "로그인하여 API 키 관리")}</Link>
+              <Link prefetch={false} className={styles.textLink} href="/account/login?next=%2Fhosting%2Fdashboard%2Fapi-keys">{tx("Log in to manage API keys", "로그인하여 API 키 관리")}</Link>
               <Link prefetch={false} className={styles.textLink} href="/blog/publish-html-from-claude-code-and-cursor">{tx("See setup for Claude Code and Cursor", "Claude Code·Cursor 설정 방법 보기")}</Link>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default async function HostingPage({ searchParams }: {
           <div className={styles.shell}>
             <h2 id="closing-title">{tx("Your page is ready. Give it a link.", "만든 페이지, 이제 링크로 공유하세요.")}</h2>
             <p>{tx("Free forever for your first link. No card needed.", "첫 링크는 계속 무료예요. 카드 등록도 필요 없어요.")}</p>
-            <Link prefetch={false} className={styles.closingButton} href={user ? "/hosting/pages/new" : "/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
+            <Link prefetch={false} className={styles.closingButton} href={user ? "/hosting/pages/new" : "/account/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
           </div>
         </section>
       </main>

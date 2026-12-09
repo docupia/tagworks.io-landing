@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 /** Publishes or unpublishes one of the owner's links. Unpublishing frees a slot. */
 export async function setPageLive(data: FormData) {
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const pageId = String(data.get("pageId") ?? "");
   const live = data.get("live") === "1";
   if (!PAGE_ID_PATTERN.test(pageId)) redirect("/hosting/dashboard");

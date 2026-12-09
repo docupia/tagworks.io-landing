@@ -25,7 +25,7 @@ export default async function NewPage({ searchParams }: NewPageProps) {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const { edit } = await searchParams;
 
   let editPage: { id: string; title: string; status: string } | null = null;

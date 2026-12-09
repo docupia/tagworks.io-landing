@@ -5,6 +5,8 @@ Disallow: /billing
 Disallow: /hosting/dashboard
 Disallow: /hosting/billing
 Disallow: /hosting/pages/
+Disallow: /account$
+Disallow: /account/profile
 Disallow: /admin
 Disallow: /api/
 

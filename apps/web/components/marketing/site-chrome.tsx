@@ -20,7 +20,7 @@ export function SiteHeader({ locale, member, current }: { locale: Locale; member
   );
   const account = member
     ? <Link prefetch={false} href="/hosting/dashboard" title={member}>{tx("My pages", "내 페이지")}</Link>
-    : <Link prefetch={false} href="/login">{tx("Log in", "로그인")}</Link>;
+    : <Link prefetch={false} href="/account/login">{tx("Log in", "로그인")}</Link>;
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
@@ -34,7 +34,7 @@ export function SiteHeader({ locale, member, current }: { locale: Locale; member
         </nav>
         <div className={styles.actions}>
           {member ? null : (
-            <Link prefetch={false} className={styles.start} href="/signup">{tx("Start free", "무료로 시작하기")}</Link>
+            <Link prefetch={false} className={styles.start} href="/account/signup">{tx("Start free", "무료로 시작하기")}</Link>
           )}
           <details className={styles.menu}>
             <summary>{tx("Menu", "메뉴")}</summary>

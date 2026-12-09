@@ -10,7 +10,7 @@ import styles from "../dashboard.module.css";
 export default async function ApiKeysPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/account/login");
   const locale = await getLocale();
   const { data, error } = await supabase.from("personal_api_keys").select("id,name,key_prefix,created_at,last_used_at,revoked_at").order("created_at", { ascending: false });
   return <div className={styles.shell}><main className={styles.main}>
