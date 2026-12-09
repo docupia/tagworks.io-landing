@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  buildAgenda, classifyTag, parseNaturalDate, parseQuery, readStoredTag, searchNotes, todayIn, weekdayIndex,
+  buildAgenda, classifyTag, hasQueryToken, parseNaturalDate, parseQuery, readStoredTag, searchNotes, tagQueryToken,
+  todayIn, toggleQueryToken, weekdayIndex,
 } from "../lib/tags";
 
 // Wednesday, 9 December 2026
@@ -158,6 +159,29 @@ test("date conditions", () => {
 test("parseQuery ignores empty pieces", () => {
   assert.deepEqual(parseQuery("  # -  \"\" |  ", ctx), []);
   assert.deepEqual(parseQuery("-\"초안\"", ctx), [{ negate: true, condition: { type: "text", text: "초안" } }]);
+});
+
+test("tags with spaces, and chip tokens", () => {
+  const spaced = [{ body: "", tags: ["claude code", "cursor"] }, { body: "claude code tips", tags: ["claude"] }];
+  assert.equal(searchNotes(spaced, "#\"Claude Code\"", ctx).length, 1);
+  assert.equal(searchNotes(spaced, "-#\"claude code\"", ctx).length, 1);
+  assert.equal(searchNotes(spaced, "\"claude code\"", ctx).length, 2); // text search sees the body too
+
+  assert.equal(tagQueryToken("claude"), "#claude");
+  assert.equal(tagQueryToken("오늘"), "#오늘");
+  assert.equal(tagQueryToken("claude code"), "#\"claude code\"");
+  assert.equal(tagQueryToken("api & mcp"), "#\"api & mcp\"");
+  for (const key of ["claude", "claude code", "오늘", "a|b", "-x"]) {
+    const terms = parseQuery(tagQueryToken(key), ctx);
+    assert.deepEqual(terms, [{ negate: false, condition: { type: "tags", anyOf: [key] } }], key);
+  }
+
+  assert.equal(toggleQueryToken("", "#claude"), "#claude");
+  assert.equal(toggleQueryToken("#claude", "#\"claude code\""), "#claude #\"claude code\"");
+  assert.equal(toggleQueryToken("#claude #\"claude code\"", "#\"claude code\""), "#claude");
+  assert.equal(toggleQueryToken("  #claude  ", "#claude"), "");
+  assert.equal(hasQueryToken("2026-11 #v0", "2026-11"), true);
+  assert.equal(hasQueryToken("#claude", "claude"), false);
 });
 
 test("all-day items come before timed items on the same day", () => {

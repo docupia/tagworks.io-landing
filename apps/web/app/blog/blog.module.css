@@ -383,6 +383,135 @@
   word-break: keep-all;
 }
 
+/* Tag filters (/blog?q=…) and post tags, powered by lib/tags */
+.filters {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: var(--tw-soft);
+}
+
+.chipRow,
+.postTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chipLabel {
+  min-width: 72px;
+  color: var(--tw-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-body);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.chip:hover {
+  border-color: var(--tw-accent-border);
+  color: var(--tw-accent-ink);
+}
+
+.chipActive,
+.chipActive:hover {
+  border-color: var(--tw-accent);
+  background: var(--tw-accent);
+  color: #fff;
+}
+
+.chipCount {
+  color: inherit;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+
+.filterForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterForm label {
+  min-width: 72px;
+  color: var(--tw-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.filterForm input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: var(--tw-radius-sm);
+  background: #fff;
+  color: var(--tw-ink);
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+}
+
+.filterForm button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--tw-radius-sm);
+  background: var(--tw-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterForm button:hover {
+  background: var(--tw-accent-dark);
+}
+
+.filterHint,
+.filterStatus {
+  margin: 0;
+  color: var(--tw-muted);
+  font-size: 0.85rem;
+}
+
+.filterStatus {
+  color: var(--tw-body);
+  font-weight: 600;
+}
+
+.filterStatus a {
+  color: var(--tw-accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.empty {
+  margin: 32px 0;
+  color: var(--tw-muted);
+}
+
+.postTags {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
 @media (max-width: 640px) {
   .crumbs {
     padding-top: 24px;
@@ -394,6 +523,15 @@
 
   .card {
     padding: 20px;
+  }
+
+  .filters {
+    padding: 16px;
+  }
+
+  .chipLabel,
+  .filterForm label {
+    flex-basis: 100%;
   }
 
   .prose :global(ol.steps) > li {

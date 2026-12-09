@@ -6,6 +6,8 @@ import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
 import { BLOG_POSTS, getBlogPost } from "@/lib/blog-posts";
 import { blogPostJsonLd, blogUrl, jsonLd, relatedPosts } from "@/lib/blog";
+import { blogFilterHref, postTopicTags } from "@/lib/blog-tags";
+import { tagQueryToken } from "@/lib/tags";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
 import { BlogCta } from "../blog-cta";
 import home from "../../home.module.css";
@@ -65,6 +67,13 @@ export default async function BlogPostPage({ params }: Props) {
             <time dateTime={post.updated}>{post.updated}</time> · {post.readMinutes} {tx("min read", "분 분량")}
             {locale !== "en" ? <> · {tx("This guide is in English.", "이 가이드는 영어로 작성됐어요.")}</> : null}
           </p>
+          <ul className={styles.postTags} aria-label={tx("Tags", "태그")}>
+            {postTopicTags(post).map((tag) => (
+              <li key={tag.key}>
+                <Link prefetch={false} className={styles.chip} href={blogFilterHref(tagQueryToken(tag.key))} lang="en">#{tag.label}</Link>
+              </li>
+            ))}
+          </ul>
           <div className={styles.prose} lang="en" dangerouslySetInnerHTML={{ __html: post.body }} />
           {post.faq.length ? (
             <section className={styles.faq} lang="en" aria-labelledby="faq-title">

@@ -4,6 +4,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { BLOG_POSTS, CHATGPT_GUIDE_EXAMPLE_URL } from "../lib/blog-posts";
 import { blogPostJsonLd, jsonLd, relatedPosts } from "../lib/blog";
+import {
+  blogFilterHref, blogMonths, blogTags, filterBlogPosts, MAX_BLOG_QUERY_LENGTH, normalizeBlogQuery, postTagKeys, postTopicTags,
+} from "../lib/blog-tags";
 
 const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
 
@@ -67,4 +70,56 @@ test("the ChatGPT guide links to a published example only when its URL is set", 
   } else {
     assert.doesNotMatch(post.body, /View a published example/, "no example link while the URL is empty");
   }
+});
+
+test("every post has topic tags the engine reads as plain tags", () => {
+  for (const post of BLOG_POSTS) {
+    assert.ok(post.tags.length >= 1, `${post.slug} needs at least one tag`);
+    const topics = postTopicTags(post);
+    assert.equal(topics.length, post.tags.length, `${post.slug} has a tag the engine did not read as a plain tag`);
+    assert.equal(new Set(topics.map((tag) => tag.key)).size, topics.length, `${post.slug} repeats a tag`);
+    assert.match(post.published, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(postTagKeys(post).includes(post.published), `${post.slug} published date is not a date tag`);
+  }
+});
+
+test("blog tag filters use the tag engine's query syntax", () => {
+  const slugs = (query: string) => filterBlogPosts(query, BLOG_POSTS, new Date("2026-12-09T00:00:00Z")).map((post) => post.slug);
+  assert.deepEqual(slugs("#claude"), ["publish-claude-artifacts"]);
+  assert.deepEqual(slugs("#\"claude code\""), ["publish-html-from-claude-code-and-cursor"]);
+  assert.deepEqual(slugs("#\"chat assistants\" -#gemini"), ["publish-claude-artifacts", "host-chatgpt-html"]);
+  assert.deepEqual(slugs("claude|v0"), ["publish-claude-artifacts", "lovable-v0-page-to-link"]);
+  assert.equal(slugs("2026-11").length, BLOG_POSTS.filter((post) => post.published.startsWith("2026-11")).length);
+  assert.deepEqual(slugs("이번달"), []); // nothing published in December 2026 yet
+  assert.deepEqual(slugs("#nothing-like-this"), []);
+  assert.equal(slugs("").length, BLOG_POSTS.length);
+});
+
+test("every tag and month chip selects at least one post", () => {
+  for (const chip of [...blogTags(), ...blogMonths()]) {
+    assert.equal(filterBlogPosts(chip.token).length, chip.count, chip.token);
+  }
+  const chatAssistants = blogTags().find((tag) => tag.key === "chat assistants");
+  assert.equal(chatAssistants?.token, "#\"chat assistants\"");
+  assert.equal(blogTags()[0].key, "chat assistants"); // most used first
+});
+
+test("blog query from the URL is normalized and capped", () => {
+  assert.equal(normalizeBlogQuery(undefined), "");
+  assert.equal(normalizeBlogQuery(["  #claude   #v0 ", "ignored"]), "#claude #v0");
+  assert.equal(normalizeBlogQuery("x".repeat(500)).length, MAX_BLOG_QUERY_LENGTH);
+  assert.equal(blogFilterHref(""), "/blog");
+  assert.equal(blogFilterHref("#\"claude code\""), "/blog?q=%23%22claude%20code%22");
+});
+
+test("related guides prefer shared tags", () => {
+  const claude = BLOG_POSTS.find((post) => post.slug === "publish-claude-artifacts");
+  assert.ok(claude);
+  const related = relatedPosts(claude).map((post) => post.slug);
+  assert.deepEqual(related.slice(0, 2).sort(), ["host-chatgpt-html", "share-gemini-canvas-page"]);
+});
+
+test("BlogPosting JSON-LD lists the topic tags as keywords", () => {
+  const posting = (blogPostJsonLd(BLOG_POSTS[0]) as { "@type": string; keywords?: string }[]).find((item) => item["@type"] === "BlogPosting");
+  assert.equal(posting?.keywords, BLOG_POSTS[0].tags.join(", "));
 });

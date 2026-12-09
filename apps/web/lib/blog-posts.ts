@@ -5,7 +5,13 @@
  */
 export type BlogPost = {
   slug: string;
+  /** Label shown on cards and above the title. */
   tag: string;
+  /**
+   * Topic tags for filtering at /blog (read by the tag engine in lib/tags).
+   * The published date becomes a date tag automatically, so don't add it here.
+   */
+  tags: string[];
   short: string;
   card: string;
   title: string;
@@ -36,6 +42,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "publish-claude-artifacts",
     tag: "Claude",
+    tags: ["Claude", "Chat assistants"],
     short: "Publish Claude artifacts as a link",
     card: "Download the HTML from your artifact, upload it to TagWorks and get a permanent link, a QR code and click tracking.",
     title: "How to publish a Claude artifact as a link",
@@ -56,6 +63,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "host-chatgpt-html",
     tag: "ChatGPT",
+    tags: ["ChatGPT", "Chat assistants"],
     short: "Host ChatGPT HTML as a website",
     card: "Save ChatGPT's code as one HTML file, add your images and publish it to a permanent link with click tracking.",
     title: "How to host HTML made by ChatGPT as a website",
@@ -75,6 +83,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "share-gemini-canvas-page",
     tag: "Gemini",
+    tags: ["Gemini", "Chat assistants"],
     short: "Share a Gemini Canvas page as a link",
     card: "Copy the code from Gemini Canvas, save it as one HTML file and publish it with a permanent link and analytics.",
     title: "How to share a Gemini Canvas web page as a link",
@@ -94,6 +103,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "publish-html-from-claude-code-and-cursor",
     tag: "Claude Code · Cursor",
+    tags: ["Claude Code", "Cursor", "Coding agents", "API & MCP"],
     short: "Publish from Claude Code or Cursor",
     card: "Upload index.html by hand, call the REST API, or connect the TagWorks MCP server so your agent publishes for you.",
     title: "Publish HTML from Claude Code or Cursor with the TagWorks API and MCP",
@@ -113,6 +123,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "lovable-v0-page-to-link",
     tag: "Lovable · v0",
+    tags: ["Lovable", "v0", "App builders"],
     short: "Share a Lovable or v0 page as a link",
     card: "For a single landing or sign-up page, export it as one HTML file and publish it with analytics. Full apps need their own hosting.",
     title: "How to share a page from Lovable or v0 as a single link",

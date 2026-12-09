@@ -1,4 +1,5 @@
 import { BLOG_POSTS, type BlogPost } from "./blog-posts";
+import { relatedByTags } from "./blog-tags";
 
 export const SITE_URL = "https://tagworks.io";
 
@@ -12,11 +13,12 @@ export function blogUrl(slug?: string) {
   return slug ? `${SITE_URL}/blog/${slug}` : `${SITE_URL}/blog`;
 }
 
-/** Up to three other guides, starting after the current one so every post links to different guides. */
+/**
+ * Up to three other guides: those sharing the most topic tags first, then in
+ * the order that starts after the current post, so posts link to different guides.
+ */
 export function relatedPosts(post: BlogPost, count = 3) {
-  const index = BLOG_POSTS.findIndex((item) => item.slug === post.slug);
-  const others = [...BLOG_POSTS.slice(index + 1), ...BLOG_POSTS.slice(0, index)];
-  return others.slice(0, count);
+  return relatedByTags(post, count);
 }
 
 /** Serializes JSON-LD so it is safe inside a <script> tag. */
@@ -44,6 +46,7 @@ export function blogPostJsonLd(post: BlogPost) {
       description: post.description,
       datePublished: post.published,
       dateModified: post.updated,
+      keywords: post.tags.join(", "),
       mainEntityOfPage: blogUrl(post.slug),
       author: organization,
       publisher: organization,

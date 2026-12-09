@@ -12,6 +12,7 @@
 //                        has a date tag in that period
 //   "회의록"             body or tags contain the text
 //   #오늘                the plain tag 오늘 (a leading # never means a date)
+//   #"claude code"       a tag that contains spaces
 //
 // Terms can be negated with "-", including dates ("-이번주").
 
@@ -85,28 +86,53 @@ function dateCondition(term: string, today: LocalDate): DateRange | null {
   return from && to ? { from, to } : null;
 }
 
-function tokenize(query: string): string[] {
-  const tokens: string[] = [];
-  const re = /(-?)"([^"]*)"|(\S+)/g;
-  for (let match = re.exec(query); match; match = re.exec(query)) {
-    tokens.push(match[3] ?? `${match[1]}"${match[2]}"`);
-  }
-  return tokens;
+// -"text", #"tag with spaces", -#"tag", or any run of non-space characters.
+const TOKEN_RE = /(-?)(#?)"([^"]*)"|(\S+)/g;
+
+/** The raw tokens of a query, as typed. */
+function rawTokens(query: string): string[] {
+  return [...query.normalize("NFC").matchAll(TOKEN_RE)].map((match) => match[0]);
+}
+
+/**
+ * The query token that selects exactly this stored tag key. The # keeps
+ * words like "오늘" from being read as dates, and quotes keep spaces.
+ */
+export function tagQueryToken(key: string): string {
+  return /[\s"|]/.test(key) || key.startsWith("-") ? `#"${key.replace(/"/g, "")}"` : `#${key}`;
+}
+
+export function hasQueryToken(query: string, token: string): boolean {
+  return rawTokens(query).includes(token.normalize("NFC"));
+}
+
+/** Adds the token to the query, or removes it if it is already there (tag chips). */
+export function toggleQueryToken(query: string, token: string): string {
+  const tokens = rawTokens(query);
+  const normalized = token.normalize("NFC");
+  const next = tokens.includes(normalized) ? tokens.filter((item) => item !== normalized) : [...tokens, normalized];
+  return next.join(" ");
 }
 
 export function parseQuery(query: string, context: QueryContext): QueryTerm[] {
   const terms: QueryTerm[] = [];
-  for (let token of tokenize(query.normalize("NFC"))) {
-    if (token === "-") continue;
-    const negate = token.startsWith("-") && token.length > 1;
-    if (negate) token = token.slice(1);
-
-    const quoted = /^"(.*)"$/.exec(token);
-    if (quoted) {
-      const text = quoted[1].trim().toLocaleLowerCase();
-      if (text) terms.push({ negate, condition: { type: "text", text } });
+  for (const match of query.normalize("NFC").matchAll(TOKEN_RE)) {
+    if (match[4] === undefined) {
+      const negate = match[1] === "-";
+      if (match[2] === "#") {
+        const tag = cleanTagInput(match[3]).toLocaleLowerCase();
+        if (tag) terms.push({ negate, condition: { type: "tags", anyOf: [tag] } });
+      } else {
+        const text = match[3].trim().toLocaleLowerCase();
+        if (text) terms.push({ negate, condition: { type: "text", text } });
+      }
       continue;
     }
+
+    let token = match[4];
+    if (token === "-") continue;
+    const negate = token.startsWith("-");
+    if (negate) token = token.slice(1);
 
     if (!token.startsWith("#")) {
       const range = dateCondition(token.toLowerCase(), context.today);
