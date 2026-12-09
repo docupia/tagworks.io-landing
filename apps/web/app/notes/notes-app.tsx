@@ -66,6 +66,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   const [editingId, setEditingId] = useState<string | null>(null);
   // The composer opens from the header's "New note" button (or Edit); the notes list is the main view.
   const [composerOpen, setComposerOpen] = useState(false);
+  // Account sync, reminders, backup and install live behind the toolbar's Settings button.
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [toast, setToast] = useState<Toast | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
@@ -430,6 +432,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     // "New note" while editing starts a fresh note.
     if (editingId) resetComposer();
     setView("notes");
+    setSettingsOpen(false);
     setComposerOpen(true);
     focusComposer();
   }
@@ -478,6 +481,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setTagNotice(null);
     setFormNotice(null);
     setView("notes");
+    setSettingsOpen(false);
     setComposerOpen(true);
     focusComposer();
   }
@@ -752,17 +756,28 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   const editedFormat = useMemo(() => new Intl.DateTimeFormat(localeTag, { dateStyle: "medium", timeStyle: "short" }), [localeTag]);
 
+  const syncNeedsAttention = ["signed-out", "other-account", "needs-switch", "error"].includes(syncPhase);
+
   return (
     <div className={styles.app}>
       <div className={styles.header}>
         <h1 className={styles.title}>{tx("Notes", "노트")} <span className={styles.beta}>{tx("Beta", "베타")}</span></h1>
         <nav className={styles.tabs} aria-label={tx("View", "보기")}>
-          <button type="button" aria-pressed={view === "notes"} onClick={() => setView("notes")}>{tx("Notes", "메모")}</button>
-          <button type="button" aria-pressed={view === "agenda"} onClick={() => setView("agenda")}>{tx("Agenda", "일정")}</button>
+          <button type="button" aria-pressed={view === "notes" && !settingsOpen} onClick={() => { setView("notes"); setSettingsOpen(false); }}>{tx("Notes", "메모")}</button>
+          <button type="button" aria-pressed={view === "agenda" && !settingsOpen} onClick={() => { setView("agenda"); setSettingsOpen(false); }}>{tx("Agenda", "일정")}</button>
         </nav>
         <button type="button" className={styles.newNote} onClick={openComposer} disabled={status !== "ready"}
           aria-controls="note-composer" aria-expanded={composerOpen} aria-label={tx("New note", "새 메모")}>
           <span aria-hidden="true">+</span><span className={styles.newNoteLabel}>{tx("New note", "새 메모")}</span>
+        </button>
+        <button type="button" className={styles.settingsButton} aria-pressed={settingsOpen} aria-controls="note-settings"
+          onClick={() => { setSettingsOpen((open) => !open); if (!settingsOpen) closeComposer(); }}
+          aria-label={syncNeedsAttention ? tx("Settings (sync needs attention)", "설정 (동기화 확인 필요)") : tx("Settings", "설정")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+          </svg>
+          {syncNeedsAttention ? <span className={styles.attention} aria-hidden="true" /> : null}
         </button>
       </div>
 
@@ -771,6 +786,66 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           <p className={styles.alert} role="alert">
             {tx("This browser cannot store notes (private browsing may block it), so notes will not be saved.", "이 브라우저에서는 메모를 저장할 수 없어요(사생활 보호 모드 등). 적은 메모가 남지 않아요.")}
           </p>
+        ) : null}
+
+        {settingsOpen ? (
+          <section id="note-settings" className={styles.settings} aria-labelledby="note-settings-title">
+            <div className={styles.composerHead}>
+              <h2 id="note-settings-title" className={styles.settingsTitle}>{tx("Settings", "설정")}</h2>
+              <button type="button" className={styles.closeButton} onClick={() => setSettingsOpen(false)} aria-label={tx("Close", "닫기")}>×</button>
+            </div>
+          {status === "ready" ? syncSection() : null}
+          {push !== "hidden" ? (
+            <section className={styles.reminders} aria-label={tx("Schedule reminders", "일정 알림")}>
+              <p className={styles.remindersTitle}>
+                <strong>{tx("Schedule reminders", "일정 알림")}</strong>
+                <span className={push === "on" ? styles.on : undefined}>
+                  {push === "on" ? tx("On", "켜짐") : push === "busy" ? "…" : tx("Off", "꺼짐")}
+                </span>
+              </p>
+              <p>
+                {push === "needs-install"
+                  ? tx("On iPhone, add Notes to your Home Screen first, then turn on reminders.", "iPhone에서는 먼저 홈 화면에 추가한 뒤 알림을 켤 수 있어요.")
+                  : push === "denied"
+                    ? tx("Notifications are blocked for this site. Allow them in your browser settings.", "이 사이트의 알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요.")
+                    : tx("Get a notification for notes with a time.", "시간이 있는 메모의 알림을 받아 보세요.")}
+              </p>
+              {push === "off" || push === "on" || push === "busy" ? (
+                <>
+                  <label className={styles.leadPicker}>
+                    <span>{tx("When", "알림 시점")}</span>
+                    <select value={lead} onChange={(event) => changeLead(event.target.value)} disabled={push === "busy"}>
+                      {REMINDER_LEAD_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{leadLabel(minutes)}</option>)}
+                    </select>
+                  </label>
+                  <div className={styles.footerActions}>
+                    {push === "on"
+                      ? <button type="button" className={styles.secondary} onClick={disablePush}>{tx("Turn off", "끄기")}</button>
+                      : <button type="button" className={styles.primary} onClick={enablePush} disabled={push === "busy"}>{tx("Turn on reminders", "알림 켜기")}</button>}
+                  </div>
+                  <p className={styles.help}>
+                    {tx("To send reminders, only the times of your notes are stored on our server, never their text.", "알림을 보내려고 일정 시각만 서버에 저장해요. 메모 내용은 보내지 않아요.")}
+                  </p>
+                </>
+              ) : null}
+          </section>
+        ) : null}
+        <p>
+          {syncOwner.current && syncState?.enabled
+            ? tx("Notes are saved in this browser and synced with your account.", "메모는 이 브라우저에 저장되고 계정과 동기화돼요.")
+            : tx("Notes are saved only in this browser on this device. Export a backup now and then.", "메모는 이 기기의 이 브라우저에만 저장돼요. 가끔 백업을 내보내 두세요.")}
+        </p>
+        <div className={styles.footerActions}>
+          <button type="button" className={styles.secondary} onClick={exportBackup} disabled={!notes.length}>{tx("Export backup", "백업 내보내기")}</button>
+          <button type="button" className={styles.secondary} onClick={() => importRef.current?.click()} disabled={status !== "ready"}>{tx("Import backup", "백업 가져오기")}</button>
+          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
+          {installPrompt ? <button type="button" className={styles.secondary} onClick={install}>{tx("Install app", "앱으로 설치")}</button> : null}
+        </div>
+        <p>
+          <Link prefetch={false} href="/works/notes/beta">{tx("Become a beta tester: one year free once paid features arrive", "베타 테스터 신청하기: 나중에 유료 기능 1년 무료")}</Link>
+        </p>
+        {iosHint ? <p>{tx("On iPhone, tap Share → Add to Home Screen to use Notes like an app.", "iPhone에서는 공유 → 홈 화면에 추가를 누르면 앱처럼 쓸 수 있어요.")}</p> : null}
+          </section>
         ) : null}
 
         {composerOpen ? (
@@ -826,7 +901,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
         </form>
         ) : null}
 
-        <section className={styles.search} role="search">
+        {settingsOpen ? null : <>
+        {notes.length ? <section className={styles.search} role="search">
           <label className={styles.srOnly} htmlFor="note-search">{tx("Search notes", "메모 검색")}</label>
           <div className={styles.searchRow}>
             <input id="note-search" type="search" value={query} autoComplete="off" spellCheck={false} aria-describedby="note-search-tip"
@@ -845,7 +921,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
               <button type="button" className={styles.link} onClick={() => setQuery("")}>{tx("Clear search", "검색 지우기")}</button>
             </p>
           ) : null}
-        </section>
+        </section> : null}
 
         {status === "loading" || !today ? (
           <p className={styles.empty}>{tx("Loading notes…", "메모를 불러오는 중…")}</p>
@@ -859,14 +935,15 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
               </p>
             ) : null}
             {filtered.length === 0 ? (
-              <p className={styles.empty}>
-                {notes.length === 0 ? (
-                  <>
-                    {tx("No notes yet.", "아직 메모가 없어요.")}{" "}
-                    {composerOpen ? null : <button type="button" className={styles.link} onClick={openComposer}>{tx("Write your first note", "첫 메모 쓰기")}</button>}
-                  </>
-                ) : tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}
-              </p>
+              notes.length === 0 ? (
+                composerOpen ? null : (
+                  <div className={styles.emptyCard}>
+                    <p className={styles.emptyTitle}>{tx("You have no notes yet.", "아직 등록된 메모가 없어요.")}</p>
+                    <p>{tx("Write your first note. Add tags like “tomorrow 3pm” or “$12” and it shows up on your agenda or in totals too.", "첫 메모를 등록해 보세요. “내일 3시”, “12,000원” 같은 태그를 붙이면 일정과 금액 합계로도 정리돼요.")}</p>
+                    <button type="button" className={styles.primary} onClick={openComposer}>+ {tx("Write your first note", "첫 메모 등록하기")}</button>
+                  </div>
+                )
+              ) : <p className={styles.empty}>{tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}</p>
             ) : (
               <ul className={styles.list}>
                 {filtered.map((note) => (
@@ -933,61 +1010,9 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             )}
           </section>
         )}
+        </>}
       </main>
 
-      <footer className={styles.footer}>
-        {status === "ready" ? syncSection() : null}
-        {push !== "hidden" ? (
-          <section className={styles.reminders} aria-label={tx("Schedule reminders", "일정 알림")}>
-            <p className={styles.remindersTitle}>
-              <strong>{tx("Schedule reminders", "일정 알림")}</strong>
-              <span className={push === "on" ? styles.on : undefined}>
-                {push === "on" ? tx("On", "켜짐") : push === "busy" ? "…" : tx("Off", "꺼짐")}
-              </span>
-            </p>
-            <p>
-              {push === "needs-install"
-                ? tx("On iPhone, add Notes to your Home Screen first, then turn on reminders.", "iPhone에서는 먼저 홈 화면에 추가한 뒤 알림을 켤 수 있어요.")
-                : push === "denied"
-                  ? tx("Notifications are blocked for this site. Allow them in your browser settings.", "이 사이트의 알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요.")
-                  : tx("Get a notification for notes with a time.", "시간이 있는 메모의 알림을 받아 보세요.")}
-            </p>
-            {push === "off" || push === "on" || push === "busy" ? (
-              <>
-                <label className={styles.leadPicker}>
-                  <span>{tx("When", "알림 시점")}</span>
-                  <select value={lead} onChange={(event) => changeLead(event.target.value)} disabled={push === "busy"}>
-                    {REMINDER_LEAD_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{leadLabel(minutes)}</option>)}
-                  </select>
-                </label>
-                <div className={styles.footerActions}>
-                  {push === "on"
-                    ? <button type="button" className={styles.secondary} onClick={disablePush}>{tx("Turn off", "끄기")}</button>
-                    : <button type="button" className={styles.primary} onClick={enablePush} disabled={push === "busy"}>{tx("Turn on reminders", "알림 켜기")}</button>}
-                </div>
-                <p className={styles.help}>
-                  {tx("To send reminders, only the times of your notes are stored on our server, never their text.", "알림을 보내려고 일정 시각만 서버에 저장해요. 메모 내용은 보내지 않아요.")}
-                </p>
-              </>
-            ) : null}
-          </section>
-        ) : null}
-        <p>
-          {syncOwner.current && syncState?.enabled
-            ? tx("Notes are saved in this browser and synced with your account.", "메모는 이 브라우저에 저장되고 계정과 동기화돼요.")
-            : tx("Notes are saved only in this browser on this device. Export a backup now and then.", "메모는 이 기기의 이 브라우저에만 저장돼요. 가끔 백업을 내보내 두세요.")}
-        </p>
-        <div className={styles.footerActions}>
-          <button type="button" className={styles.secondary} onClick={exportBackup} disabled={!notes.length}>{tx("Export backup", "백업 내보내기")}</button>
-          <button type="button" className={styles.secondary} onClick={() => importRef.current?.click()} disabled={status !== "ready"}>{tx("Import backup", "백업 가져오기")}</button>
-          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
-          {installPrompt ? <button type="button" className={styles.secondary} onClick={install}>{tx("Install app", "앱으로 설치")}</button> : null}
-        </div>
-        <p>
-          <Link prefetch={false} href="/works/notes/beta">{tx("Become a beta tester: one year free once paid features arrive", "베타 테스터 신청하기: 나중에 유료 기능 1년 무료")}</Link>
-        </p>
-        {iosHint ? <p>{tx("On iPhone, tap Share → Add to Home Screen to use Notes like an app.", "iPhone에서는 공유 → 홈 화면에 추가를 누르면 앱처럼 쓸 수 있어요.")}</p> : null}
-      </footer>
 
       {toast ? (
         <div className={styles.toast} role="status">

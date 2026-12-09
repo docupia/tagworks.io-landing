@@ -662,19 +662,96 @@ button.chipActive:hover {
 }
 
 /* Footer and toast */
-.footer {
+/* Settings panel (toolbar's gear): account sync, reminders, backup, install. */
+.settings {
   display: grid;
-  gap: 10px;
-  width: min(760px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 20px 0 max(32px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--tw-line);
+  gap: 12px;
+  margin-top: 20px;
   color: var(--tw-muted);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
 }
 
-.footer p {
+.settings p {
   margin: 0;
+}
+
+.settingsTitle {
+  margin: 0;
+  color: var(--tw-ink);
+  font-size: 1.15rem;
+}
+
+.settingsButton {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-body);
+  cursor: pointer;
+}
+
+.settingsButton svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settingsButton:hover,
+.settingsButton[aria-pressed="true"] {
+  border-color: var(--tw-ink);
+  color: var(--tw-ink);
+}
+
+/* Sync needs the user (logged out, another account, error). */
+.attention {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #ef4444;
+}
+
+.emptyCard {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 40px 0;
+  padding: 36px 24px;
+  border: 1px dashed var(--tw-line-strong);
+  border-radius: var(--tw-radius);
+  background: #fff;
+  color: var(--tw-text);
+  text-align: center;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.emptyCard p {
+  max-width: 420px;
+  margin: 0;
+}
+
+.emptyCard .emptyTitle {
+  color: var(--tw-ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.emptyCard button {
+  margin-top: 6px;
 }
 
 .footerActions {
@@ -795,5 +872,17 @@ button.chipActive:hover {
 
   .tabs button {
     padding: 6px 10px;
+  }
+}
+
+/* Very small phones: the title gives way so Notes/Agenda, + and Settings stay on one line. */
+@media (max-width: 380px) {
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

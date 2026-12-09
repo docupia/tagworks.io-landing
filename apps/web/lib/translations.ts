@@ -236,6 +236,11 @@ const translations: Record<string, Translation> = {
   "Amounts like “12,000원” or “$12” add up; @people and places gather related notes.": ["「12,000원」や「$12」のような金額は合計され、@人や場所のタグで関連メモをまとめて見られます。", "Importes como «12,000원» o «$12» se suman; @personas y lugares reúnen notas relacionadas.", "Beträge wie „12,000원“ oder „$12“ werden summiert; @Personen und Orte bündeln zusammengehörige Notizen.", "“12,000원”“$12”这样的金额会自动合计，@人物和地点标签可汇集相关笔记。"],
   "Works offline and installs like an app. Notes stay on your device.": ["オフラインでも使え、アプリのようにインストールできます。メモは端末に保存されます。", "Funciona sin conexión y se instala como una app. Las notas se quedan en tu dispositivo.", "Funktioniert offline und lässt sich wie eine App installieren. Notizen bleiben auf deinem Gerät.", "离线可用，可像应用一样安装。笔记保存在你的设备上。"],
   "Turn on account sync to use the same notes on your other devices.": ["アカウント同期をオンにすると、ほかの端末でも同じメモを使えます。", "Activa la sincronización de cuenta para usar las mismas notas en tus otros dispositivos.", "Aktiviere die Konto-Synchronisierung, um dieselben Notizen auf deinen anderen Geräten zu nutzen.", "开启账户同步，即可在其他设备上使用相同的笔记。"],
+  // Notes: settings panel and empty state (2026-12)
+  "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
+  "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],
+  "You have no notes yet.": ["まだ登録されたメモがありません。", "Todavía no tienes notas.", "Du hast noch keine Notizen.", "还没有笔记。"],
+  "Write your first note. Add tags like “tomorrow 3pm” or “$12” and it shows up on your agenda or in totals too.": ["最初のメモを登録しましょう。「明日15時」「12,000원」のようなタグを付けると、予定や金額の合計にもまとまります。", "Escribe tu primera nota. Añade etiquetas como «mañana a las 3 pm» o «$12» y aparecerá también en tu agenda o en los totales.", "Schreib deine erste Notiz. Mit Tags wie „morgen 15 Uhr“ oder „$12“ erscheint sie auch im Kalender oder in den Summen.", "写下第一条笔记吧。加上“明天下午3点”“$12”之类的标签，它也会出现在日程或金额合计中。"],
   // Site-wide header (2026-12)
   "Session": ["ログイン", "Sesión", "Sitzung", "登录"],
   "TagWorks Hosting menu": ["TagWorks Hosting メニュー", "Menú de TagWorks Hosting", "Menü von TagWorks Hosting", "TagWorks Hosting 菜单"],
