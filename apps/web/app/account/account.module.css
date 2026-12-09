@@ -160,3 +160,29 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+@media (max-width: 560px) {
+  /* Brand on its own line, then the app links as one swipeable row. */
+  .header .inner {
+    gap: 4px;
+    padding: 10px 0 0;
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-left: 0;
+    padding: 6px 0 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main {
+    padding-top: 28px;
+  }
+}

@@ -553,6 +553,29 @@
     flex-basis: 100%;
   }
 
+  /* Topic and month chips: one swipeable line each instead of a wall of chips above the posts. */
+  .chipRow {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding: 2px 16px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chipRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chipRow > * {
+    flex: 0 0 auto;
+  }
+
+  .chipRow .chipLabel {
+    flex-basis: auto;
+    min-width: 0;
+  }
+
   .prose :global(ol.steps) > li {
     padding: 64px 18px 18px;
   }

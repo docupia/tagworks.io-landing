@@ -35,6 +35,7 @@ export async function MemberShell({ children }: { children: ReactNode }) {
       <MemberAccountMenu label={tx("Account menu", "계정 메뉴")} initial={(email[0] ?? "?").toUpperCase()}>
         <span className={styles.email}>{email}</span>
         <Link className={styles.menuItem} href="/account">{tx("My account", "내 계정")}</Link>
+        <Link className={styles.menuItem} href="/">{tx("TagWorks home", "TagWorks 홈")}</Link>
         <Link className={styles.menuItem} href="/account/profile">{tx("Public username", "공개 사용자명")}</Link>
         {superAdmin ? <Link className={styles.menuItem} href="/admin">{tx("Admin", "관리자")}</Link> : null}
         <LanguageSwitcher locale={locale} />

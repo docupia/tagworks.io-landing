@@ -271,6 +271,10 @@
 }
 
 @media (max-width: 560px) {
+  .header .inner {
+    gap: 12px;
+  }
+
   .nav {
     gap: 14px;
     font-size: 0.9rem;
@@ -290,4 +294,16 @@
 .workTitle {
   margin: 0;
   font-size: 1.2rem;
+}
+
+/* Small phones (≤ 380px): the mark alone stands for the brand so the menu fits on one line. */
+@media (max-width: 380px) {
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

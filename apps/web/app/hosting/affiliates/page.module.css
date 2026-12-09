@@ -13,7 +13,7 @@
 .page h3 { font-size: 1.8rem; }
 .joinActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
 .joinActions p { margin: 0; color: var(--muted); }
-.joinActions a:not(.button) { color: var(--olive); font-weight: 800; }
+.joinActions a:not(:global(.button)) { color: var(--olive); font-weight: 800; }
 .ticket { padding: 2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--peach); }
 .rate { color: var(--olive-dark); font-size: clamp(4rem, 10vw, 7rem); font-weight: 800; line-height: 1.1; letter-spacing: -.08em; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }

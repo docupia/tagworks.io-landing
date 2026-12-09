@@ -1,4 +1,5 @@
 import { getLocale } from "@/lib/i18n-server";
+import { text } from "@/lib/i18n";
 import { affiliateText } from "./copy";
 import { copy as introduction } from "@/app/hosting/affiliates/copy";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export default async function AffiliatePage() {
   const own = accounts.find(row => row.owner_id === user.id);
   return (
     <main className={styles.main}>
-      <Link href="/hosting/dashboard">← {t("내 페이지")}</Link>
+      <Link className={styles.back} href="/hosting/dashboard">← {text(locale, "Back to my pages", "내 페이지로 돌아가기")}</Link>
       <h1>{t("어필리에이트")}</h1>
       <p>{intro[3]} {intro[14]} {intro[12]} {intro[17]}</p>
       <form action={applyAffiliate} className={styles.form}>

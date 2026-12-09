@@ -235,3 +235,12 @@ svg {
 }
 
 /* Let translated marketing headlines wrap naturally on narrow screens. */
+
+/* iOS Safari zooms into any form field under 16px when it gets focus; keep fields at 16px there. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}

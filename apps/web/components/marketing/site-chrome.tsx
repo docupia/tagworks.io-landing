@@ -41,6 +41,7 @@ export function SiteHeader({ locale, member, current }: { locale: Locale; member
             <div className={styles.menuPanel}>
               {links}
               {account}
+              <Link prefetch={false} href="/">{tx("TagWorks home", "TagWorks 홈")}</Link>
               <LanguageSwitcher locale={locale} />
             </div>
           </details>
@@ -64,6 +65,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link prefetch={false} href="/hosting#api-mcp">API &amp; MCP</Link>
           <Link prefetch={false} href="/hosting#faq">FAQ</Link>
           <Link prefetch={false} href="/hosting/contact">{tx("Contact", "문의")}</Link>
+          <Link prefetch={false} href="/works">{tx("Other works", "다른 작품")}</Link>
         </nav>
       </div>
       <div className={styles.footerMeta}>
