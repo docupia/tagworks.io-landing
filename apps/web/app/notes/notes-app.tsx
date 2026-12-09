@@ -64,6 +64,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   const [tagNotice, setTagNotice] = useState<string | null>(null);
   const [formNotice, setFormNotice] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The composer opens from the header's "New note" button (or Edit); the notes list is the main view.
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const [toast, setToast] = useState<Toast | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
@@ -312,7 +314,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       return;
     }
     setNotes([]);
-    resetComposer();
+    closeComposer();
     syncOwner.current = user.id;
     await sync();
   }
@@ -387,6 +389,15 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     }
   }
 
+  function onComposerKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+    // Escape closes an untouched composer; typed text is never thrown away by a stray key.
+    if (!body.trim() && !tags.length && !tagInput.trim()) {
+      event.preventDefault();
+      closeComposer();
+    }
+  }
+
   function onBodyKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
@@ -401,6 +412,26 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setTagNotice(null);
     setFormNotice(null);
     setEditingId(null);
+  }
+
+  function closeComposer() {
+    resetComposer();
+    setComposerOpen(false);
+  }
+
+  function focusComposer() {
+    window.requestAnimationFrame(() => {
+      bodyRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      bodyRef.current?.focus();
+    });
+  }
+
+  function openComposer() {
+    // "New note" while editing starts a fresh note.
+    if (editingId) resetComposer();
+    setView("notes");
+    setComposerOpen(true);
+    focusComposer();
   }
 
   async function persist(note: Note) {
@@ -432,9 +463,11 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     }
     if (note !== existing && !(await persist(note))) return;
     setNotes((current) => sortNotes([note, ...current.filter((item) => item.id !== note.id)]));
-    resetComposer();
-    bodyRef.current?.focus();
-    if (note !== existing) scheduleSync();
+    closeComposer();
+    if (note !== existing) {
+      scheduleSync();
+      setToast({ message: existing ? tx("Note updated.", "메모를 수정했어요.") : tx("Note saved.", "메모를 저장했어요.") });
+    }
   }
 
   function startEdit(note: Note) {
@@ -445,10 +478,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setTagNotice(null);
     setFormNotice(null);
     setView("notes");
-    window.requestAnimationFrame(() => {
-      bodyRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-      bodyRef.current?.focus();
-    });
+    setComposerOpen(true);
+    focusComposer();
   }
 
   async function remove(note: Note) {
@@ -459,7 +490,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       return;
     }
     setNotes((current) => current.filter((item) => item.id !== note.id));
-    if (editingId === note.id) resetComposer();
+    if (editingId === note.id) closeComposer();
     setToast({ message: tx("Note deleted.", "메모를 삭제했어요."), undo: note });
     scheduleSync();
   }
@@ -732,6 +763,10 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           <button type="button" aria-pressed={view === "notes"} onClick={() => setView("notes")}>{tx("Notes", "메모")}</button>
           <button type="button" aria-pressed={view === "agenda"} onClick={() => setView("agenda")}>{tx("Agenda", "일정")}</button>
         </nav>
+        <button type="button" className={styles.newNote} onClick={openComposer} disabled={status !== "ready"}
+          aria-controls="note-composer" aria-expanded={composerOpen} aria-label={tx("New note", "새 메모")}>
+          <span aria-hidden="true">+</span><span className={styles.newNoteLabel}>{tx("New note", "새 메모")}</span>
+        </button>
       </header>
 
       <main className={styles.main}>
@@ -741,8 +776,13 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           </p>
         ) : null}
 
-        <form className={styles.composer} onSubmit={onSubmit} aria-label={editingId ? tx("Editing a note", "메모 수정 중") : tx("New note", "새 메모")}>
-          {editingId ? <p className={styles.editing}>{tx("Editing a note", "메모 수정 중")}</p> : null}
+        {composerOpen ? (
+        <form id="note-composer" className={styles.composer} onSubmit={onSubmit} onKeyDown={onComposerKeyDown}
+          aria-label={editingId ? tx("Editing a note", "메모 수정 중") : tx("New note", "새 메모")}>
+          <div className={styles.composerHead}>
+            <p className={styles.editing}>{editingId ? tx("Editing a note", "메모 수정 중") : tx("New note", "새 메모")}</p>
+            <button type="button" className={styles.closeButton} onClick={closeComposer} aria-label={tx("Close", "닫기")}>×</button>
+          </div>
           <label className={styles.srOnly} htmlFor="note-body">{tx("Note", "메모 내용")}</label>
           <textarea id="note-body" ref={bodyRef} value={body} maxLength={MAX_BODY_LENGTH} rows={4}
             placeholder={tx("Write a note…", "메모를 적어 보세요…")}
@@ -781,21 +821,27 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
           {formNotice ? <p className={styles.formNotice} role="alert">{formNotice}</p> : null}
           <div className={styles.actions}>
-            {editingId ? <button type="button" className={styles.secondary} onClick={resetComposer}>{tx("Cancel", "취소")}</button> : null}
+            <button type="button" className={styles.secondary} onClick={closeComposer}>{tx("Cancel", "취소")}</button>
             <button type="submit" className={styles.primary} disabled={status !== "ready"}>
               {editingId ? tx("Save changes", "수정 저장") : tx("Save note", "메모 저장")}
             </button>
           </div>
         </form>
+        ) : null}
 
         <section className={styles.search} role="search">
           <label className={styles.srOnly} htmlFor="note-search">{tx("Search notes", "메모 검색")}</label>
-          <input id="note-search" type="search" value={query} autoComplete="off" spellCheck={false}
-            placeholder={tx("Search: travel|work -done week", "검색: 여행|업무 -완료 이번주")} onChange={(event) => setQuery(event.target.value)} />
-          <p className={styles.help}>
-            {tx("A space means all tags, | means any of them, and - leaves one out.", "띄어쓰기는 모두 포함, |는 하나라도 포함, -는 제외예요.")}{" "}
-            {tx("Dates: today, tomorrow, week, month, 2026-12. Written: created:month. People @name, places place:name.", "날짜: 오늘, 내일, 이번주, 이번달, 2026-12 · 작성일: 작성:이번달 · 사람 @이름 · 장소 장소:이름")}
-          </p>
+          <div className={styles.searchRow}>
+            <input id="note-search" type="search" value={query} autoComplete="off" spellCheck={false} aria-describedby="note-search-tip"
+              placeholder={tx("Search: travel|work -done week", "검색: 여행|업무 -완료 이번주")} onChange={(event) => setQuery(event.target.value)} />
+            <span className={styles.tip}>
+              <button type="button" className={styles.tipButton} aria-label={tx("How to search", "검색 방법")}>?</button>
+              <span id="note-search-tip" role="tooltip" className={styles.tipText}>
+                {tx("A space means all tags, | means any of them, and - leaves one out.", "띄어쓰기는 모두 포함, |는 하나라도 포함, -는 제외예요.")}{" "}
+                {tx("Dates: today, tomorrow, week, month, 2026-12. Written: created:month. People @name, places place:name.", "날짜: 오늘, 내일, 이번주, 이번달, 2026-12 · 작성일: 작성:이번달 · 사람 @이름 · 장소 장소:이름")}
+              </span>
+            </span>
+          </div>
           {query ? (
             <p className={styles.searchStatus} role="status">
               {fill(tx("{count} notes", "메모 {count}개"), { count: filtered.length })}{" "}
@@ -817,7 +863,12 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             ) : null}
             {filtered.length === 0 ? (
               <p className={styles.empty}>
-                {notes.length === 0 ? tx("No notes yet. Write your first one above.", "아직 메모가 없어요. 위에서 첫 메모를 적어 보세요.") : tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}
+                {notes.length === 0 ? (
+                  <>
+                    {tx("No notes yet.", "아직 메모가 없어요.")}{" "}
+                    {composerOpen ? null : <button type="button" className={styles.link} onClick={openComposer}>{tx("Write your first note", "첫 메모 쓰기")}</button>}
+                  </>
+                ) : tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}
               </p>
             ) : (
               <ul className={styles.list}>

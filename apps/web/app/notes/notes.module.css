@@ -75,6 +75,119 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
+.newNote {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tw-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.newNote > span:first-child {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.newNote:hover {
+  background: var(--tw-accent-dark);
+}
+
+.newNote[aria-expanded="true"] {
+  background: var(--tw-accent-dark);
+}
+
+.newNote:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.composerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.closeButton {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tw-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--surface-muted);
+  color: var(--tw-ink);
+}
+
+/* Search tips: shown on hover or keyboard focus of the "?" button, or when it is tapped. */
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tip {
+  position: relative;
+  flex: none;
+}
+
+.tipButton {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-body);
+  font: inherit;
+  font-weight: 700;
+  cursor: help;
+}
+
+.tipText {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 6;
+  width: min(320px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border-radius: var(--tw-radius-sm);
+  background: var(--tw-ink);
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.12s, transform 0.12s, visibility 0.12s;
+}
+
+.tip:hover .tipText,
+.tip:focus-within .tipText {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
 .main {
   width: min(760px, calc(100% - 32px));
   margin: 0 auto;
@@ -654,7 +767,38 @@ button.chipActive:hover {
     padding: 6px 12px;
   }
 
+  /* Narrow screens: the round "+" alone, so the header stays on one line. */
+  .newNoteLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .newNote {
+    width: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+
   .time {
     min-width: 60px;
+  }
+}
+
+/* Small phones (≤ 360px): tighter header so the tabs and "+" stay on one line. */
+@media (max-width: 360px) {
+  .header {
+    gap: 8px;
+  }
+
+  .beta {
+    display: none;
+  }
+
+  .tabs button {
+    padding: 6px 10px;
   }
 }
