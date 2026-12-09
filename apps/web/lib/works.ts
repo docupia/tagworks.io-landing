@@ -1,16 +1,41 @@
 // What's on the shelf: the works shown at /works and /works/[slug] (and on the home page).
 // Copy is [English, Korean]; other languages come from lib/translations.ts like every tx() string.
 // When you add a work, add /works/<slug> to app/sitemap.xml (tests/works.test.ts checks this).
+// Works stay in code, not the database (brand decision 2026-12-10); the fields match what a
+// future works table would hold, so moving them later is a copy.
+
+import { tagKey } from "./blog-pillars";
 
 export type WorkSlug = "hosting" | "notes";
 type Copy = [english: string, korean: string];
+
+/** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
+export const WORK_STATUSES = ["live", "beta", "experiment"] as const;
+export type WorkStatus = (typeof WORK_STATUSES)[number];
+export const WORK_KINDS = ["app", "tool", "game"] as const;
+export type WorkKind = (typeof WORK_KINDS)[number];
+
+/** Thumbnail drawn in CSS when a work has no picture yet: two colours and a short mark. */
+export interface WorkArt {
+  from: string;
+  to: string;
+  mark: string;
+}
 
 export interface Work {
   slug: WorkSlug;
   name: string;
   /** Where the work itself lives. */
   href: string;
-  status: "live" | "beta";
+  status: WorkStatus;
+  kind: WorkKind;
+  /** Topic tags, matched by the same tag engine as blog tags (e.g. "만들기", "AI와일하기"). */
+  tags: string[];
+  /** Pinned works come first on /works and always show on the home page. */
+  pinned?: boolean;
+  /** Picture under /public (16:9). Without one, `art` is drawn. */
+  image?: string;
+  art: WorkArt;
   /** Month the work was started, YYYY-MM. */
   started: string;
   summary: Copy;
@@ -27,6 +52,10 @@ export const WORKS: Work[] = [
     name: "TagWorks Hosting",
     href: "/hosting",
     status: "live",
+    kind: "tool",
+    tags: ["만들기", "AI와일하기", "HTML", "MCP"],
+    pinned: true,
+    art: { from: "#2563eb", to: "#0ea5e9", mark: "</>" },
     started: "2026-09",
     summary: [
       "Publish an HTML page made with AI as a permanent link, and see where visitors come from and what they click.",
@@ -49,6 +78,10 @@ export const WORKS: Work[] = [
     name: "TagWorks Notes",
     href: "/notes",
     status: "beta",
+    kind: "app",
+    tags: ["만들기", "메모", "일정", "PWA"],
+    pinned: true,
+    art: { from: "#7c3aed", to: "#ec4899", mark: "#" },
     started: "2026-12",
     summary: [
       "Notes whose tags know what they are: a date tag puts the note on your agenda and reminds you, an amount tag adds up.",
@@ -71,4 +104,36 @@ export const WORKS: Work[] = [
 
 export function getWork(slug: string): Work | undefined {
   return WORKS.find((work) => work.slug === slug);
+}
+
+/** Pinned first, then the newest start month first. */
+export function sortWorks(works: Work[] = WORKS): Work[] {
+  return [...works].sort((a, b) =>
+    Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || (a.started < b.started ? 1 : a.started > b.started ? -1 : 0));
+}
+
+export function isWorkKind(value: unknown): value is WorkKind {
+  return typeof value === "string" && (WORK_KINDS as readonly string[]).includes(value);
+}
+
+/** Tags used by works, with counts, most used first (labels as first written). */
+export function workTags(works: Work[] = WORKS): { key: string; label: string; count: number }[] {
+  const byKey = new Map<string, { key: string; label: string; count: number }>();
+  for (const work of works) {
+    for (const label of new Set(work.tags)) {
+      const key = tagKey(label);
+      const entry = byKey.get(key) ?? { key, label, count: 0 };
+      entry.count += 1;
+      byKey.set(key, entry);
+    }
+  }
+  return [...byKey.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
+/** /works filter: by kind and/or one tag (matched by tag key). */
+export function filterWorks(works: Work[], filter: { kind?: string; tag?: string }): Work[] {
+  const tag = filter.tag ? tagKey(filter.tag) : null;
+  return works.filter((work) =>
+    (!isWorkKind(filter.kind) || work.kind === filter.kind)
+    && (!tag || work.tags.some((label) => tagKey(label) === tag)));
 }

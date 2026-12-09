@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import grid from "@/components/site/card-grid.module.css";
+import { SubscribeForm } from "@/components/site/subscribe-form";
+import { NextWorkCard, WorkCard } from "@/components/site/work-card";
+import { pillarToken, PILLARS, postPillars } from "@/lib/blog-pillars";
 import { BLOG_POSTS, postLang } from "@/lib/blog-posts";
+import { blogFilterHref } from "@/lib/blog-tags";
+import { CONSULTING_CASES, CONSULTING_SERVICES } from "@/lib/consulting";
+import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
-// TagWorks personal brand home: who makes this (the identity line from the
-// 2026-12-10 brand decision), what is on the shelf, the latest writing and
-// working together. The HTML hosting service lives at /hosting. Copy lives here.
+// TagWorks personal brand home, laid out as a portal (brand decision 2026-12-10):
+// who makes this → featured works → latest writing → working together →
+// [what I'm into lately: after public notes, step 9b] → e-mail subscription →
+// links. A section with nothing to show is left out. The HTML hosting service
+// lives at /hosting. Copy lives here; works, posts and services come from lib/.
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -36,36 +46,21 @@ export default async function BrandHomePage({ searchParams }: {
   }
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
+  const pick = (pair: [string, string]) => text(locale, pair[0], pair[1]);
+  const user = await getCurrentUser().catch(() => null);
 
-  const works = [
-    {
-      href: "/hosting",
-      name: "TagWorks Hosting",
-      status: tx("Live", "운영 중"),
-      live: true,
-      summary: tx(
-        "Publish an HTML page made with AI as a permanent link, and see where visitors come from and what they click.",
-        "AI로 만든 HTML 페이지를 고정 링크로 공개하고, 방문자가 어디서 와서 무엇을 눌렀는지까지 봅니다.",
-      ),
-      action: tx("Take a look", "둘러보기"),
-    },
-    {
-      href: "/notes",
-      name: "TagWorks Notes",
-      status: tx("Beta", "베타"),
-      live: false,
-      summary: tx(
-        "Notes whose tags know what they are: a date tag puts the note on your agenda and reminds you, an amount tag adds up.",
-        "태그가 스스로 종류를 알아보는 메모. 날짜 태그를 붙이면 일정이 되어 알림이 오고, 금액 태그는 합계가 됩니다.",
-      ),
-      action: tx("Try it", "써 보기"),
-    },
-  ];
-  const latest = [...BLOG_POSTS].sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0)).slice(0, 3);
+  // Pinned works always, then the newest, up to six cards with the "next" card.
+  const featured = sortWorks().slice(0, 5);
+  const latest = [...BLOG_POSTS]
+    .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0))
+    .slice(0, 6);
+  const pillars = PILLARS
+    .map((pillar) => ({ pillar, count: BLOG_POSTS.filter((post) => postPillars(post).includes(pillar)).length }))
+    .filter((entry) => entry.count > 0);
+  const cases = CONSULTING_CASES.slice(0, 2);
 
   return (
     <div className={styles.page}>
-
       <main id="main">
         <section className={`${styles.inner} ${styles.hero}`}>
           <p className={styles.eyebrow}>TagWorks</p>
@@ -78,58 +73,136 @@ export default async function BrandHomePage({ searchParams }: {
           </div>
         </section>
 
-        <section id="works" className={`${styles.inner} ${styles.section}`} aria-labelledby="works-title">
-          <h2 id="works-title">{tx("On the shelf", "진열대")}</h2>
-          <p className={styles.sectionLead}>{tx("Things you can use today.", "지금 쓸 수 있는 것들이에요.")}</p>
-          <ul className={styles.works}>
-            {works.map((work) => (
-              <li key={work.href}>
-                <Link prefetch={false} href={work.href} className={styles.work}>
-                  <span className={`${styles.status}${work.live ? ` ${styles.live}` : ""}`}>{work.status}</span>
-                  <h3>{work.name}</h3>
-                  <p>{work.summary}</p>
-                  <span className={styles.more}>{work.action} →</span>
-                </Link>
+        {featured.length ? (
+          <section id="works" className={`${styles.inner} ${styles.section}`} aria-labelledby="works-title">
+            <div className={styles.sectionHead}>
+              <div>
+                <h2 id="works-title">{tx("What I made", "만든 것")}</h2>
+                <p className={styles.sectionLead}>{tx("Apps and tools you can use today.", "지금 쓸 수 있는 앱과 도구예요.")}</p>
+              </div>
+              <Link prefetch={false} className={styles.allPosts} href="/works">{tx("All works", "만든 것 전체")} →</Link>
+            </div>
+            <ul className={grid.grid}>
+              {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} /></li>)}
+              <li><NextWorkCard locale={locale} /></li>
+            </ul>
+          </section>
+        ) : null}
+
+        {latest.length ? (
+          <section className={`${styles.inner} ${styles.section}`} aria-labelledby="latest-title">
+            <div className={styles.sectionHead}>
+              <h2 id="latest-title">{tx("Latest writing", "최신 글")}</h2>
+              <Link prefetch={false} className={styles.allPosts} href="/blog">{tx("All posts", "글 전체 보기")} →</Link>
+            </div>
+            {pillars.length ? (
+              <nav className={styles.pillars} aria-label={tx("Pillars", "분류")}>
+                {pillars.map(({ pillar, count }) => (
+                  <Link prefetch={false} key={pillar.id} className={styles.pillar} href={blogFilterHref(pillarToken(pillar))}>
+                    {pick(pillar.name)} <span>{count}</span>
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+            <ul className={grid.grid}>
+              {latest.map((post) => (
+                <li key={post.slug}>
+                  <Link prefetch={false} href={`/blog/${post.slug}`} className={styles.postCard}>
+                    <span className={styles.postMeta}>
+                      <time dateTime={post.published}>{post.published}</time>
+                      {postPillars(post).length ? ` · ${postPillars(post).map((pillar) => pick(pillar.name)).join(" · ")}` : ""}
+                    </span>
+                    <strong lang={postLang(post)}>{post.short}</strong>
+                    <span className={styles.postCardText} lang={postLang(post)}>{post.card}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <section className={`${styles.inner} ${styles.section}`} aria-labelledby="together-title">
+          <div className={styles.sectionHead}>
+            <div>
+              <h2 id="together-title">{tx("Work with me", "함께 일하기")}</h2>
+              <p className={styles.sectionLead}>
+                {tx(
+                  "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.",
+                  "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요.",
+                )}
+              </p>
+            </div>
+          </div>
+          <ul className={styles.services}>
+            {CONSULTING_SERVICES.map((service) => (
+              <li key={service.topic}>
+                <span className={styles.serviceIcon} aria-hidden="true">{service.icon}</span>
+                <strong>{pick(service.name)}</strong>
               </li>
             ))}
-            <li>
-              <Link prefetch={false} href="/blog" className={`${styles.work} ${styles.next}`}>
-                <span className={styles.status}>{tx("In the workshop", "만드는 중")}</span>
-                <h3>{tx("The next thing on the shelf", "다음 진열품")}</h3>
-                <p>{tx("New things show up on the blog first, while they are being made.", "새로 만드는 것은 만드는 과정부터 블로그에 먼저 올라와요.")}</p>
-                <span className={styles.more}>{tx("Read the blog", "글 읽기")} →</span>
-              </Link>
-            </li>
           </ul>
+          {cases.length ? (
+            <ul className={styles.cases}>
+              {cases.map((item) => (
+                <li key={item.slug}>
+                  {item.metric ? <strong>{pick(item.metric)}</strong> : null}
+                  <span>{pick(item.title)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className={styles.heroActions}>
+            <Link prefetch={false} className={styles.primary} href="/consulting#contact">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link>
+            <Link prefetch={false} className={styles.secondary} href="/consulting">{tx("How I can help", "자세히 보기")}</Link>
+          </div>
         </section>
 
-        <section className={`${styles.inner} ${styles.section}`} aria-labelledby="latest-title">
-          <h2 id="latest-title">{tx("Latest writing", "최신 글")}</h2>
-          <ul className={styles.posts}>
-            {latest.map((post) => (
-              <li key={post.slug}>
-                <Link prefetch={false} href={`/blog/${post.slug}`} className={styles.post}>
-                  <span className={styles.postMeta}><time dateTime={post.published}>{post.published}</time> · <span lang={postLang(post)}>{post.tag}</span></span>
-                  <strong lang={postLang(post)}>{post.short}</strong>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link prefetch={false} className={styles.allPosts} href="/blog">{tx("All posts", "글 전체 보기")} →</Link>
+        <section id="subscribe" className={`${styles.inner} ${styles.section}`} aria-labelledby="subscribe-title">
+          <h2 id="subscribe-title">{tx("Get new posts by email", "새 글을 메일로 받기")}</h2>
+          <p className={styles.sectionLead}>{tx("An email when new posts and works go up. Not often, and never anything else.", "새 글과 작품이 올라올 때만 메일을 보내요. 자주 보내지 않고, 다른 내용은 보내지 않아요.")}</p>
+          <div className={styles.subscribe}>
+            <SubscribeForm locale={locale} source="home" email={user?.email} />
+          </div>
         </section>
 
-        <section className={`${styles.inner} ${styles.section} ${styles.together}`} aria-labelledby="together-title">
-          <h2 id="together-title">{tx("Work with me", "함께 일하기")}</h2>
-          <p>
-            {tx(
-              "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.",
-              "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요.",
-            )}
-          </p>
-          <Link prefetch={false} className={styles.primary} href="/consulting">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link>
-        </section>
+        <nav className={`${styles.inner} ${styles.links}`} aria-label={tx("More of TagWorks", "TagWorks 둘러보기")}>
+          <div>
+            <h2>{tx("Works", "만든 것")}</h2>
+            <ul>
+              <li><Link prefetch={false} href="/hosting">TagWorks Hosting</Link></li>
+              <li><Link prefetch={false} href="/notes">TagWorks Notes</Link></li>
+              <li><Link prefetch={false} href="/works">{tx("All works", "만든 것 전체")}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{tx("Writing", "글")}</h2>
+            <ul>
+              <li><Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link></li>
+              <li><Link prefetch={false} href="/subscribe">{tx("Get new posts by email", "새 글을 메일로 받기")}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{tx("Work with me", "함께 일하기")}</h2>
+            <ul>
+              <li><Link prefetch={false} href="/consulting">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link></li>
+              <li><a href="mailto:info@tagworks.io">info@tagworks.io</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{tx("Account", "계정")}</h2>
+            <ul>
+              {user
+                ? <li><Link prefetch={false} href="/account">{tx("My account", "내 계정")}</Link></li>
+                : (
+                  <>
+                    <li><Link prefetch={false} href="/account/login?next=%2Faccount">{tx("Log in", "로그인")}</Link></li>
+                    <li><Link prefetch={false} href="/account/signup">{tx("Create an account", "계정 만들기")}</Link></li>
+                  </>
+                )}
+            </ul>
+          </div>
+        </nav>
       </main>
-
     </div>
   );
 }

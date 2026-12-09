@@ -4,6 +4,7 @@ import {
   CONSULTING_CASES,
   CONSULTING_LIMITS,
   CONSULTING_PATH,
+  CONSULTING_SERVICES,
   CONSULTING_TOPICS,
   type ConsultingTopic,
 } from "@/lib/consulting";
@@ -41,40 +42,7 @@ export default async function ConsultingPage({ searchParams }: { searchParams: S
   const params = await searchParams;
   const user = await getCurrentUser().catch(() => null);
 
-  const services: { topic: Exclude<ConsultingTopic, "other">; name: string; body: string }[] = [
-    {
-      topic: "integration",
-      name: tx("API, payment and booking integration", "API·결제·예약 연동"),
-      body: tx(
-        "I read the provider's REST API docs and connect payments, bookings or commerce to your service, error cases included.",
-        "결제·예약·커머스 서비스의 REST API 문서를 읽고, 예외 상황까지 챙겨서 내 서비스에 연결해요.",
-      ),
-    },
-    {
-      topic: "automation",
-      name: tx("Automating repetitive work", "반복 업무 자동화"),
-      body: tx(
-        "We find the copying, pasting and spreadsheet chores that eat your week and hand them to scripts and tools.",
-        "매주 손으로 옮기고 붙여 넣는 일을 찾아서 스크립트와 도구에 맡겨요.",
-      ),
-    },
-    {
-      topic: "ai",
-      name: tx("Bringing in AI agents (MCP)", "AI 에이전트(MCP) 도입"),
-      body: tx(
-        "Connect AI assistants to your own data and tools with MCP, so they do real work instead of only answering questions.",
-        "MCP로 AI 비서를 우리 회사의 데이터와 도구에 연결해서, 대답만 하지 않고 실제로 일하게 만들어요.",
-      ),
-    },
-    {
-      topic: "diagnosis",
-      name: tx("Efficiency check", "효율 진단"),
-      body: tx(
-        "Walk me through how the work runs today, and I will point out where time leaks and what to fix first.",
-        "지금 일이 어떻게 돌아가는지 들려주시면, 시간이 새는 곳과 먼저 고칠 것을 짚어 드려요.",
-      ),
-    },
-  ];
+  const services = CONSULTING_SERVICES.map((service) => ({ topic: service.topic, name: pick(service.name), body: pick(service.body) }));
   const topicName: Record<ConsultingTopic, string> = {
     integration: services[0].name,
     automation: services[1].name,

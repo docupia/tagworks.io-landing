@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { translate } from "../lib/translations";
-import { WORKS } from "../lib/works";
+import { filterWorks, sortWorks, WORK_KINDS, WORK_STATUSES, WORKS, workTags } from "../lib/works";
+import { CONSULTING_SERVICES } from "../lib/consulting";
 
 const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
 
@@ -34,4 +35,47 @@ test("every work's copy is translated (it is shown through tx() from data, so th
 test("sitemap.xml lists /works and every work", () => {
   assert.ok(sitemap.includes("<loc>https://tagworks.io/works</loc>"));
   for (const work of WORKS) assert.ok(sitemap.includes(`<loc>https://tagworks.io/works/${work.slug}</loc>`), work.slug);
+});
+
+test("works have a known status and kind, tags, and drawable art", () => {
+  for (const work of WORKS) {
+    assert.ok((WORK_STATUSES as readonly string[]).includes(work.status), work.slug);
+    assert.ok((WORK_KINDS as readonly string[]).includes(work.kind), work.slug);
+    assert.ok(work.tags.length >= 1, `${work.slug} needs tags`);
+    assert.match(work.art.from, /^#[0-9a-f]{6}$/i);
+    assert.match(work.art.to, /^#[0-9a-f]{6}$/i);
+    assert.ok(work.art.mark.length >= 1 && work.art.mark.length <= 4);
+    if (work.image) assert.match(work.image, /^\/[\w./-]+\.(png|jpe?g|webp|avif)$/);
+  }
+});
+
+test("pinned works come first, then the newest", () => {
+  const sorted = sortWorks([
+    { ...WORKS[0], slug: "hosting", pinned: false, started: "2026-01" },
+    { ...WORKS[0], slug: "notes", pinned: false, started: "2026-06" },
+    { ...WORKS[0], slug: "hosting", pinned: true, started: "2025-01", name: "pinned" },
+  ]);
+  assert.deepEqual(sorted.map((work) => work.name === "pinned" ? "pinned" : work.started), ["pinned", "2026-06", "2026-01"]);
+});
+
+test("works filter by kind and by tag (tag spelling doesn't matter)", () => {
+  assert.deepEqual(filterWorks(WORKS, { kind: "app" }).map((work) => work.slug), ["notes"]);
+  assert.deepEqual(filterWorks(WORKS, { tag: "mcp" }).map((work) => work.slug), ["hosting"]);
+  assert.equal(filterWorks(WORKS, { kind: "nonsense" }).length, WORKS.length);
+  assert.deepEqual(filterWorks(WORKS, { kind: "game" }), []);
+  const tags = workTags(WORKS);
+  assert.equal(tags[0].label, "만들기");
+  assert.equal(tags[0].count, WORKS.length);
+});
+
+test("consulting services (shown from data) are translated", () => {
+  const missing: string[] = [];
+  for (const service of CONSULTING_SERVICES) {
+    for (const [english] of [service.name, service.body]) {
+      for (const locale of ["ja", "es", "de", "zh"] as const) {
+        if (translate(locale, english) === english) missing.push(`${locale}: ${english}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });

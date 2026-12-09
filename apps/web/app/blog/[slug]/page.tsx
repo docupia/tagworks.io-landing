@@ -11,6 +11,7 @@ import { getWork } from "@/lib/works";
 import { blogPostJsonLd, blogUrl, jsonLd, relatedPosts } from "@/lib/blog";
 import { blogFilterHref, postTopicTags } from "@/lib/blog-tags";
 import { tagQueryToken } from "@/lib/tags";
+import { SubscribeBox } from "@/components/site/subscribe-form";
 import { BlogCta, WorkCta } from "../blog-cta";
 import home from "../../brand-home.module.css";
 import styles from "../blog.module.css";
@@ -98,6 +99,7 @@ export default async function BlogPostPage({ params }: Props) {
             </section>
           ) : null}
           {postKind(post) === "guide" ? <BlogCta locale={locale} /> : work ? <WorkCta locale={locale} work={work} /> : null}
+          {postKind(post) === "guide" ? null : <SubscribeBox locale={locale} source="post" />}
           <section className={styles.related} aria-labelledby="related-title">
             <h2 id="related-title">{tx("More posts", "다른 글")}</h2>
             <div className={styles.grid}>

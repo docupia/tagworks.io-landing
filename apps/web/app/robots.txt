@@ -9,5 +9,7 @@ Disallow: /account$
 Disallow: /account/profile
 Disallow: /admin
 Disallow: /api/
+Disallow: /subscribe/confirm
+Disallow: /subscribe/unsubscribe
 
 Sitemap: https://tagworks.io/sitemap.xml

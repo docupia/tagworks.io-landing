@@ -10,6 +10,7 @@ import {
   toggleQueryToken,
 } from "@/lib/blog-tags";
 import { fill } from "@/lib/plans";
+import { SubscribeBox } from "@/components/site/subscribe-form";
 import { BlogCta } from "./blog-cta";
 import home from "../brand-home.module.css";
 import styles from "./blog.module.css";
@@ -127,6 +128,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
               </Link>
             ))}
           </div>
+          <SubscribeBox locale={locale} source="blog" />
           <BlogCta locale={locale} />
         </div>
       </main>

@@ -5,6 +5,8 @@ import { BLOG_POSTS, postLang, postWork } from "@/lib/blog-posts";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
+import type { CSSProperties } from "react";
+import { workKindLabel, workStatusLabel } from "@/components/site/work-card";
 import { getWork, WORKS } from "@/lib/works";
 import home from "../../brand-home.module.css";
 import styles from "../works.module.css";
@@ -53,11 +55,16 @@ export default async function WorkPage({ params }: Props) {
           <h1>{work.name}</h1>
           <p className={home.lead}>{tx(...work.summary)}</p>
           <p className={styles.facts}>
-            <span className={`${home.status}${work.status === "live" ? ` ${home.live}` : ""}`}>
-              {work.status === "live" ? tx("Live", "운영 중") : tx("Beta", "베타")}
-            </span>
+            <span className={`${home.status}${work.status === "live" ? ` ${home.live}` : ""}`}>{workStatusLabel(locale, work.status)}</span>
+            <span>{workKindLabel(locale, work.kind)}</span>
             <span>{fill(tx("Started {date}", "{date} 시작"), { date: month })}</span>
           </p>
+          <ul className={styles.tagList} lang="ko">
+            {work.tags.map((tag) => <li key={tag}><Link prefetch={false} href={`/works?tag=${encodeURIComponent(tag)}`}>#{tag}</Link></li>)}
+          </ul>
+          {work.image
+            ? <img className={styles.detailImage} src={work.image} alt="" />
+            : <div className={styles.detailArt} style={{ "--art-from": work.art.from, "--art-to": work.art.to } as CSSProperties} aria-hidden="true">{work.art.mark}</div>}
           <div className={home.heroActions}>
             <Link prefetch={false} className={home.primary} href={work.href}>{tx(...work.open)} →</Link>
             {work.recruiting ? (

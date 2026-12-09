@@ -183,3 +183,88 @@
   border-color: #86efac;
   background: #f0fdf4;
 }
+
+/* /works filters */
+.filters {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 0;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--tw-accent-border);
+  color: var(--tw-accent-ink);
+}
+
+.chipActive,
+.chipActive:hover {
+  border-color: var(--tw-accent);
+  background: var(--tw-accent);
+  color: #fff;
+}
+
+.chipCount {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tagList a {
+  color: var(--tw-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.tagList a:hover {
+  color: var(--tw-accent-dark);
+}
+
+.detailArt {
+  display: grid;
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 6;
+  margin: 24px 0 0;
+  place-items: center;
+  border-radius: var(--tw-radius);
+  background: linear-gradient(135deg, var(--art-from), var(--art-to));
+  color: rgba(255, 255, 255, 0.92);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 3rem;
+  font-weight: 800;
+}
+
+.detailImage {
+  display: block;
+  width: min(100%, 720px);
+  margin: 24px 0 0;
+  border-radius: var(--tw-radius);
+}

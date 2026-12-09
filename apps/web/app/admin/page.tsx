@@ -64,6 +64,8 @@ type ConsultingRow = {
   created_at: Date;
 };
 
+type NewsletterSummary = { confirmed: number; pending: number; unsubscribed: number; confirmed_last_30_days: number };
+
 type CustomAccountRow = Pick<AccountRow, "owner_id" | "email" | "plan_overrides" | "custom_price_usd" | "contract_note" | "live_links">;
 
 type SearchParams = Promise<{ email?: string; saved?: string; error?: string }>;
@@ -79,7 +81,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const sql = getDatabase();
 
   const lookupEmail = params.email?.trim().slice(0, 254) ?? "";
-  const [inquiries, customAccounts, found, betaRows, consultingRows] = await Promise.all([
+  const [inquiries, customAccounts, found, betaRows, consultingRows, newsletter] = await Promise.all([
     sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`,
     sql<CustomAccountRow[]>`select * from public.admin_list_custom_accounts(${admin.id}::uuid)`,
     lookupEmail
@@ -88,6 +90,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     // Before the beta migration is applied this read fails; the rest of the page still works.
     sql<BetaRow[]>`select * from public.admin_list_notes_beta(${admin.id}::uuid, 500)`.catch(() => null),
     sql<ConsultingRow[]>`select * from public.admin_list_consulting_inquiries(${admin.id}::uuid, 200)`.catch(() => null),
+    sql<NewsletterSummary[]>`select * from public.admin_newsletter_summary(${admin.id}::uuid)`.then((rows) => rows[0] ?? null).catch(() => null),
   ]);
   const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
   const account = found[0];
@@ -181,6 +184,24 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             ) : null}
           </div>
         ) : null}
+      </section>
+
+      <section className={styles.section} id="newsletter" aria-labelledby="newsletter-title">
+        <h2 id="newsletter-title">{tx("Email subscribers", "메일 구독자")}</h2>
+        {newsletter === null ? (
+          <p className={styles.error} role="alert">{tx("Could not load subscribers. Is migration 202612100002 applied?", "구독자를 불러오지 못했어요. 마이그레이션 202612100002를 적용했나요?")}</p>
+        ) : (
+          <>
+            <p>
+              {fill(tx("Confirmed {confirmed} (new in 30 days: {recent}) · waiting for confirmation {pending} · unsubscribed {unsubscribed}", "구독 중 {confirmed}명 (최근 30일 {recent}명) · 확인 대기 {pending} · 취소 {unsubscribed}"), {
+                confirmed: number.format(newsletter.confirmed), recent: number.format(newsletter.confirmed_last_30_days),
+                pending: number.format(newsletter.pending), unsubscribed: number.format(newsletter.unsubscribed),
+              })}
+            </p>
+            <p><a className={styles.secondary} href="/admin/newsletter.csv" download>{tx("Download confirmed subscribers (CSV)", "구독자 내려받기 (CSV)")}</a></p>
+            <p className={styles.muted}>{tx("Sending is manual for now. Put each row's unsubscribe_url in the email you send.", "발송은 지금은 직접 해요. 보내는 메일마다 그 줄의 unsubscribe_url(구독 취소 링크)을 꼭 넣어 주세요.")}</p>
+          </>
+        )}
       </section>
 
       <section className={styles.section} id="consulting" aria-labelledby="consulting-title">
