@@ -5,17 +5,26 @@
 //   #[제주 여행]    → plain tag with a space
 //   #[내일 3시]     → date tag; on save the text becomes #[2026-12-10 15:00]
 //   #[12,000원]    → amount
+//   @민수, @[김 민수] → person
+//   📍강남역, 📍[강남역 2번 출구] → place
 //
-// A "#" starts a tag only at the beginning of the text or after a space or an
-// opening bracket/quote, so URL fragments (a.com/#top), "C#", "##" headings,
-// numbers (#1) and colour codes (#2563eb, #fff0) are left alone.
+// "#" and "@" start a tag only at the beginning of the text or after a space
+// or an opening bracket/quote, so URL fragments (a.com/#top), "C#", "##"
+// headings, numbers (#1), colour codes (#2563eb, #fff0) and e-mail addresses
+// (me@example.com) are left alone. A person name starts with a letter (@3pm is
+// not a person). "📍" is unambiguous and may follow any character.
 
-import { classifyTag, type Tag, type TagContext } from "./recognize";
+import { classifyTag, personTag, placeTag, type Tag, type TagContext } from "./recognize";
 
-const INLINE = /(^|[\s(（[{「『"'“‘,，、·])#(?:\[([^\]\n]{1,50})\]|([\p{L}\p{N}_][\p{L}\p{N}_\-]*))/gu;
+const OPEN = `(^|[\\s(（[{「『"'“‘,，、·])`;
+const INLINE = new RegExp(
+  `${OPEN}([#@])(?:\\[([^\\]\\n]{1,50})\\]|([\\p{L}\\p{N}_][\\p{L}\\p{N}_\\-.]*))`
+  + `|📍(?:\\[([^\\]\\n]{1,48})\\]|([\\p{L}\\p{N}_][\\p{L}\\p{N}_\\-]*))`,
+  "gu",
+);
 
 export interface InlineTagMatch {
-  /** Index of the "#". */
+  /** Index of the marker ("#", "@" or "📍"). */
   start: number;
   end: number;
   bracket: boolean;
@@ -32,15 +41,33 @@ function ignoredWord(word: string): boolean {
 export function findInlineTags(body: string, context: TagContext): InlineTagMatch[] {
   const found: InlineTagMatch[] = [];
   for (const match of body.normalize("NFC").matchAll(INLINE)) {
-    const start = (match.index ?? 0) + match[1].length;
-    const end = (match.index ?? 0) + match[0].length;
-    if (match[2] !== undefined) {
-      const tag = classifyTag(match[2], context);
-      if (tag) found.push({ start, end, bracket: true, text: match[2], tag });
+    const index = match.index ?? 0;
+    if (match[1] === undefined) {
+      // 📍 place
+      const bracket = match[5] !== undefined;
+      const name = bracket ? match[5] : match[6].replace(/[-_]+$/, "");
+      const tag = placeTag(name);
+      const length = bracket ? match[0].length : "📍".length + name.length;
+      if (tag) found.push({ start: index, end: index + length, bracket, text: name, tag });
       continue;
     }
-    const word = match[3].replace(/[-_]+$/, "");
-    if (!word || ignoredWord(word)) continue;
+    const start = index + match[1].length;
+    const marker = match[2];
+    if (match[3] !== undefined) {
+      const tag = marker === "@" ? personTag(match[3]) : classifyTag(match[3], context);
+      if (tag) found.push({ start, end: index + match[0].length, bracket: true, text: match[3], tag });
+      continue;
+    }
+    // "@kim.lee" keeps inner dots; a "#" tag ends at a dot ("#여행." → 여행). Trailing - _ . are dropped.
+    const word = (marker === "@" ? match[4] : match[4].split(".")[0]).replace(/[-_.]+$/, "");
+    if (!word) continue;
+    if (marker === "@") {
+      if (!/^\p{L}/u.test(word)) continue;
+      const tag = personTag(word);
+      if (tag) found.push({ start, end: start + 1 + word.length, bracket: false, text: word, tag });
+      continue;
+    }
+    if (ignoredWord(word)) continue;
     const tag = classifyTag(`#${word}`, context);
     if (tag) found.push({ start, end: start + 1 + word.length, bracket: false, text: word, tag });
   }

@@ -2,11 +2,14 @@
 // and keeps the server's reminder list in step with the notes on this device.
 
 import type { Locale } from "../i18n";
-import { computeReminders, remindersSignature, type ReminderNote } from "./reminders";
+import {
+  computeReminders, isReminderLead, REMINDER_LEAD_MINUTES, remindersSignature, type ReminderLead, type ReminderNote,
+} from "./reminders";
 
 // localStorage is shared by every app on tagworks.io: keep the notes prefix.
 const TOKEN_KEY = "tagworks-notes:push-token";
 const SYNCED_KEY = "tagworks-notes:push-synced";
+const LEAD_KEY = "tagworks-notes:reminder-lead";
 const ENDPOINT = "/api/notes/reminders";
 
 export type PushSupport = "supported" | "unsupported" | "needs-install";
@@ -47,6 +50,16 @@ function applicationServerKey(base64url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+/** This browser's chosen lead time (minutes before the note's time). */
+export function getReminderLead(): ReminderLead {
+  const stored = Number(storage()?.getItem(LEAD_KEY));
+  return isReminderLead(stored) && storage()?.getItem(LEAD_KEY) !== null ? stored : REMINDER_LEAD_MINUTES;
+}
+
+export function setReminderLead(lead: ReminderLead): void {
+  storage()?.setItem(LEAD_KEY, String(lead));
+}
+
 export async function currentSubscription(): Promise<PushSubscription | null> {
   if (pushSupport() !== "supported") return null;
   const registration = await navigator.serviceWorker.getRegistration("/notes");
@@ -81,6 +94,7 @@ export interface SyncInput {
   notes: readonly ReminderNote[];
   timeZone: string;
   lang: Locale;
+  leadMinutes?: number;
   force?: boolean;
 }
 
@@ -88,8 +102,9 @@ export interface SyncInput {
  * Sends this device's upcoming reminders, unless nothing changed since the
  * last sync. Returns the number of reminders, or null when skipped.
  */
-export async function syncReminders({ subscription, notes, timeZone, lang, force }: SyncInput): Promise<number | null> {
-  const reminders = computeReminders(notes, { timeZone });
+export async function syncReminders({ subscription, notes, timeZone, lang, leadMinutes, force }: SyncInput): Promise<number | null> {
+  // A different lead time changes every fireAt, so the signature below notices it.
+  const reminders = computeReminders(notes, { timeZone, leadMinutes });
   const signature = remindersSignature(reminders, `${subscription.endpoint}|${lang}`);
   const store = storage();
   if (!force && store?.getItem(SYNCED_KEY) === signature) return null;

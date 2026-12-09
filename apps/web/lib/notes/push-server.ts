@@ -8,7 +8,14 @@
 import { createHash } from "node:crypto";
 import webpush from "web-push";
 import { LOCALES, type Locale } from "@/lib/i18n";
-import { MAX_REMINDER_DAYS_AHEAD, MAX_REMINDERS, REMINDER_LEAD_MINUTES, type Reminder } from "./reminders";
+import { MAX_REMINDER_DAYS_AHEAD, MAX_REMINDERS, type Reminder } from "./reminders";
+
+/**
+ * How long a push service may hold a reminder for an offline device. Each
+ * browser picks its own lead time, so this is a fixed half hour: late enough to
+ * still help, never hours after the event.
+ */
+export const PUSH_TTL_SECONDS = 30 * 60;
 
 export const SYNC_BODY_LIMIT = 64 * 1024;
 
@@ -102,15 +109,15 @@ export function getNotesVapid(): VapidConfig | null {
   return { publicKey, privateKey, subject: process.env.NOTES_VAPID_SUBJECT || "mailto:info@tagworks.io" };
 }
 
+/** The service worker works out "in 30 min" from the note's own date tag, so no lead time is sent. */
 export interface PushPayload {
   v: 1;
   lang: Locale;
-  lead: number;
   reminders: Reminder[];
 }
 
 export function reminderPayload(lang: Locale, reminders: Reminder[]): PushPayload {
-  return { v: 1, lang, lead: REMINDER_LEAD_MINUTES, reminders };
+  return { v: 1, lang, reminders };
 }
 
 export interface PushTarget { endpoint: string; p256dh: string; auth: string }
@@ -128,8 +135,7 @@ export async function sendPush(
     JSON.stringify(payload),
     {
       vapidDetails: vapid,
-      // Useless after the event starts; let the push service drop it.
-      TTL: REMINDER_LEAD_MINUTES * 60,
+      TTL: PUSH_TTL_SECONDS,
       urgency: "high",
       contentEncoding: "aes128gcm",
     },

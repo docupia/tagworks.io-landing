@@ -330,6 +330,52 @@ button.chipActive:hover {
   color: #166534;
 }
 
+.personChip {
+  border-color: #ddd6fe;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.placeChip {
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.inlinePerson {
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.inlinePlace {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.mapLink {
+  margin-left: 4px;
+  color: #9a3412;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.leadPicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.leadPicker select {
+  padding: 6px 10px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: var(--tw-radius-sm);
+  background: #fff;
+  color: var(--tw-ink);
+  font: inherit;
+}
+
 /* Search */
 .search {
   display: grid;

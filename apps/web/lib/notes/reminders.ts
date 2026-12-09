@@ -4,8 +4,15 @@
 
 import { parts, readStoredTag, type LocalDate, type LocalTime } from "../tags";
 
-/** Reminders go out this many minutes before a note's date tag time. */
+/** Default: reminders go out this many minutes before a note's date tag time. */
 export const REMINDER_LEAD_MINUTES = 30;
+/** Choices offered on the page: at the time, 5/10/30 minutes, 1 hour, 1 day before. */
+export const REMINDER_LEAD_OPTIONS = [0, 5, 10, 30, 60, 1440] as const;
+export type ReminderLead = (typeof REMINDER_LEAD_OPTIONS)[number];
+
+export function isReminderLead(value: unknown): value is ReminderLead {
+  return REMINDER_LEAD_OPTIONS.includes(value as ReminderLead);
+}
 /** The server accepts at most this many per browser; the nearest ones win. */
 export const MAX_REMINDERS = 200;
 /** Events further ahead than this are synced later (the server rejects them). */

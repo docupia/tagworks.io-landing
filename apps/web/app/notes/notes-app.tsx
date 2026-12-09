@@ -16,9 +16,10 @@ import {
 import { deleteNote, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes } from "@/lib/notes/store";
 import { deviceTimeZone, formatDateTag, formatDay, formatTime, noteTitle, relativeDay } from "@/lib/notes/format";
 import {
-  currentSubscription, pushSupport, PushSyncError, resubscribe, subscribe, syncReminders, unsubscribe,
+  currentSubscription, getReminderLead, pushSupport, PushSyncError, resubscribe, setReminderLead, subscribe, syncReminders,
+  unsubscribe,
 } from "@/lib/notes/push-client";
-import { REMINDER_LEAD_MINUTES } from "@/lib/notes/reminders";
+import { isReminderLead, REMINDER_LEAD_MINUTES, REMINDER_LEAD_OPTIONS, type ReminderLead } from "@/lib/notes/reminders";
 import styles from "./notes.module.css";
 
 type View = "notes" | "agenda";
@@ -63,6 +64,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   const [push, setPush] = useState<PushState>("hidden");
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
+  const [lead, setLead] = useState<ReminderLead>(REMINDER_LEAD_MINUTES as ReminderLead);
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -124,6 +126,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => setLead(getReminderLead()), []);
+
   // Schedule reminders: only where the server is configured and the worker runs (production).
   useEffect(() => {
     if (!vapidPublicKey || process.env.NODE_ENV !== "production") return;
@@ -153,7 +157,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   useEffect(() => {
     if (push !== "on" || !subscription || status !== "ready" || !vapidPublicKey) return;
     const timer = window.setTimeout(() => {
-      syncReminders({ subscription, notes, timeZone: deviceTimeZone(), lang: locale }).catch(async (error) => {
+      syncReminders({ subscription, notes, timeZone: deviceTimeZone(), lang: locale, leadMinutes: lead }).catch(async (error) => {
         if (!(error instanceof PushSyncError) || error.status !== 403) return; // retried on the next change
         // Our token no longer matches (e.g. site data was cleared): subscribe again with a new one.
         const next = await resubscribe(subscription, vapidPublicKey).catch(() => null);
@@ -165,15 +169,19 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       });
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [notes, subscription, push, status, locale, vapidPublicKey]);
+  }, [notes, subscription, push, status, locale, vapidPublicKey, lead]);
 
-  const filtered = useMemo(() => (today ? searchNotes(notes, query, { today }) : notes), [notes, query, today]);
+  const filtered = useMemo(
+    () => (today ? searchNotes(notes, query, { today, timeZone: deviceTimeZone() }) : notes),
+    [notes, query, today],
+  );
   const agenda = useMemo(() => (today ? buildAgenda(filtered, agendaRange(range, today)) : []), [filtered, range, today]);
   const preview = useMemo(() => (tagInput.trim() ? classifyTag(tagInput, context) : null), [tagInput, context]);
 
   const describeTag = useCallback((tag: Tag) => {
     if (tag.kind === "date" && today) return formatDateTag(tag, localeTag, today);
     if (tag.kind === "amount") return formatAmount(tag, localeTag);
+    if (tag.kind === "person" || tag.kind === "place") return tag.label;
     return `#${tag.label}`;
   }, [localeTag, today]);
 
@@ -351,14 +359,34 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
         setPush(Notification.permission === "denied" ? "denied" : "off");
         return;
       }
-      await syncReminders({ subscription: result, notes, timeZone: deviceTimeZone(), lang: locale, force: true });
+      await syncReminders({ subscription: result, notes, timeZone: deviceTimeZone(), lang: locale, leadMinutes: lead, force: true });
       setSubscription(result);
       setPush("on");
-      setToast({ message: fill(tx("Reminders are on. You'll get a notification {minutes} minutes before.", "알림을 켰어요. {minutes}분 전에 알려드릴게요."), { minutes: REMINDER_LEAD_MINUTES }) });
+      setToast({ message: fill(tx("Reminders are on: {when}.", "알림을 켰어요: {when}"), { when: leadLabel(lead) }) });
     } catch {
       setPush("off");
       setToast({ message: tx("Could not turn on reminders. Try again later.", "알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.") });
     }
+  }
+
+  function leadLabel(minutes: number): string {
+    if (minutes === 0) return tx("at the start time", "정시에");
+    if (minutes === 60) return tx("1 hour before", "1시간 전");
+    if (minutes === 1440) return tx("1 day before", "하루 전");
+    return fill(tx("{minutes} minutes before", "{minutes}분 전"), { minutes });
+  }
+
+  function changeLead(value: string) {
+    const next = Number(value);
+    if (!isReminderLead(next)) return;
+    setReminderLead(next);
+    setLead(next); // the sync effect re-sends every reminder with the new time
+  }
+
+  function mapUrl(place: string): string {
+    return locale === "ko"
+      ? `https://map.naver.com/p/search/${encodeURIComponent(place)}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
   }
 
   async function disablePush() {
@@ -378,6 +406,23 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   // ---- Pieces ----------------------------------------------------------------
 
+  /** Non-date tags for an agenda line, minus those already readable in its title. */
+  function agendaTags(note: Note): string {
+    const title = noteTitle(note.body).toLowerCase();
+    return note.tags.map(readStoredTag).filter((tag) => tag.kind !== "date").map(describeTag)
+      .filter((label) => !title.includes(label.toLowerCase())).join(" ");
+  }
+
+  function kindClass(tag: Tag): string {
+    switch (tag.kind) {
+      case "date": return ` ${styles.dateChip}`;
+      case "amount": return ` ${styles.amountChip}`;
+      case "person": return ` ${styles.personChip}`;
+      case "place": return ` ${styles.placeChip}`;
+      default: return "";
+    }
+  }
+
   /** The note text with its #tags shown like the chips ("#[2026-12-10 15:00]" → "12월 10일 (목) 오후 3:00"). */
   function renderBody(text: string) {
     const parts: React.ReactNode[] = [];
@@ -385,7 +430,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     for (const item of findInlineTags(text, context)) {
       if (item.start > last) parts.push(text.slice(last, item.start));
       parts.push(
-        <mark key={item.start} className={`${styles.inlineMark}${item.tag.kind === "amount" ? ` ${styles.inlineAmount}` : ""}`} title={text.slice(item.start, item.end)}>
+        <mark key={item.start} className={`${styles.inlineMark}${item.tag.kind === "amount" ? ` ${styles.inlineAmount}` : item.tag.kind === "person" ? ` ${styles.inlinePerson}` : item.tag.kind === "place" ? ` ${styles.inlinePlace}` : ""}`} title={text.slice(item.start, item.end)}>
           {describeTag(item.tag)}
         </mark>,
       );
@@ -398,8 +443,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   function tagChip(key: string, options: { removable?: boolean } = {}) {
     const tag = readStoredTag(key);
     const label = describeTag(tag);
-    const className = tag.kind === "date" ? `${styles.chip} ${styles.dateChip}`
-      : tag.kind === "amount" ? `${styles.chip} ${styles.amountChip}` : styles.chip;
+    const className = `${styles.chip}${kindClass(tag)}`;
     if (options.removable) {
       return (
         <li key={key} className={className}>
@@ -416,6 +460,10 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       <li key={key}>
         <button type="button" className={`${className}${active ? ` ${styles.chipActive}` : ""}`} title={tag.key}
           aria-pressed={active} onClick={() => setQuery(toggleQueryToken(query, token))}>{label}</button>
+        {tag.kind === "place" ? (
+          <a className={styles.mapLink} href={mapUrl(tag.name)} target="_blank" rel="noopener noreferrer"
+            aria-label={fill(tx("Open {place} in maps", "{place} 지도 열기"), { place: tag.name })}>{tx("Map", "지도")} ↗</a>
+        ) : null}
       </li>
     );
   }
@@ -464,15 +512,15 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                   ? fill(tx("Adds a date tag: {date}", "날짜 태그로 추가: {date}"), { date: describeTag(preview) })
                   : preview.kind === "amount"
                     ? fill(tx("Adds an amount tag: {amount}", "금액 태그로 추가: {amount}"), { amount: describeTag(preview) })
-                    : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: `#${preview.label}` })
-                : tx("Press Enter to add. “tomorrow 3pm” becomes a date, “$12” an amount. You can also write #tags in the text.", "Enter로 추가해요. “내일 3시”는 날짜, “12,000원”은 금액 태그가 돼요. 본문에 #태그를 써도 돼요."))}
+                    : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: describeTag(preview) })
+                : tx("Press Enter to add. “tomorrow 3pm” is a date, “$12” an amount, “@Sam” a person, “place: Central Park” a place. #tags in the text work too.", "Enter로 추가해요. “내일 3시”는 날짜, “12,000원”은 금액, “@민수”는 사람, “장소: 강남역”은 장소 태그가 돼요. 본문에 #태그를 써도 돼요."))}
           </p>
           {inlineTags.length ? (
             <div className={styles.inlineTags}>
               <span>{tx("From the text:", "본문 태그:")}</span>
               <ul className={styles.chips}>
                 {inlineTags.map((tag) => (
-                  <li key={tag.key} className={`${styles.chip} ${styles.inlineChip}${tag.kind === "date" ? ` ${styles.dateChip}` : tag.kind === "amount" ? ` ${styles.amountChip}` : ""}`}>
+                  <li key={tag.key} className={`${styles.chip} ${styles.inlineChip}${kindClass(tag)}`}>
                     {describeTag(tag)}
                   </li>
                 ))}
@@ -495,7 +543,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             placeholder={tx("Search: travel|work -done week", "검색: 여행|업무 -완료 이번주")} onChange={(event) => setQuery(event.target.value)} />
           <p className={styles.help}>
             {tx("A space means all tags, | means any of them, and - leaves one out.", "띄어쓰기는 모두 포함, |는 하나라도 포함, -는 제외예요.")}{" "}
-            {tx("Dates: today, tomorrow, week, month, 2026-12.", "날짜: 오늘, 내일, 이번주, 이번달, 2026-12")}
+            {tx("Dates: today, tomorrow, week, month, 2026-12. Written: created:month. People @name, places place:name.", "날짜: 오늘, 내일, 이번주, 이번달, 2026-12 · 작성일: 작성:이번달 · 사람 @이름 · 장소 장소:이름")}
           </p>
           {query ? (
             <p className={styles.searchStatus} role="status">
@@ -552,7 +600,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             </div>
             {push === "off" ? (
               <p className={styles.reminderHint}>
-                {fill(tx("Get a notification {minutes} minutes before notes with a time.", "시간이 있는 일정 {minutes}분 전에 알림을 받아 보세요."), { minutes: REMINDER_LEAD_MINUTES })}{" "}
+                {tx("Get a notification for notes with a time.", "시간이 있는 메모의 알림을 받아 보세요.")}{" "}
                 <button type="button" className={styles.link} onClick={enablePush}>{tx("Turn on reminders", "알림 켜기")}</button>
               </p>
             ) : null}
@@ -574,11 +622,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                             <span className={styles.time}>{item.time ? formatTime(item.time, localeTag) : tx("All day", "종일")}</span>
                             <span className={styles.itemText}>
                               {noteTitle(item.note.body) || <em>{tx("(no text)", "(내용 없음)")}</em>}
-                              {item.note.tags.some((key) => readStoredTag(key).kind !== "date") ? (
-                                <span className={styles.itemTags}>
-                                  {item.note.tags.map(readStoredTag).filter((tag) => tag.kind !== "date").map(describeTag).join(" ")}
-                                </span>
-                              ) : null}
+                              {agendaTags(item.note) ? <span className={styles.itemTags}>{agendaTags(item.note)}</span> : null}
                             </span>
                           </button>
                         </li>
@@ -606,10 +650,16 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                 ? tx("On iPhone, add Notes to your Home Screen first, then turn on reminders.", "iPhone에서는 먼저 홈 화면에 추가한 뒤 알림을 켤 수 있어요.")
                 : push === "denied"
                   ? tx("Notifications are blocked for this site. Allow them in your browser settings.", "이 사이트의 알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요.")
-                  : fill(tx("Get a notification {minutes} minutes before notes with a time.", "시간이 있는 일정 {minutes}분 전에 알림을 받아 보세요."), { minutes: REMINDER_LEAD_MINUTES })}
+                  : tx("Get a notification for notes with a time.", "시간이 있는 메모의 알림을 받아 보세요.")}
             </p>
             {push === "off" || push === "on" || push === "busy" ? (
               <>
+                <label className={styles.leadPicker}>
+                  <span>{tx("When", "알림 시점")}</span>
+                  <select value={lead} onChange={(event) => changeLead(event.target.value)} disabled={push === "busy"}>
+                    {REMINDER_LEAD_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{leadLabel(minutes)}</option>)}
+                  </select>
+                </label>
                 <div className={styles.footerActions}>
                   {push === "on"
                     ? <button type="button" className={styles.secondary} onClick={disablePush}>{tx("Turn off", "끄기")}</button>

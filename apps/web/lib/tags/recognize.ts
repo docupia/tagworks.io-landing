@@ -6,13 +6,14 @@
 //   "2026-12-08 15:00" → { kind: "date", key: "2026-12-08 15:00", date: "2026-12-08", time: "15:00" }
 //   "내일 3시"          → { kind: "date", key: "2026-12-10 15:00", converted: true, … }
 //   "12,000원"          → { kind: "amount", key: "KRW 12000", currency: "KRW", minor: 12000 }
+//   "@민수"             → { kind: "person", key: "@민수", name: "민수" }
+//   "📍강남역", "장소: 강남역" → { kind: "place", key: "📍강남역", name: "강남역" }
 //   "#여행"             → { kind: "plain", key: "여행" }
 //
 // Relative words are converted at the moment the tag is added, because
 // "내일" written today must still mean the same day next week.
 //
-// New kinds (person @이름, place, status) are added as another recognizer in
-// RECOGNIZERS; readStoredTag must then learn their key format too. Order
+// New kinds (status, rating) are added as another recognizer in RECOGNIZERS; readStoredTag must then learn their key format too. Order
 // matters: the first recognizer that accepts wins.
 
 import { amountKey, parseAmount, readAmountKey, type Amount } from "./amount";
@@ -43,7 +44,24 @@ export interface AmountTag extends Amount {
   label: string;
 }
 
-export type Tag = PlainTag | DateTag | AmountTag;
+export interface PersonTag {
+  kind: "person";
+  key: string;
+  label: string;
+  name: string;
+}
+
+export interface PlaceTag {
+  kind: "place";
+  key: string;
+  label: string;
+  name: string;
+}
+
+export type Tag = PlainTag | DateTag | AmountTag | PersonTag | PlaceTag;
+
+export const PERSON_PREFIX = "@";
+export const PLACE_PREFIX = "📍";
 
 export type TagContext = NaturalContext;
 
@@ -75,6 +93,22 @@ export function amountTag(amount: Amount): AmountTag {
   return { kind: "amount", key, label: key, ...amount };
 }
 
+/** "@민수" → person. Keys are lower-cased like plain tags; the label keeps the case. */
+export function personTag(name: string): PersonTag | null {
+  const clean = name.replace(/\s+/g, " ").trim();
+  if (!clean || clean.length > 40 || /[@#]/.test(clean)) return null;
+  return { kind: "person", key: `${PERSON_PREFIX}${clean.toLocaleLowerCase()}`, label: `${PERSON_PREFIX}${clean}`, name: clean };
+}
+
+/** "📍강남역" → place. */
+export function placeTag(name: string): PlaceTag | null {
+  const clean = name.replace(/\s+/g, " ").trim();
+  if (!clean || clean.length > 48 || clean.startsWith(PLACE_PREFIX)) return null;
+  return { kind: "place", key: `${PLACE_PREFIX}${clean.toLocaleLowerCase()}`, label: `${PLACE_PREFIX}${clean}`, name: clean };
+}
+
+const PLACE_INPUT = /^(?:📍|장소\s*[:：]|place\s*:)\s*(.+)$/iu;
+
 const RECOGNIZERS: Recognizer[] = [
   { literal: true, recognize: (input) => strictDate(input) },
   {
@@ -82,6 +116,14 @@ const RECOGNIZERS: Recognizer[] = [
     recognize: (input) => {
       const amount = parseAmount(input);
       return amount ? amountTag(amount) : null;
+    },
+  },
+  { literal: true, recognize: (input) => (input.startsWith(PERSON_PREFIX) ? personTag(input.slice(1)) : null) },
+  {
+    literal: true,
+    recognize: (input) => {
+      const match = PLACE_INPUT.exec(input);
+      return match ? placeTag(match[1]) : null;
     },
   },
   {
@@ -130,5 +172,13 @@ export function readStoredTag(key: string): Tag {
   if (date) return date;
   const amount = readAmountKey(key);
   if (amount) return amountTag(amount);
+  if (key.startsWith(PERSON_PREFIX)) {
+    const person = personTag(key.slice(PERSON_PREFIX.length));
+    if (person) return person;
+  }
+  if (key.startsWith(PLACE_PREFIX)) {
+    const place = placeTag(key.slice(PLACE_PREFIX.length));
+    if (place) return place;
+  }
   return { kind: "plain", key, label: key };
 }

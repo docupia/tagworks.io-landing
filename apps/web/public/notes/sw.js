@@ -2,7 +2,7 @@
 // Notes themselves live in IndexedDB. This worker keeps the app shell available
 // offline and shows schedule reminders (web push).
 // Bump VERSION to drop old caches after a change to this file.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `tagworks-notes-${VERSION}`;
 const SHELL = ["/notes", "/notes/manifest.webmanifest", "/brand/tagworks-mark.svg", "/brand/icon-192.png"];
 
@@ -70,12 +70,12 @@ self.addEventListener("fetch", (event) => {
 const NOTES_DB = "tagworks-notes";
 const LOCALE_TAGS = { en: "en-US", ko: "ko-KR", ja: "ja-JP", es: "es-ES", de: "de-DE", zh: "zh-CN" };
 const TEXT = {
-  en: { app: "TagWorks Notes", untitled: "(no text)", soon: "You have something coming up soon.", in: (m) => `In ${m} min` },
-  ko: { app: "TagWorks 노트", untitled: "(내용 없음)", soon: "곧 일정이 있어요.", in: (m) => `${m}분 후` },
-  ja: { app: "TagWorks ノート", untitled: "（本文なし）", soon: "まもなく予定があります。", in: (m) => `${m}分後` },
-  es: { app: "TagWorks Notas", untitled: "(sin texto)", soon: "Tienes algo pronto.", in: (m) => `En ${m} min` },
-  de: { app: "TagWorks Notizen", untitled: "(kein Text)", soon: "Gleich steht etwas an.", in: (m) => `In ${m} Min.` },
-  zh: { app: "TagWorks 笔记", untitled: "（无内容）", soon: "你马上有一个日程。", in: (m) => `${m} 分钟后` },
+  en: { app: "TagWorks Notes", untitled: "(no text)", soon: "You have something coming up soon.", now: "Now" },
+  ko: { app: "TagWorks 노트", untitled: "(내용 없음)", soon: "곧 일정이 있어요.", now: "지금" },
+  ja: { app: "TagWorks ノート", untitled: "（本文なし）", soon: "まもなく予定があります。", now: "まもなく" },
+  es: { app: "TagWorks Notas", untitled: "(sin texto)", soon: "Tienes algo pronto.", now: "Ahora" },
+  de: { app: "TagWorks Notizen", untitled: "(kein Text)", soon: "Gleich steht etwas an.", now: "Jetzt" },
+  zh: { app: "TagWorks 笔记", untitled: "（无内容）", soon: "你马上有一个日程。", now: "现在" },
 };
 
 /** All notes by id. Never creates the database: if it is missing, there is nothing to show. */
@@ -110,6 +110,21 @@ function readNotes() {
   });
 }
 
+/** When the note's date tag happens, on this device's clock (wall-clock key, device time zone). */
+function startsAt(tagKey) {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(tagKey);
+  return match ? new Date(+match[1], +match[2] - 1, +match[3], +match[4], +match[5]).getTime() : NaN;
+}
+
+/** "30분 후", "1시간 후", "내일" — whatever lead time the page chose. */
+function relative(minutes, lang, text) {
+  if (!(minutes > 1)) return text.now;
+  const format = new Intl.RelativeTimeFormat(LOCALE_TAGS[lang] || "en-US", { numeric: "auto" });
+  if (minutes < 60) return format.format(Math.round(minutes), "minute");
+  if (minutes < 1440 - 30) return format.format(Math.round(minutes / 60), "hour");
+  return format.format(Math.round(minutes / 1440), "day");
+}
+
 function formatTime(tagKey, lang) {
   const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(tagKey);
   if (!match) return "";
@@ -121,6 +136,7 @@ function formatTime(tagKey, lang) {
 // Key format: lib/tags/amount.ts.
 const AMOUNT_DIGITS = { KRW: 0, USD: 2, EUR: 2, JPY: 0, GBP: 2, CNY: 2 };
 function describeOtherTag(key, lang) {
+  if (key.startsWith("@") || key.startsWith("📍")) return key; // person, place
   const match = /^(KRW|USD|EUR|JPY|GBP|CNY) (\d+(?:\.\d+)?)$/.exec(key);
   if (!match) return `#${key}`;
   const digits = AMOUNT_DIGITS[match[1]];
@@ -135,6 +151,7 @@ function firstLine(body) {
   const clean = line
     .replace(/#\[\d{4}[-./]\d{1,2}[-./]\d{1,2}(?:[ T]+\d{1,2}:\d{2})?\]/g, "")
     .replace(/#\[([^\]\n]{1,50})\]/g, "$1")
+    .replace(/(@|📍)\[([^\]\n]{1,50})\]/gu, "$1$2")
     .replace(/\s{2,}/g, " ")
     .trim();
   return clean.length > 80 ? `${clean.slice(0, 79)}…` : clean;
@@ -143,7 +160,6 @@ function firstLine(body) {
 async function showReminders(payload) {
   const lang = TEXT[payload && payload.lang] ? payload.lang : "en";
   const text = TEXT[lang];
-  const lead = payload && Number.isFinite(payload.lead) ? payload.lead : 30;
   const reminders = payload && Array.isArray(payload.reminders) ? payload.reminders : [];
   const notes = await readNotes();
   let shown = 0;
@@ -154,16 +170,21 @@ async function showReminders(payload) {
     const tagKey = reminder.key.slice(split + 1);
     // Deleted, or the time was changed after the last sync: stay quiet.
     if (!note || !Array.isArray(note.tags) || !note.tags.includes(tagKey)) continue;
-    const startsAt = Date.parse(reminder.fireAt) + lead * 60000;
-    const minutes = Math.max(1, Math.round((startsAt - Date.now()) / 60000));
-    const otherTags = note.tags.filter((tag) => !/^\d{4}-\d{2}-\d{2}/.test(tag)).map((tag) => describeOtherTag(tag, lang)).join(" ");
-    await self.registration.showNotification(firstLine(note.body) || text.untitled, {
-      body: [`${text.in(minutes)} · ${formatTime(tagKey, lang)}`, otherTags].filter(Boolean).join("\n"),
+    const start = startsAt(tagKey);
+    const minutes = (start - Date.now()) / 60000;
+    const title = firstLine(note.body);
+    // Tags already readable in the title ("@민수", "📍강남역") are not repeated below it.
+    const otherTags = note.tags.filter((tag) => !/^\d{4}-\d{2}-\d{2}/.test(tag))
+      .map((tag) => describeOtherTag(tag, lang))
+      .filter((label) => !title.toLowerCase().includes(label.toLowerCase()))
+      .join(" ");
+    await self.registration.showNotification(title || text.untitled, {
+      body: [`${relative(minutes, lang, text)} · ${formatTime(tagKey, lang)}`, otherTags].filter(Boolean).join("\n"),
       tag: reminder.key,
       icon: "/brand/icon-192.png",
       badge: "/brand/icon-192.png",
       lang,
-      timestamp: startsAt,
+      timestamp: Number.isFinite(start) ? start : Date.now(),
       data: { url: "/notes" },
     });
     shown += 1;

@@ -10,19 +10,25 @@
 //   오늘 내일 이번주 다음주 지난주 이번달 다음달 지난달
 //   today tomorrow week month
 //                        has a date tag in that period
+//   작성:이번달 created:2026-12 작성:2026-12-01..2026-12-15
+//                        written (created) in that period, in the reader's time zone
 //   "회의록"             body or tags contain the text
 //   #오늘                the plain tag 오늘 (a leading # never means a date)
 //   #"claude code"       a tag that contains spaces
+//   @민수 장소:강남역 12,000원
+//                        tag terms are read like the tag box (person, place, amount)
 //
 // Terms can be negated with "-", including dates ("-이번주").
 
-import { addDays, addMonths, endOfMonth, makeDate, startOfMonth, startOfWeek, type LocalDate } from "./dates";
-import { cleanTagInput, readStoredTag } from "./recognize";
+import { addDays, addMonths, endOfMonth, makeDate, startOfMonth, startOfWeek, todayIn, type LocalDate } from "./dates";
+import { classifyTag, readStoredTag } from "./recognize";
 
 export interface SearchableNote {
   body: string;
   /** Canonical tag keys as produced by classifyTag(...).key */
   tags: readonly string[];
+  /** ISO 8601; needed only for 작성:/created: terms. */
+  createdAt?: string;
 }
 
 export interface DateRange {
@@ -33,6 +39,7 @@ export interface DateRange {
 export type Condition =
   | { type: "tags"; anyOf: string[] }
   | { type: "date"; range: DateRange }
+  | { type: "created"; range: DateRange; timeZone: string }
   | { type: "text"; text: string };
 
 export interface QueryTerm {
@@ -42,7 +49,17 @@ export interface QueryTerm {
 
 export interface QueryContext {
   today: LocalDate;
+  /** For 작성:/created: terms. Defaults to UTC. */
+  timeZone?: string;
 }
+
+/** A tag term, read exactly like the tag box reads "#…" (no date guessing). */
+function tagTerm(part: string, context: QueryContext): string | null {
+  const tag = classifyTag(`#${part}`, context);
+  return tag ? tag.key.toLocaleLowerCase() : null;
+}
+
+const CREATED_PREFIX = /^(?:작성|created)[:：]/i;
 
 function monthOrDay(value: string, edge: "from" | "to"): LocalDate | null {
   const day = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
@@ -120,7 +137,7 @@ export function parseQuery(query: string, context: QueryContext): QueryTerm[] {
     if (match[4] === undefined) {
       const negate = match[1] === "-";
       if (match[2] === "#") {
-        const tag = cleanTagInput(match[3]).toLocaleLowerCase();
+        const tag = tagTerm(match[3], context);
         if (tag) terms.push({ negate, condition: { type: "tags", anyOf: [tag] } });
       } else {
         const text = match[3].trim().toLocaleLowerCase();
@@ -134,6 +151,14 @@ export function parseQuery(query: string, context: QueryContext): QueryTerm[] {
     const negate = token.startsWith("-");
     if (negate) token = token.slice(1);
 
+    if (CREATED_PREFIX.test(token)) {
+      const range = dateCondition(token.replace(CREATED_PREFIX, "").toLowerCase(), context.today);
+      if (range) {
+        terms.push({ negate, condition: { type: "created", range, timeZone: context.timeZone ?? "UTC" } });
+        continue;
+      }
+    }
+
     if (!token.startsWith("#")) {
       const range = dateCondition(token.toLowerCase(), context.today);
       if (range) {
@@ -142,7 +167,7 @@ export function parseQuery(query: string, context: QueryContext): QueryTerm[] {
       }
     }
 
-    const anyOf = token.split("|").map((part) => cleanTagInput(part).toLocaleLowerCase()).filter(Boolean);
+    const anyOf = token.split("|").map((part) => tagTerm(part, context)).filter((key): key is string => Boolean(key));
     if (anyOf.length) terms.push({ negate, condition: { type: "tags", anyOf } });
   }
   return terms;
@@ -159,6 +184,13 @@ function satisfies(note: SearchableNote, condition: Condition): boolean {
         const tag = readStoredTag(key);
         return tag.kind === "date" && tag.date >= condition.range.from && tag.date <= condition.range.to;
       });
+    case "created": {
+      if (!note.createdAt) return false;
+      const written = Date.parse(note.createdAt);
+      if (!Number.isFinite(written)) return false;
+      const day = todayIn(condition.timeZone, new Date(written));
+      return day >= condition.range.from && day <= condition.range.to;
+    }
     case "text":
       return note.body.toLocaleLowerCase().includes(condition.text)
         || note.tags.some((tag) => tag.toLocaleLowerCase().includes(condition.text));
