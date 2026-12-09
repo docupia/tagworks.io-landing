@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
 import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
 import { fill } from "@/lib/plans";
 import {
-  addDays, buildAgenda, classifyTag, endOfMonth, hasQueryToken, readStoredTag, searchNotes, startOfMonth, startOfWeek,
+  addDays, buildAgenda, classifyTag, endOfMonth, findInlineTags, formatAmount, sumAmounts, hasQueryToken, readStoredTag, searchNotes, startOfMonth, startOfWeek,
   tagQueryToken, todayIn, toggleQueryToken, type DateRange, type Tag,
 } from "@/lib/tags";
 import {
-  addTag, createNote, exportNotes, ImportError, MAX_BODY_LENGTH, MAX_TAGS, mergeNotes, parseBackup, removeTag, sortNotes,
-  updateNote, type Note,
+  addTag, boxTags, createNote, exportNotes, ImportError, MAX_BODY_LENGTH, MAX_TAGS, mergeNotes, parseBackup, removeTag, sortNotes,
+  updateNote, withInlineTags, type Note,
 } from "@/lib/notes/model";
 import { deleteNote, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes } from "@/lib/notes/store";
-import { deviceTimeZone, formatDateTag, formatDay, formatTime, relativeDay } from "@/lib/notes/format";
+import { deviceTimeZone, formatDateTag, formatDay, formatTime, noteTitle, relativeDay } from "@/lib/notes/format";
 import {
   currentSubscription, pushSupport, PushSyncError, resubscribe, subscribe, syncReminders, unsubscribe,
 } from "@/lib/notes/push-client";
@@ -36,11 +37,6 @@ function agendaRange(range: AgendaRange, today: string): DateRange | undefined {
     case "month": return { from: startOfMonth(today), to: endOfMonth(today) };
     case "all": return undefined;
   }
-}
-
-function firstLine(body: string): string {
-  const line = body.split("\n").find((item) => item.trim()) ?? "";
-  return line.length > 120 ? `${line.slice(0, 119)}…` : line;
 }
 
 export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPublicKey: string | null }) {
@@ -175,9 +171,19 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   const agenda = useMemo(() => (today ? buildAgenda(filtered, agendaRange(range, today)) : []), [filtered, range, today]);
   const preview = useMemo(() => (tagInput.trim() ? classifyTag(tagInput, context) : null), [tagInput, context]);
 
-  const describeTag = useCallback((tag: Tag) => (
-    tag.kind === "date" && today ? formatDateTag(tag, localeTag, today) : `#${tag.label}`
-  ), [localeTag, today]);
+  const describeTag = useCallback((tag: Tag) => {
+    if (tag.kind === "date" && today) return formatDateTag(tag, localeTag, today);
+    if (tag.kind === "amount") return formatAmount(tag, localeTag);
+    return `#${tag.label}`;
+  }, [localeTag, today]);
+
+  // Tags written in the text ("#여행", "#[내일 3시]", "#[12,000원]"), shown while typing.
+  const inlineTags = useMemo(() => {
+    if (!today) return [];
+    const seen = new Set(tags);
+    return findInlineTags(body, context).map((item) => item.tag).filter((tag) => !seen.has(tag.key) && seen.add(tag.key));
+  }, [body, tags, context, today]);
+  const totals = useMemo(() => sumAmounts(filtered), [filtered]);
 
   const dayLabel = useCallback((date: string) => {
     if (!today) return date;
@@ -253,7 +259,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     event.preventDefault();
     if (status !== "ready" || !today) return;
     const finalTags = commitTagInput();
-    const draft = { body, tags: finalTags };
+    // Text tags join the typed ones; "#[내일 3시]" in the text is pinned to its date.
+    const draft = withInlineTags({ body, tags: finalTags }, context);
     const existing = editingId ? notes.find((note) => note.id === editingId) : undefined;
     const note = existing ? updateNote(existing, draft) : createNote(draft, crypto.randomUUID());
     if (!note) {
@@ -269,7 +276,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   function startEdit(note: Note) {
     setEditingId(note.id);
     setBody(note.body);
-    setTags(note.tags);
+    setTags(boxTags(note, context));
     setTagInput("");
     setTagNotice(null);
     setFormNotice(null);
@@ -371,10 +378,28 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   // ---- Pieces ----------------------------------------------------------------
 
+  /** The note text with its #tags shown like the chips ("#[2026-12-10 15:00]" → "12월 10일 (목) 오후 3:00"). */
+  function renderBody(text: string) {
+    const parts: React.ReactNode[] = [];
+    let last = 0;
+    for (const item of findInlineTags(text, context)) {
+      if (item.start > last) parts.push(text.slice(last, item.start));
+      parts.push(
+        <mark key={item.start} className={`${styles.inlineMark}${item.tag.kind === "amount" ? ` ${styles.inlineAmount}` : ""}`} title={text.slice(item.start, item.end)}>
+          {describeTag(item.tag)}
+        </mark>,
+      );
+      last = item.end;
+    }
+    if (last < text.length) parts.push(text.slice(last));
+    return parts;
+  }
+
   function tagChip(key: string, options: { removable?: boolean } = {}) {
     const tag = readStoredTag(key);
     const label = describeTag(tag);
-    const className = tag.kind === "date" ? `${styles.chip} ${styles.dateChip}` : styles.chip;
+    const className = tag.kind === "date" ? `${styles.chip} ${styles.dateChip}`
+      : tag.kind === "amount" ? `${styles.chip} ${styles.amountChip}` : styles.chip;
     if (options.removable) {
       return (
         <li key={key} className={className}>
@@ -428,7 +453,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             {tags.length ? <ul className={styles.chips} aria-label={tx("Tags", "태그")}>{tags.map((key) => tagChip(key, { removable: true }))}</ul> : null}
             <label className={styles.srOnly} htmlFor="note-tag">{tx("Add a tag", "태그 추가")}</label>
             <input id="note-tag" className={styles.tagInput} value={tagInput} autoComplete="off" enterKeyHint="done"
-              placeholder={tx("Add a tag: travel, tomorrow 3pm, 2026-12-24", "태그 추가: 여행, 내일 3시, 2026-12-24")}
+              placeholder={tx("Add a tag: travel, tomorrow 3pm, $12", "태그 추가: 여행, 내일 3시, 12,000원")}
               onChange={(event) => { setTagInput(event.target.value); setTagNotice(null); }} onKeyDown={onTagKeyDown}
               aria-describedby="note-tag-help" />
           </div>
@@ -437,9 +462,23 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
               ?? (preview
                 ? preview.kind === "date"
                   ? fill(tx("Adds a date tag: {date}", "날짜 태그로 추가: {date}"), { date: describeTag(preview) })
-                  : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: `#${preview.label}` })
-                : tx("Press Enter to add. Dates like “tomorrow 3pm” become date tags.", "Enter로 추가해요. “내일 3시”처럼 쓰면 날짜 태그가 돼요."))}
+                  : preview.kind === "amount"
+                    ? fill(tx("Adds an amount tag: {amount}", "금액 태그로 추가: {amount}"), { amount: describeTag(preview) })
+                    : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: `#${preview.label}` })
+                : tx("Press Enter to add. “tomorrow 3pm” becomes a date, “$12” an amount. You can also write #tags in the text.", "Enter로 추가해요. “내일 3시”는 날짜, “12,000원”은 금액 태그가 돼요. 본문에 #태그를 써도 돼요."))}
           </p>
+          {inlineTags.length ? (
+            <div className={styles.inlineTags}>
+              <span>{tx("From the text:", "본문 태그:")}</span>
+              <ul className={styles.chips}>
+                {inlineTags.map((tag) => (
+                  <li key={tag.key} className={`${styles.chip} ${styles.inlineChip}${tag.kind === "date" ? ` ${styles.dateChip}` : tag.kind === "amount" ? ` ${styles.amountChip}` : ""}`}>
+                    {describeTag(tag)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {formNotice ? <p className={styles.formNotice} role="alert">{formNotice}</p> : null}
           <div className={styles.actions}>
@@ -470,6 +509,13 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           <p className={styles.empty}>{tx("Loading notes…", "메모를 불러오는 중…")}</p>
         ) : view === "notes" ? (
           <section aria-label={tx("Notes", "메모")}>
+            {totals.totals.length ? (
+              <p className={styles.totals}>
+                <span>{query ? tx("Total for these notes", "검색된 메모의 금액 합계") : tx("Total", "금액 합계")}</span>
+                <strong>{totals.totals.map((amount) => formatAmount(amount, localeTag)).join(" · ")}</strong>
+                <span className={styles.meta}>{fill(tx("{count} notes", "메모 {count}개"), { count: totals.notes })}</span>
+              </p>
+            ) : null}
             {filtered.length === 0 ? (
               <p className={styles.empty}>
                 {notes.length === 0 ? tx("No notes yet. Write your first one above.", "아직 메모가 없어요. 위에서 첫 메모를 적어 보세요.") : tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}
@@ -478,7 +524,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
               <ul className={styles.list}>
                 {filtered.map((note) => (
                   <li key={note.id} className={`${styles.note}${note.id === editingId ? ` ${styles.noteEditing}` : ""}`}>
-                    {note.body ? <p className={styles.noteBody}>{note.body}</p> : null}
+                    {note.body ? <p className={styles.noteBody}>{renderBody(note.body)}</p> : null}
                     {note.tags.length ? <ul className={styles.chips}>{note.tags.map((key) => tagChip(key))}</ul> : null}
                     <div className={styles.noteFooter}>
                       <time dateTime={note.updatedAt} className={styles.meta}>{editedFormat.format(new Date(note.updatedAt))}</time>
@@ -527,10 +573,10 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                           <button type="button" className={styles.item} onClick={() => startEdit(item.note)}>
                             <span className={styles.time}>{item.time ? formatTime(item.time, localeTag) : tx("All day", "종일")}</span>
                             <span className={styles.itemText}>
-                              {firstLine(item.note.body) || <em>{tx("(no text)", "(내용 없음)")}</em>}
-                              {item.note.tags.some((key) => readStoredTag(key).kind === "plain") ? (
+                              {noteTitle(item.note.body) || <em>{tx("(no text)", "(내용 없음)")}</em>}
+                              {item.note.tags.some((key) => readStoredTag(key).kind !== "date") ? (
                                 <span className={styles.itemTags}>
-                                  {item.note.tags.map(readStoredTag).filter((tag) => tag.kind === "plain").map((tag) => `#${tag.label}`).join(" ")}
+                                  {item.note.tags.map(readStoredTag).filter((tag) => tag.kind !== "date").map(describeTag).join(" ")}
                                 </span>
                               ) : null}
                             </span>

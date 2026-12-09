@@ -3,7 +3,7 @@
 // A note is a body plus canonical tag keys from the tag engine (lib/tags).
 // Date tags like "2026-12-10 15:00" are what put a note on the agenda.
 
-import { classifyTag, readStoredTag, type Tag, type TagContext } from "../tags";
+import { classifyTag, inlineTagKeys, pinInlineDates, readStoredTag, type Tag, type TagContext } from "../tags";
 
 export const MAX_BODY_LENGTH = 20_000;
 export const MAX_TAGS = 30;
@@ -66,6 +66,26 @@ export function updateNote(note: Note, draft: NoteDraft, now: Date = new Date())
   if (isEmptyDraft(clean)) return null;
   const unchanged = clean.body === note.body && clean.tags.join("\n") === note.tags.join("\n");
   return unchanged ? note : { ...note, body: clean.body, tags: clean.tags, updatedAt: now.toISOString() };
+}
+
+/**
+ * The draft as it will be saved: relative dates written in the text are
+ * pinned ("#[내일 3시]" → "#[2026-12-10 15:00]") and the tags written in the
+ * text are added after the ones typed in the tag box.
+ */
+export function withInlineTags(draft: NoteDraft, context: TagContext): NoteDraft {
+  const body = pinInlineDates(draft.body, context);
+  const tags = [...new Set([...draft.tags, ...inlineTagKeys(body, context)])].slice(0, MAX_TAGS);
+  return { body, tags };
+}
+
+/**
+ * The tags to show in the tag box when editing: everything except the tags
+ * that come from the text, so deleting "#여행" from the text removes the tag.
+ */
+export function boxTags(note: Pick<Note, "body" | "tags">, context: TagContext): string[] {
+  const fromText = new Set(inlineTagKeys(note.body, context));
+  return note.tags.filter((key) => !fromText.has(key));
 }
 
 /** Most recently edited first. */

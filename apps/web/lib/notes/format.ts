@@ -46,3 +46,18 @@ export function deviceTimeZone(): string {
     return "UTC";
   }
 }
+
+/**
+ * A one-line title from the note text: the first non-empty line, with
+ * "#[날짜]" markers dropped (the time is shown next to it) and "#[제주 여행]"
+ * written as plain words. Mirrored in public/notes/sw.js.
+ */
+export function noteTitle(body: string, maxLength = 120): string {
+  const line = body.split("\n").find((item) => item.trim()) ?? "";
+  const clean = line
+    .replace(/#\[\d{4}[-./]\d{1,2}[-./]\d{1,2}(?:[ T]+\d{1,2}:\d{2})?\]/g, "")
+    .replace(/#\[([^\]\n]{1,50})\]/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return clean.length > maxLength ? `${clean.slice(0, maxLength - 1)}…` : clean;
+}

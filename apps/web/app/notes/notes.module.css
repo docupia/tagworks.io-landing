@@ -279,6 +279,57 @@ button.chipActive:hover {
   opacity: 1;
 }
 
+.amountChip {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineChip {
+  border-style: dashed;
+}
+
+.inlineTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--tw-muted);
+  font-size: 0.82rem;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--tw-radius-sm);
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.9rem;
+}
+
+.totals strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineMark {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent-ink);
+}
+
+.inlineAmount {
+  background: #f0fdf4;
+  color: #166534;
+}
+
 /* Search */
 .search {
   display: grid;

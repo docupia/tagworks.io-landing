@@ -2,7 +2,7 @@
 // Notes themselves live in IndexedDB. This worker keeps the app shell available
 // offline and shows schedule reminders (web push).
 // Bump VERSION to drop old caches after a change to this file.
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = `tagworks-notes-${VERSION}`;
 const SHELL = ["/notes", "/notes/manifest.webmanifest", "/brand/tagworks-mark.svg", "/brand/icon-192.png"];
 
@@ -117,9 +117,27 @@ function formatTime(tagKey, lang) {
   return new Intl.DateTimeFormat(LOCALE_TAGS[lang] || "en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).format(date);
 }
 
+// Amount keys ("KRW 12000", "USD 12.50") read as money; anything else is a #tag.
+// Key format: lib/tags/amount.ts.
+const AMOUNT_DIGITS = { KRW: 0, USD: 2, EUR: 2, JPY: 0, GBP: 2, CNY: 2 };
+function describeOtherTag(key, lang) {
+  const match = /^(KRW|USD|EUR|JPY|GBP|CNY) (\d+(?:\.\d+)?)$/.exec(key);
+  if (!match) return `#${key}`;
+  const digits = AMOUNT_DIGITS[match[1]];
+  return new Intl.NumberFormat(LOCALE_TAGS[lang] || "en-US", {
+    style: "currency", currency: match[1], minimumFractionDigits: digits, maximumFractionDigits: digits,
+  }).format(Number(match[2]));
+}
+
+// Same as noteTitle in lib/notes/format.ts.
 function firstLine(body) {
   const line = (body || "").split("\n").find((item) => item.trim()) || "";
-  return line.length > 80 ? `${line.slice(0, 79)}…` : line;
+  const clean = line
+    .replace(/#\[\d{4}[-./]\d{1,2}[-./]\d{1,2}(?:[ T]+\d{1,2}:\d{2})?\]/g, "")
+    .replace(/#\[([^\]\n]{1,50})\]/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return clean.length > 80 ? `${clean.slice(0, 79)}…` : clean;
 }
 
 async function showReminders(payload) {
@@ -138,9 +156,9 @@ async function showReminders(payload) {
     if (!note || !Array.isArray(note.tags) || !note.tags.includes(tagKey)) continue;
     const startsAt = Date.parse(reminder.fireAt) + lead * 60000;
     const minutes = Math.max(1, Math.round((startsAt - Date.now()) / 60000));
-    const plainTags = note.tags.filter((tag) => !/^\d{4}-\d{2}-\d{2}/.test(tag)).map((tag) => `#${tag}`).join(" ");
+    const otherTags = note.tags.filter((tag) => !/^\d{4}-\d{2}-\d{2}/.test(tag)).map((tag) => describeOtherTag(tag, lang)).join(" ");
     await self.registration.showNotification(firstLine(note.body) || text.untitled, {
-      body: [`${text.in(minutes)} · ${formatTime(tagKey, lang)}`, plainTags].filter(Boolean).join("\n"),
+      body: [`${text.in(minutes)} · ${formatTime(tagKey, lang)}`, otherTags].filter(Boolean).join("\n"),
       tag: reminder.key,
       icon: "/brand/icon-192.png",
       badge: "/brand/icon-192.png",

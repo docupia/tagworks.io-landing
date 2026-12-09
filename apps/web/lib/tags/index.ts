@@ -3,7 +3,9 @@
 // no I/O, safe to run on the server or in the browser.
 
 export * from "./dates";
+export * from "./amount";
 export * from "./natural";
+export * from "./inline";
 export * from "./recognize";
 export * from "./query";
 export * from "./agenda";

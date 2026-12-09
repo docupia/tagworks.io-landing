@@ -5,15 +5,17 @@
 //
 //   "2026-12-08 15:00" → { kind: "date", key: "2026-12-08 15:00", date: "2026-12-08", time: "15:00" }
 //   "내일 3시"          → { kind: "date", key: "2026-12-10 15:00", converted: true, … }
+//   "12,000원"          → { kind: "amount", key: "KRW 12000", currency: "KRW", minor: 12000 }
 //   "#여행"             → { kind: "plain", key: "여행" }
 //
 // Relative words are converted at the moment the tag is added, because
 // "내일" written today must still mean the same day next week.
 //
-// New kinds (amount ₩45,000, person @이름, place, status) are added as
-// another recognizer in RECOGNIZERS; readStoredTag must then learn their key
-// format too. Order matters: the first recognizer that accepts wins.
+// New kinds (person @이름, place, status) are added as another recognizer in
+// RECOGNIZERS; readStoredTag must then learn their key format too. Order
+// matters: the first recognizer that accepts wins.
 
+import { amountKey, parseAmount, readAmountKey, type Amount } from "./amount";
 import { makeDate, makeTime, type LocalDate, type LocalTime } from "./dates";
 import { parseNaturalDate, type NaturalContext } from "./natural";
 
@@ -35,11 +37,18 @@ export interface DateTag {
   converted?: boolean;
 }
 
-export type Tag = PlainTag | DateTag;
+export interface AmountTag extends Amount {
+  kind: "amount";
+  key: string;
+  label: string;
+}
+
+export type Tag = PlainTag | DateTag | AmountTag;
 
 export type TagContext = NaturalContext;
 
-type Recognizer = (input: string, context: TagContext) => Tag | null;
+/** literal: safe when the user wrote "#…" (exact formats only, no guessing). */
+type Recognizer = { literal: boolean; recognize: (input: string, context: TagContext) => Tag | null };
 
 const STRICT_DATE = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?$/;
 
@@ -61,11 +70,26 @@ function strictDate(input: string): DateTag | null {
   return time ? dateTag(date, time) : null;
 }
 
+export function amountTag(amount: Amount): AmountTag {
+  const key = amountKey(amount);
+  return { kind: "amount", key, label: key, ...amount };
+}
+
 const RECOGNIZERS: Recognizer[] = [
-  (input) => strictDate(input),
-  (input, context) => {
-    const natural = parseNaturalDate(input, context);
-    return natural ? dateTag(natural.date, natural.time, true) : null;
+  { literal: true, recognize: (input) => strictDate(input) },
+  {
+    literal: true,
+    recognize: (input) => {
+      const amount = parseAmount(input);
+      return amount ? amountTag(amount) : null;
+    },
+  },
+  {
+    literal: false,
+    recognize: (input, context) => {
+      const natural = parseNaturalDate(input, context);
+      return natural ? dateTag(natural.date, natural.time, true) : null;
+    },
   },
 ];
 
@@ -83,14 +107,15 @@ export function plainTag(input: string): PlainTag | null {
 /**
  * Classifies what the user typed as a tag. A leading "#" turns off
  * natural-language guessing, so "#오늘" stays the word 오늘 instead of
- * becoming today's date ("#2026-12-08" is still a date).
+ * becoming today's date ("#2026-12-08" and "#12,000원" keep their kind).
  */
 export function classifyTag(input: string, context: TagContext): Tag | null {
   const literal = /^\s*#/.test(input);
   const cleaned = cleanTagInput(input);
   if (!cleaned) return null;
-  for (const recognize of literal ? RECOGNIZERS.slice(0, 1) : RECOGNIZERS) {
-    const tag = recognize(cleaned, context);
+  for (const recognizer of RECOGNIZERS) {
+    if (literal && !recognizer.literal) continue;
+    const tag = recognizer.recognize(cleaned, context);
     if (tag) return tag;
   }
   return plainTag(cleaned);
@@ -98,9 +123,12 @@ export function classifyTag(input: string, context: TagContext): Tag | null {
 
 /**
  * Reads a key that was already stored (no natural-language guessing, no
- * today needed). Anything in canonical date form is a date tag.
+ * today needed). Canonical date and amount keys are read back as such.
  */
 export function readStoredTag(key: string): Tag {
   const date = /^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?$/.test(key) ? strictDate(key) : null;
-  return date ?? { kind: "plain", key, label: key };
+  if (date) return date;
+  const amount = readAmountKey(key);
+  if (amount) return amountTag(amount);
+  return { kind: "plain", key, label: key };
 }
