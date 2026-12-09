@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import styles from "@/app/dashboard/dashboard.module.css";
+import styles from "@/app/hosting/dashboard/dashboard.module.css";
 import { text, type Locale } from "@/lib/i18n";
 
 type PageQrCodeProps = {

@@ -16,7 +16,7 @@ const icons: Record<NavIcon, ReactNode> = {
 };
 
 function isActive(pathname: string, href: string) {
-  if (href === "/dashboard") return pathname === "/dashboard" || pathname.startsWith("/pages/");
+  if (href === "/hosting/dashboard") return pathname === "/hosting/dashboard" || pathname.startsWith("/hosting/pages/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

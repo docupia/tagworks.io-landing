@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     const siteUrl = getSiteUrl();
     const returnUrl = `${siteUrl}/api/paypal/return`;
-    const cancelUrl = `${siteUrl}/billing?payment=cancelled`;
+    const cancelUrl = `${siteUrl}/hosting/billing?payment=cancelled`;
     const active = account.paypalSubscriptionId && account.subscriptionStatus === "ACTIVE";
 
     if (active) {

@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 export const SITE_VISITOR_COOKIE = "tagworks-vid";
 export const SITE_VISITOR_MAX_AGE = 365 * 24 * 60 * 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MEMBER_PATHS = ["/dashboard", "/pages", "/billing", "/auth", "/api"];
+const MEMBER_PATHS = ["/hosting/dashboard", "/hosting/pages", "/hosting/billing", "/auth", "/api"];
 
 export type SiteVisitSummary = { range_days: number; visitors: number };
 

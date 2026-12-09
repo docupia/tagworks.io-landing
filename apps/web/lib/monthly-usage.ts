@@ -40,7 +40,7 @@ export function ownerUsageEmail(locale: Locale, threshold: number, usage: Monthl
     threshold >= 100
       ? text(locale, "If traffic like this continues, consider a larger plan or contact us for a custom plan.", "이런 트래픽이 계속되면 더 큰 플랜이나 Custom 플랜 문의를 고려해 주세요.")
       : text(locale, "This is just a heads-up so you can plan ahead.", "미리 알려드리는 안내예요."),
-    `${getSiteUrl()}/billing`,
+    `${getSiteUrl()}/hosting/billing`,
   ].join("\n\n");
   return { subject, text: body };
 }

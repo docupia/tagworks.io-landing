@@ -20,21 +20,21 @@ export async function MemberShell({ children }: { children: ReactNode }) {
 
   return <div className={styles.shell}>
     <header className={styles.topbar}>
-      <Link className={`brand ${styles.brand}`} href="/dashboard" aria-label={tx("My pages", "내 페이지")}>
+      <Link className={`brand ${styles.brand}`} href="/hosting/dashboard" aria-label={tx("My pages", "내 페이지")}>
         <BrandMark /><span>TagWorks</span>
       </Link>
       <MemberNav
         label={tx("Main navigation", "주요 메뉴")}
         items={[
-          { href: "/dashboard", label: tx("My pages", "내 페이지"), icon: "pages" },
-          { href: "/dashboard/api-keys", label: "API & MCP", icon: "api" },
-          { href: "/billing", label: tx("Plans", "플랜"), icon: "plans" },
-          { href: "/dashboard/affiliates", label: tx("Affiliate", "어필리에이트"), icon: "affiliate" },
+          { href: "/hosting/dashboard", label: tx("My pages", "내 페이지"), icon: "pages" },
+          { href: "/hosting/dashboard/api-keys", label: "API & MCP", icon: "api" },
+          { href: "/hosting/billing", label: tx("Plans", "플랜"), icon: "plans" },
+          { href: "/hosting/dashboard/affiliates", label: tx("Affiliate", "어필리에이트"), icon: "affiliate" },
         ]}
       />
       <MemberAccountMenu label={tx("Account menu", "계정 메뉴")} initial={(email[0] ?? "?").toUpperCase()}>
         <span className={styles.email}>{email}</span>
-        <Link className={styles.menuItem} href="/dashboard/profile">{tx("Public username", "공개 사용자명")}</Link>
+        <Link className={styles.menuItem} href="/hosting/dashboard/profile">{tx("Public username", "공개 사용자명")}</Link>
         {superAdmin ? <Link className={styles.menuItem} href="/admin">{tx("Admin", "관리자")}</Link> : null}
         <LanguageSwitcher locale={locale} />
         <form action="/auth/signout" method="post">

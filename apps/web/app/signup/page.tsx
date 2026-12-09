@@ -25,13 +25,13 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   const params = await searchParams;
   // Visitors who picked a paid plan on the pricing cards continue to billing after sign-up;
   // visitors from the affiliate page continue to the affiliate dashboard.
-  const next = params.next === "/billing" || params.next === "/dashboard/affiliates" ? params.next : "/dashboard";
+  const next = params.next === "/hosting/billing" || params.next === "/hosting/dashboard/affiliates" ? params.next : "/hosting/dashboard";
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect(next);
 
-  const plan = next === "/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
-  const loginHref = next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
+  const plan = next === "/hosting/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
+  const loginHref = next === "/hosting/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
 
   return (
     <main className={styles.page}>
@@ -58,7 +58,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
             {fill(tx("Create your account to continue with {plan}.", "계정을 만들면 {plan} 요금제 구독으로 이어집니다."), { plan: PLANS[plan].name })}
           </p>
         ) : null}
-        {next === "/dashboard/affiliates" ? (
+        {next === "/hosting/dashboard/affiliates" ? (
           <p className={styles.notice}>
             {tx("After you create your account, add your PayPal email to join the affiliate program.", "계정을 만든 뒤 PayPal 이메일을 등록하면 어필리에이트에 참여할 수 있어요.")}
           </p>

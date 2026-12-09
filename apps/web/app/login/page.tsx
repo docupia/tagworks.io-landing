@@ -22,11 +22,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const supabase = await createClient();
   const params = await searchParams;
-  const next = params.next === "/billing" || params.next === "/dashboard/affiliates" ? params.next : "/dashboard";
+  const next = params.next === "/hosting/billing" || params.next === "/hosting/dashboard/affiliates" ? params.next : "/hosting/dashboard";
   const { data } = await supabase.auth.getUser();
   if (data.user) redirect(next);
-  const plan = next === "/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
-  const signupHref = next === "/billing" ? `/signup?next=/billing${plan ? `&plan=${plan}` : ""}` : "/signup";
+  const plan = next === "/hosting/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
+  const signupHref = next === "/hosting/billing" ? `/signup?next=/billing${plan ? `&plan=${plan}` : ""}` : "/signup";
 
   return (
     <main className={styles.page}>

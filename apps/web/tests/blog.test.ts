@@ -43,11 +43,11 @@ test("JSON-LD is safe to embed in a script tag", () => {
   assert.doesNotMatch(serialized, /<\/script/i);
 });
 
-test("every guide links to the home page early in the body", () => {
+test("every guide links to the hosting landing early in the body", () => {
   for (const post of BLOG_POSTS) {
     const firstHeading = post.body.indexOf("<h2");
-    const homeLink = post.body.search(/<a href="\/">[^<]*TagWorks[^<]*<\/a>/);
-    assert.ok(homeLink >= 0 && homeLink < firstHeading, `${post.slug} needs a keyword link to / before its first heading`);
+    const homeLink = post.body.search(/<a href="\/hosting">[^<]*TagWorks[^<]*<\/a>/);
+    assert.ok(homeLink >= 0 && homeLink < firstHeading, `${post.slug} needs a keyword link to /hosting before its first heading`);
   }
 });
 

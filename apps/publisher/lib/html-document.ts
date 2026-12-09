@@ -167,7 +167,7 @@ export function renderTagworksCornerLink(): string {
     '[data-tagworks-platform="corner-link"]:hover{transform:translateY(-1px)!important;box-shadow:0 6px 18px rgba(32,38,26,.22)!important}',
     '[data-tagworks-platform="corner-link"]:focus-visible{outline:2px solid #596248!important;outline-offset:2px!important}',
     '</style>',
-    '<a data-tagworks-platform="corner-link" href="https://tagworks.io/" target="_blank" rel="noopener noreferrer" aria-label="Made with TagWorks" title="Made with TagWorks" style="',
+    '<a data-tagworks-platform="corner-link" href="https://tagworks.io/hosting" target="_blank" rel="noopener noreferrer" aria-label="Made with TagWorks" title="Made with TagWorks" style="',
     'position:fixed!important;right:max(12px,env(safe-area-inset-right))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;',
     'top:auto!important;left:auto!important;width:auto!important;height:28px!important;margin:0!important;padding:0 10px 0 4px!important;',
     'display:inline-flex!important;align-items:center!important;gap:6px!important;box-sizing:border-box!important;',

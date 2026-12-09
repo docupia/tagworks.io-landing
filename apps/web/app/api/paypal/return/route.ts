@@ -11,7 +11,7 @@ const validPayPalId = (value: string | null) =>
   value && value.length <= 64 && /^[A-Z0-9-]+$/i.test(value) ? value : null;
 
 const billingRedirect = (state: string) =>
-  NextResponse.redirect(`${getSiteUrl()}/billing?payment=${encodeURIComponent(state)}`, 303);
+  NextResponse.redirect(`${getSiteUrl()}/hosting/billing?payment=${encodeURIComponent(state)}`, 303);
 
 /** PayPal sends the subscriber back here after approving a new or changed subscription. */
 export async function GET(request: NextRequest) {

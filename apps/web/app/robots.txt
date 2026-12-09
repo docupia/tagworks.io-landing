@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 Disallow: /billing
+Disallow: /hosting/dashboard
+Disallow: /hosting/billing
+Disallow: /hosting/pages/
 Disallow: /admin
 Disallow: /api/
 

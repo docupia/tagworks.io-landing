@@ -6,6 +6,22 @@ const nextConfig: NextConfig = {
   // tagworks.io hosts accounts and billing, so no other site may frame it
   // (clickjacking). User HTML is only ever shown on the publisher domain or
   // inside a sandbox="" preview iframe, never as a tagworks.io document.
+  // Step 3 of the personal-brand plan: the HTML hosting service lives under
+  // /hosting/. Old screen addresses (bookmarks, e-mails, search results) keep
+  // working through permanent redirects; query strings are carried over.
+  // /api/*, /auth/*, /login and /signup did not move, so nothing registered
+  // with PayPal, Supabase or Google changes.
+  async redirects() {
+    return [
+      { source: "/pricing", destination: "/hosting/pricing", permanent: true },
+      { source: "/dashboard", destination: "/hosting/dashboard", permanent: true },
+      { source: "/dashboard/:path*", destination: "/hosting/dashboard/:path*", permanent: true },
+      { source: "/pages/:path*", destination: "/hosting/pages/:path*", permanent: true },
+      { source: "/billing", destination: "/hosting/billing", permanent: true },
+      { source: "/affiliates", destination: "/hosting/affiliates", permanent: true },
+      { source: "/contact", destination: "/hosting/contact", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

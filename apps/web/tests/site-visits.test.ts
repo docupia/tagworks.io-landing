@@ -3,8 +3,8 @@ import test from "node:test";
 import { canViewSiteVisits, isCountedSitePath, validVisitorId } from "../lib/site-visits";
 
 test("only public site paths are counted", () => {
-  for (const path of ["/", "/pricing", "/affiliates", "/login", "/signup"]) assert.equal(isCountedSitePath(path), true, path);
-  for (const path of ["/dashboard", "/dashboard/profile", "/pages/new", "/billing", "/api/site-visits", "/auth/callback"]) assert.equal(isCountedSitePath(path), false, path);
+  for (const path of ["/", "/hosting/pricing", "/hosting/affiliates", "/login", "/signup"]) assert.equal(isCountedSitePath(path), true, path);
+  for (const path of ["/hosting/dashboard", "/hosting/dashboard/profile", "/hosting/pages/new", "/hosting/billing", "/api/site-visits", "/auth/callback"]) assert.equal(isCountedSitePath(path), false, path);
   assert.equal(isCountedSitePath("/pagesx"), true);
 });
 

@@ -49,7 +49,7 @@ export function planChangeEmail(row: PlanChangeRow, days: 7 | 1, siteUrl: string
       extra > 0
         ? `${next.name} includes ${next.maxLinks} live link${next.maxLinks === 1 ? "" : "s"}. ${extra} of your ${row.live_links} links will become private (not deleted). You can choose which links stay public on the Plans page. Links come back at the same URL if you upgrade again.`
         : "All of your live links fit in the new plan.",
-      `${siteUrl}/billing`,
+      `${siteUrl}/hosting/billing`,
       "",
       `TagWorks 플랜이 ${row.change_at.toISOString().slice(0, 10)}에 ${current}에서 ${next.name}(으)로 바뀝니다.`,
       extra > 0

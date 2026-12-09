@@ -199,7 +199,7 @@ test("replaces an existing title without rewriting surrounding bytes", () => {
 test("renders a small bottom-right TagWorks badge above page content", () => {
   const cornerLink = renderTagworksCornerLink();
 
-  assert.match(cornerLink, /href="https:\/\/tagworks\.io\/"/);
+  assert.match(cornerLink, /href="https:\/\/tagworks\.io\/hosting"/);
   assert.match(cornerLink, /aria-label="Made with TagWorks"/);
   assert.match(cornerLink, /position:fixed!important;right:max\(12px,env\(safe-area-inset-right\)\)!important;bottom:max\(12px,env\(safe-area-inset-bottom\)\)!important/);
   assert.match(cornerLink, /z-index:2147483647!important/);
