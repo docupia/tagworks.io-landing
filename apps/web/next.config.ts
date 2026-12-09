@@ -17,6 +17,16 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      {
+        // Notes PWA worker: always revalidated, and allowed to control /notes itself
+        // (a worker in /notes/ may otherwise only control /notes/...).
+        source: "/notes/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/notes" },
+        ],
+      },
     ];
   },
 };

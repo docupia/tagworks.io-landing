@@ -1,0 +1,484 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
+import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
+import { fill } from "@/lib/plans";
+import {
+  addDays, buildAgenda, classifyTag, endOfMonth, hasQueryToken, readStoredTag, searchNotes, startOfMonth, startOfWeek,
+  tagQueryToken, todayIn, toggleQueryToken, type DateRange, type Tag,
+} from "@/lib/tags";
+import {
+  addTag, createNote, exportNotes, ImportError, MAX_BODY_LENGTH, MAX_TAGS, mergeNotes, parseBackup, removeTag, sortNotes,
+  updateNote, type Note,
+} from "@/lib/notes/model";
+import { deleteNote, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes } from "@/lib/notes/store";
+import { deviceTimeZone, formatDateTag, formatDay, formatTime, relativeDay } from "@/lib/notes/format";
+import styles from "./notes.module.css";
+
+type View = "notes" | "agenda";
+type AgendaRange = "upcoming" | "week" | "month" | "all";
+type Status = "loading" | "ready" | "unavailable";
+type Toast = { message: string; undo?: Note };
+type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+
+const SERVICE_WORKER_URL = "/notes/sw.js";
+
+function agendaRange(range: AgendaRange, today: string): DateRange | undefined {
+  switch (range) {
+    case "upcoming": return { from: today, to: "9999-12-31" };
+    case "week": { const start = startOfWeek(today); return { from: start, to: addDays(start, 6) }; }
+    case "month": return { from: startOfMonth(today), to: endOfMonth(today) };
+    case "all": return undefined;
+  }
+}
+
+function firstLine(body: string): string {
+  const line = body.split("\n").find((item) => item.trim()) ?? "";
+  return line.length > 120 ? `${line.slice(0, 119)}…` : line;
+}
+
+export function NotesApp({ locale }: { locale: Locale }) {
+  const tx = useCallback((english: string, korean: string) => text(locale, english, korean), [locale]);
+  const localeTag = LOCALE_TAGS[locale];
+
+  const [status, setStatus] = useState<Status>("loading");
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [today, setToday] = useState<string | null>(null);
+  const [view, setView] = useState<View>("notes");
+  const [range, setRange] = useState<AgendaRange>("upcoming");
+  const [query, setQuery] = useState("");
+
+  const [body, setBody] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
+  const [tagNotice, setTagNotice] = useState<string | null>(null);
+  const [formNotice, setFormNotice] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
+  const [iosHint, setIosHint] = useState(false);
+
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const importRef = useRef<HTMLInputElement>(null);
+  const askedPersistence = useRef(false);
+
+  const context = useMemo(() => ({ today: today ?? "1970-01-01" }), [today]);
+
+  // Today in the device's time zone; refreshed when the app comes back to the foreground.
+  useEffect(() => {
+    const refresh = () => setToday(todayIn(deviceTimeZone()));
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
+
+  useEffect(() => {
+    if (!isStorageAvailable()) {
+      setStatus("unavailable");
+      return;
+    }
+    loadNotes()
+      .then((loaded) => {
+        setNotes(sortNotes(loaded));
+        setStatus("ready");
+      })
+      .catch(() => setStatus("unavailable"));
+  }, []);
+
+  // Offline support. Registered only in production builds so local development never serves stale files.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope: "/notes", updateViaCache: "none" })
+      .then(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        // Files this page already loaded were fetched before the worker existed; hand them over for caching.
+        const urls = performance.getEntriesByType("resource").map((entry) => entry.name)
+          .filter((url) => url.startsWith(`${location.origin}/_next/static/`));
+        registration.active?.postMessage({ type: "cache-urls", urls });
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches
+      || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (standalone) return;
+    setIosHint(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPrompt);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), toast.undo ? 8000 : 5000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const filtered = useMemo(() => (today ? searchNotes(notes, query, { today }) : notes), [notes, query, today]);
+  const agenda = useMemo(() => (today ? buildAgenda(filtered, agendaRange(range, today)) : []), [filtered, range, today]);
+  const preview = useMemo(() => (tagInput.trim() ? classifyTag(tagInput, context) : null), [tagInput, context]);
+
+  const describeTag = useCallback((tag: Tag) => (
+    tag.kind === "date" && today ? formatDateTag(tag, localeTag, today) : `#${tag.label}`
+  ), [localeTag, today]);
+
+  const dayLabel = useCallback((date: string) => {
+    if (!today) return date;
+    const relative = relativeDay(date, today);
+    const day = formatDay(date, localeTag, today);
+    if (relative === "today") return `${tx("Today", "오늘")} · ${day}`;
+    if (relative === "tomorrow") return `${tx("Tomorrow", "내일")} · ${day}`;
+    if (relative === "yesterday") return `${tx("Yesterday", "어제")} · ${day}`;
+    return day;
+  }, [localeTag, today, tx]);
+
+  // ---- Composer ------------------------------------------------------------
+
+  function commitTagInput(current: string[] = tags): string[] {
+    if (!tagInput.trim()) return current;
+    const result = addTag(current, tagInput, context);
+    if (result.ok) {
+      setTags(result.tags);
+      setTagInput("");
+      setTagNotice(null);
+      return result.tags;
+    }
+    if (result.reason === "duplicate") {
+      setTagInput("");
+      setTagNotice(tx("This tag is already added.", "이미 추가한 태그예요."));
+    } else if (result.reason === "limit") {
+      setTagNotice(fill(tx("You can add up to {count} tags.", "태그는 {count}개까지 붙일 수 있어요."), { count: MAX_TAGS }));
+    }
+    return current;
+  }
+
+  function onTagKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return; // Korean IME: wait for the syllable to finish
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      commitTagInput();
+    } else if (event.key === "Backspace" && tagInput === "" && tags.length) {
+      setTags(tags.slice(0, -1));
+    }
+  }
+
+  function onBodyKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
+
+  function resetComposer() {
+    setBody("");
+    setTags([]);
+    setTagInput("");
+    setTagNotice(null);
+    setFormNotice(null);
+    setEditingId(null);
+  }
+
+  async function persist(note: Note) {
+    try {
+      await saveNote(note);
+    } catch {
+      setToast({ message: tx("Could not save. Check your browser's storage settings.", "저장하지 못했어요. 브라우저 저장소 설정을 확인해 주세요.") });
+      return false;
+    }
+    if (!askedPersistence.current) {
+      askedPersistence.current = true;
+      void requestPersistentStorage();
+    }
+    return true;
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status !== "ready" || !today) return;
+    const finalTags = commitTagInput();
+    const draft = { body, tags: finalTags };
+    const existing = editingId ? notes.find((note) => note.id === editingId) : undefined;
+    const note = existing ? updateNote(existing, draft) : createNote(draft, crypto.randomUUID());
+    if (!note) {
+      setFormNotice(tx("Write something or add a tag first.", "내용을 적거나 태그를 붙여 주세요."));
+      return;
+    }
+    if (note !== existing && !(await persist(note))) return;
+    setNotes((current) => sortNotes([note, ...current.filter((item) => item.id !== note.id)]));
+    resetComposer();
+    bodyRef.current?.focus();
+  }
+
+  function startEdit(note: Note) {
+    setEditingId(note.id);
+    setBody(note.body);
+    setTags(note.tags);
+    setTagInput("");
+    setTagNotice(null);
+    setFormNotice(null);
+    setView("notes");
+    window.requestAnimationFrame(() => {
+      bodyRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      bodyRef.current?.focus();
+    });
+  }
+
+  async function remove(note: Note) {
+    try {
+      await deleteNote(note.id);
+    } catch {
+      setToast({ message: tx("Could not save. Check your browser's storage settings.", "저장하지 못했어요. 브라우저 저장소 설정을 확인해 주세요.") });
+      return;
+    }
+    setNotes((current) => current.filter((item) => item.id !== note.id));
+    if (editingId === note.id) resetComposer();
+    setToast({ message: tx("Note deleted.", "메모를 삭제했어요."), undo: note });
+  }
+
+  async function undoDelete(note: Note) {
+    setToast(null);
+    if (await persist(note)) setNotes((current) => sortNotes([note, ...current.filter((item) => item.id !== note.id)]));
+  }
+
+  // ---- Backup --------------------------------------------------------------
+
+  function exportBackup() {
+    const blob = new Blob([exportNotes(notes)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `tagworks-notes-${today ?? "backup"}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const incoming = parseBackup(await file.text());
+      const result = mergeNotes(notes, incoming);
+      await saveNotes(result.changed);
+      setNotes(result.notes);
+      setToast({
+        message: fill(tx("Imported {added} new and {updated} updated notes.", "새 메모 {added}개, 갱신 {updated}개를 가져왔어요."), {
+          added: result.added, updated: result.updated,
+        }),
+      });
+    } catch (error) {
+      const code = error instanceof ImportError ? error.code : null;
+      setToast({
+        message: code === "newer_version"
+          ? tx("This backup was made by a newer version. Reload the page and try again.", "더 새 버전에서 만든 백업이에요. 페이지를 새로고침한 뒤 다시 시도해 주세요.")
+          : code
+            ? tx("This file is not a TagWorks Notes backup.", "TagWorks 노트 백업 파일이 아니에요.")
+            : tx("Could not save. Check your browser's storage settings.", "저장하지 못했어요. 브라우저 저장소 설정을 확인해 주세요."),
+      });
+    }
+  }
+
+  async function install() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => null);
+    setInstallPrompt(null);
+  }
+
+  // ---- Pieces ----------------------------------------------------------------
+
+  function tagChip(key: string, options: { removable?: boolean } = {}) {
+    const tag = readStoredTag(key);
+    const label = describeTag(tag);
+    const className = tag.kind === "date" ? `${styles.chip} ${styles.dateChip}` : styles.chip;
+    if (options.removable) {
+      return (
+        <li key={key} className={className}>
+          <span title={tag.key}>{label}</span>
+          <button type="button" className={styles.chipRemove} onClick={() => setTags(removeTag(tags, key))}
+            aria-label={fill(tx("Remove tag {tag}", "{tag} 태그 빼기"), { tag: label })}>×</button>
+        </li>
+      );
+    }
+    // In a note: clicking a tag filters by it (a date tag filters by its day).
+    const token = tag.kind === "date" ? tag.date : tagQueryToken(tag.key);
+    const active = hasQueryToken(query, token);
+    return (
+      <li key={key}>
+        <button type="button" className={`${className}${active ? ` ${styles.chipActive}` : ""}`} title={tag.key}
+          aria-pressed={active} onClick={() => setQuery(toggleQueryToken(query, token))}>{label}</button>
+      </li>
+    );
+  }
+
+  const editedFormat = useMemo(() => new Intl.DateTimeFormat(localeTag, { dateStyle: "medium", timeStyle: "short" }), [localeTag]);
+
+  return (
+    <div className={styles.app}>
+      <header className={styles.header}>
+        <Link prefetch={false} href="/" className={styles.brand} aria-label="TagWorks">
+          <img src="/brand/tagworks-mark.svg" alt="" width={28} height={28} />
+        </Link>
+        <h1 className={styles.title}>{tx("Notes", "노트")} <span className={styles.beta}>{tx("Beta", "베타")}</span></h1>
+        <nav className={styles.tabs} aria-label={tx("View", "보기")}>
+          <button type="button" aria-pressed={view === "notes"} onClick={() => setView("notes")}>{tx("Notes", "메모")}</button>
+          <button type="button" aria-pressed={view === "agenda"} onClick={() => setView("agenda")}>{tx("Agenda", "일정")}</button>
+        </nav>
+      </header>
+
+      <main className={styles.main}>
+        {status === "unavailable" ? (
+          <p className={styles.alert} role="alert">
+            {tx("This browser cannot store notes (private browsing may block it), so notes will not be saved.", "이 브라우저에서는 메모를 저장할 수 없어요(사생활 보호 모드 등). 적은 메모가 남지 않아요.")}
+          </p>
+        ) : null}
+
+        <form className={styles.composer} onSubmit={onSubmit} aria-label={editingId ? tx("Editing a note", "메모 수정 중") : tx("New note", "새 메모")}>
+          {editingId ? <p className={styles.editing}>{tx("Editing a note", "메모 수정 중")}</p> : null}
+          <label className={styles.srOnly} htmlFor="note-body">{tx("Note", "메모 내용")}</label>
+          <textarea id="note-body" ref={bodyRef} value={body} maxLength={MAX_BODY_LENGTH} rows={4}
+            placeholder={tx("Write a note…", "메모를 적어 보세요…")}
+            onChange={(event) => { setBody(event.target.value); setFormNotice(null); }} onKeyDown={onBodyKeyDown} />
+
+          <div className={styles.tagBox}>
+            {tags.length ? <ul className={styles.chips} aria-label={tx("Tags", "태그")}>{tags.map((key) => tagChip(key, { removable: true }))}</ul> : null}
+            <label className={styles.srOnly} htmlFor="note-tag">{tx("Add a tag", "태그 추가")}</label>
+            <input id="note-tag" className={styles.tagInput} value={tagInput} autoComplete="off" enterKeyHint="done"
+              placeholder={tx("Add a tag: travel, tomorrow 3pm, 2026-12-24", "태그 추가: 여행, 내일 3시, 2026-12-24")}
+              onChange={(event) => { setTagInput(event.target.value); setTagNotice(null); }} onKeyDown={onTagKeyDown}
+              aria-describedby="note-tag-help" />
+          </div>
+          <p id="note-tag-help" className={styles.help} aria-live="polite">
+            {tagNotice
+              ?? (preview
+                ? preview.kind === "date"
+                  ? fill(tx("Adds a date tag: {date}", "날짜 태그로 추가: {date}"), { date: describeTag(preview) })
+                  : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: `#${preview.label}` })
+                : tx("Press Enter to add. Dates like “tomorrow 3pm” become date tags.", "Enter로 추가해요. “내일 3시”처럼 쓰면 날짜 태그가 돼요."))}
+          </p>
+
+          {formNotice ? <p className={styles.formNotice} role="alert">{formNotice}</p> : null}
+          <div className={styles.actions}>
+            {editingId ? <button type="button" className={styles.secondary} onClick={resetComposer}>{tx("Cancel", "취소")}</button> : null}
+            <button type="submit" className={styles.primary} disabled={status !== "ready"}>
+              {editingId ? tx("Save changes", "수정 저장") : tx("Save note", "메모 저장")}
+            </button>
+          </div>
+        </form>
+
+        <section className={styles.search} role="search">
+          <label className={styles.srOnly} htmlFor="note-search">{tx("Search notes", "메모 검색")}</label>
+          <input id="note-search" type="search" value={query} autoComplete="off" spellCheck={false}
+            placeholder={tx("Search: travel|work -done week", "검색: 여행|업무 -완료 이번주")} onChange={(event) => setQuery(event.target.value)} />
+          <p className={styles.help}>
+            {tx("A space means all tags, | means any of them, and - leaves one out.", "띄어쓰기는 모두 포함, |는 하나라도 포함, -는 제외예요.")}{" "}
+            {tx("Dates: today, tomorrow, week, month, 2026-12.", "날짜: 오늘, 내일, 이번주, 이번달, 2026-12")}
+          </p>
+          {query ? (
+            <p className={styles.searchStatus} role="status">
+              {fill(tx("{count} notes", "메모 {count}개"), { count: filtered.length })}{" "}
+              <button type="button" className={styles.link} onClick={() => setQuery("")}>{tx("Clear search", "검색 지우기")}</button>
+            </p>
+          ) : null}
+        </section>
+
+        {status === "loading" || !today ? (
+          <p className={styles.empty}>{tx("Loading notes…", "메모를 불러오는 중…")}</p>
+        ) : view === "notes" ? (
+          <section aria-label={tx("Notes", "메모")}>
+            {filtered.length === 0 ? (
+              <p className={styles.empty}>
+                {notes.length === 0 ? tx("No notes yet. Write your first one above.", "아직 메모가 없어요. 위에서 첫 메모를 적어 보세요.") : tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}
+              </p>
+            ) : (
+              <ul className={styles.list}>
+                {filtered.map((note) => (
+                  <li key={note.id} className={`${styles.note}${note.id === editingId ? ` ${styles.noteEditing}` : ""}`}>
+                    {note.body ? <p className={styles.noteBody}>{note.body}</p> : null}
+                    {note.tags.length ? <ul className={styles.chips}>{note.tags.map((key) => tagChip(key))}</ul> : null}
+                    <div className={styles.noteFooter}>
+                      <time dateTime={note.updatedAt} className={styles.meta}>{editedFormat.format(new Date(note.updatedAt))}</time>
+                      <span className={styles.noteActions}>
+                        <button type="button" className={styles.link} onClick={() => startEdit(note)}>{tx("Edit", "수정")}</button>
+                        <button type="button" className={`${styles.link} ${styles.danger}`} onClick={() => remove(note)}>{tx("Delete", "삭제")}</button>
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : (
+          <section aria-label={tx("Agenda", "일정")}>
+            <div className={styles.rangeTabs} role="group" aria-label={tx("Period", "기간")}>
+              {([
+                ["upcoming", tx("Upcoming", "다가오는 일정")],
+                ["week", tx("This week", "이번 주")],
+                ["month", tx("This month", "이번 달")],
+                ["all", tx("All", "전체")],
+              ] as const).map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={range === value} onClick={() => setRange(value)}>{label}</button>
+              ))}
+            </div>
+            {agenda.length === 0 ? (
+              <p className={styles.empty}>
+                {tx("Nothing scheduled. Add a date tag such as “tomorrow 3pm” to a note.", "일정이 없어요. 메모에 “내일 3시” 같은 날짜 태그를 붙여 보세요.")}
+              </p>
+            ) : (
+              <ol className={styles.agenda}>
+                {agenda.map((day) => (
+                  <li key={day.date} className={day.date < today ? styles.past : undefined}>
+                    <h2 className={`${styles.day}${day.date === today ? ` ${styles.today}` : ""}`}>
+                      <time dateTime={day.date}>{dayLabel(day.date)}</time>
+                    </h2>
+                    <ul className={styles.items}>
+                      {day.items.map((item) => (
+                        <li key={`${item.note.id}-${item.tagKey}`}>
+                          <button type="button" className={styles.item} onClick={() => startEdit(item.note)}>
+                            <span className={styles.time}>{item.time ? formatTime(item.time, localeTag) : tx("All day", "종일")}</span>
+                            <span className={styles.itemText}>
+                              {firstLine(item.note.body) || <em>{tx("(no text)", "(내용 없음)")}</em>}
+                              {item.note.tags.some((key) => readStoredTag(key).kind === "plain") ? (
+                                <span className={styles.itemTags}>
+                                  {item.note.tags.map(readStoredTag).filter((tag) => tag.kind === "plain").map((tag) => `#${tag.label}`).join(" ")}
+                                </span>
+                              ) : null}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className={styles.footer}>
+        <p>{tx("Notes are saved only in this browser on this device. Export a backup now and then.", "메모는 이 기기의 이 브라우저에만 저장돼요. 가끔 백업을 내보내 두세요.")}</p>
+        <div className={styles.footerActions}>
+          <button type="button" className={styles.secondary} onClick={exportBackup} disabled={!notes.length}>{tx("Export backup", "백업 내보내기")}</button>
+          <button type="button" className={styles.secondary} onClick={() => importRef.current?.click()} disabled={status !== "ready"}>{tx("Import backup", "백업 가져오기")}</button>
+          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
+          {installPrompt ? <button type="button" className={styles.secondary} onClick={install}>{tx("Install app", "앱으로 설치")}</button> : null}
+        </div>
+        {iosHint ? <p>{tx("On iPhone, tap Share → Add to Home Screen to use Notes like an app.", "iPhone에서는 공유 → 홈 화면에 추가를 누르면 앱처럼 쓸 수 있어요.")}</p> : null}
+      </footer>
+
+      {toast ? (
+        <div className={styles.toast} role="status">
+          <span>{toast.message}</span>
+          {toast.undo ? <button type="button" onClick={() => undoDelete(toast.undo!)}>{tx("Undo", "되돌리기")}</button> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
