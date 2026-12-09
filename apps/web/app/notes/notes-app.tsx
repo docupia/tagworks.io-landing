@@ -13,7 +13,9 @@ import {
   addTag, boxTags, createNote, exportNotes, ImportError, MAX_BODY_LENGTH, MAX_TAGS, mergeNotes, parseBackup, removeTag, sortNotes,
   updateNote, withInlineTags, type Note,
 } from "@/lib/notes/model";
-import { deleteNote, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes } from "@/lib/notes/store";
+import { deleteNote, getSyncState, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes, type SyncState } from "@/lib/notes/store";
+import { disableSync, enableSync, fetchSyncUser, runSync, switchAccount, type SyncUser } from "@/lib/notes/sync-client";
+import { SYNC_NOTE_LIMITS } from "@/lib/notes/sync";
 import { deviceTimeZone, formatDateTag, formatDay, formatTime, noteTitle, relativeDay } from "@/lib/notes/format";
 import {
   currentSubscription, getReminderLead, pushSupport, PushSyncError, resubscribe, setReminderLead, subscribe, syncReminders,
@@ -27,9 +29,14 @@ type AgendaRange = "upcoming" | "week" | "month" | "all";
 type Status = "loading" | "ready" | "unavailable";
 type Toast = { message: string; undo?: Note };
 type PushState = "hidden" | "needs-install" | "off" | "on" | "denied" | "busy";
+/** Account sync on this device. "needs-switch": waiting for the user to confirm replacing this device's notes. */
+type SyncPhase = "loading" | "off" | "on" | "busy" | "signed-out" | "other-account" | "needs-switch" | "offline" | "error";
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 const SERVICE_WORKER_URL = "/notes/sw.js";
+const SYNC_DEBOUNCE_MS = 1500;
+const SYNC_INTERVAL_MS = 60_000;
+const LOGIN_FOR_SYNC = "/account/login?next=%2Fnotes";
 
 function agendaRange(range: AgendaRange, today: string): DateRange | undefined {
   switch (range) {
@@ -65,6 +72,12 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   const [push, setPush] = useState<PushState>("hidden");
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
   const [lead, setLead] = useState<ReminderLead>(REMINDER_LEAD_MINUTES as ReminderLead);
+
+  const [syncPhase, setSyncPhase] = useState<SyncPhase>("loading");
+  const [syncState, setSyncStateView] = useState<SyncState | null>(null);
+  const [syncUser, setSyncUser] = useState<SyncUser | null | "offline">(null);
+  const syncTimer = useRef<number | null>(null);
+  const syncOwner = useRef<string | null>(null);
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -171,6 +184,147 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     return () => window.clearTimeout(timer);
   }, [notes, subscription, push, status, locale, vapidPublicKey, lead]);
 
+  // ---- Account sync ----------------------------------------------------------
+
+  const reloadNotes = useCallback(async () => {
+    setNotes(sortNotes(await loadNotes()));
+  }, []);
+
+  const sync = useCallback(async () => {
+    const owner = syncOwner.current;
+    if (!owner) return;
+    setSyncPhase("busy");
+    const outcome = await runSync(owner);
+    if (syncOwner.current !== owner) return; // turned off or switched meanwhile
+    await reloadNotes().catch(() => undefined);
+    setSyncStateView(await getSyncState().catch(() => null));
+    if (outcome.status === "ok") {
+      setSyncPhase("on");
+      if (outcome.limited) {
+        setToast({
+          message: fill(tx("Your account can keep up to {count} notes. Some notes stay only on this device.", "계정에는 메모를 {count}개까지 저장할 수 있어요. 일부 메모는 이 기기에만 있어요."), {
+            count: SYNC_NOTE_LIMITS.free.toLocaleString(localeTag),
+          }),
+        });
+      }
+      return;
+    }
+    if (outcome.status === "other-account") {
+      setSyncUser(await fetchSyncUser());
+      setSyncPhase("other-account");
+      return;
+    }
+    setSyncPhase(outcome.status);
+  }, [localeTag, reloadNotes, tx]);
+
+  /** Sync soon after a local change (several quick edits become one request). */
+  const scheduleSync = useCallback(() => {
+    if (!syncOwner.current) return;
+    if (syncTimer.current) window.clearTimeout(syncTimer.current);
+    syncTimer.current = window.setTimeout(() => {
+      syncTimer.current = null;
+      void sync();
+    }, SYNC_DEBOUNCE_MS);
+  }, [sync]);
+
+  // On start: read this device's sync setting and check who is signed in.
+  useEffect(() => {
+    if (status !== "ready") return;
+    let cancelled = false;
+    (async () => {
+      const [state, user] = await Promise.all([getSyncState().catch(() => null), fetchSyncUser()]);
+      if (cancelled) return;
+      setSyncStateView(state);
+      setSyncUser(user);
+      if (!state?.enabled || !state.owner) {
+        setSyncPhase("off");
+        return;
+      }
+      if (user === "offline") {
+        syncOwner.current = state.owner; // retried when the connection comes back
+        setSyncPhase("offline");
+        return;
+      }
+      if (!user) {
+        setSyncPhase("signed-out");
+        return;
+      }
+      if (user.id !== state.owner) {
+        setSyncPhase("other-account");
+        return;
+      }
+      syncOwner.current = state.owner;
+      void sync();
+    })();
+    return () => { cancelled = true; };
+  }, [status, sync]);
+
+  // While syncing is on: catch up when the app comes back, when the connection returns, and every minute.
+  useEffect(() => {
+    const onWake = () => {
+      if (document.visibilityState === "visible" && syncOwner.current) void sync();
+    };
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("online", onWake);
+    const timer = window.setInterval(onWake, SYNC_INTERVAL_MS);
+    return () => {
+      document.removeEventListener("visibilitychange", onWake);
+      window.removeEventListener("online", onWake);
+      window.clearInterval(timer);
+    };
+  }, [sync]);
+
+  async function turnOnSync() {
+    setSyncPhase("busy");
+    const user = await fetchSyncUser();
+    setSyncUser(user);
+    if (user === "offline") {
+      setSyncPhase("off");
+      setToast({ message: tx("You are offline. Try again when you are connected.", "오프라인이에요. 연결된 뒤 다시 시도해 주세요.") });
+      return;
+    }
+    if (!user) {
+      setSyncPhase("off");
+      return;
+    }
+    try {
+      if ((await enableSync(user)) === "needs-switch") {
+        setSyncPhase("needs-switch");
+        return;
+      }
+    } catch {
+      setSyncPhase("error");
+      return;
+    }
+    syncOwner.current = user.id;
+    setSyncStateView(await getSyncState().catch(() => null));
+    await sync();
+  }
+
+  async function confirmSwitch() {
+    const user = syncUser;
+    if (!user || user === "offline") return;
+    setSyncPhase("busy");
+    try {
+      await switchAccount(user);
+    } catch {
+      setSyncPhase("error");
+      return;
+    }
+    setNotes([]);
+    resetComposer();
+    syncOwner.current = user.id;
+    await sync();
+  }
+
+  async function turnOffSync() {
+    syncOwner.current = null;
+    if (syncTimer.current) window.clearTimeout(syncTimer.current);
+    await disableSync().catch(() => undefined);
+    setSyncStateView(await getSyncState().catch(() => null));
+    setSyncPhase("off");
+  }
+
   const filtered = useMemo(
     () => (today ? searchNotes(notes, query, { today, timeZone: deviceTimeZone() }) : notes),
     [notes, query, today],
@@ -270,7 +424,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     // Text tags join the typed ones; "#[내일 3시]" in the text is pinned to its date.
     const draft = withInlineTags({ body, tags: finalTags }, context);
     const existing = editingId ? notes.find((note) => note.id === editingId) : undefined;
-    const note = existing ? updateNote(existing, draft) : createNote(draft, crypto.randomUUID());
+    // A note deleted on another device while being edited here comes back under the same id.
+    const note = existing ? updateNote(existing, draft) : createNote(draft, editingId ?? crypto.randomUUID());
     if (!note) {
       setFormNotice(tx("Write something or add a tag first.", "내용을 적거나 태그를 붙여 주세요."));
       return;
@@ -279,6 +434,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setNotes((current) => sortNotes([note, ...current.filter((item) => item.id !== note.id)]));
     resetComposer();
     bodyRef.current?.focus();
+    if (note !== existing) scheduleSync();
   }
 
   function startEdit(note: Note) {
@@ -305,11 +461,17 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setNotes((current) => current.filter((item) => item.id !== note.id));
     if (editingId === note.id) resetComposer();
     setToast({ message: tx("Note deleted.", "메모를 삭제했어요."), undo: note });
+    scheduleSync();
   }
 
-  async function undoDelete(note: Note) {
+  async function undoDelete(deleted: Note) {
     setToast(null);
-    if (await persist(note)) setNotes((current) => sortNotes([note, ...current.filter((item) => item.id !== note.id)]));
+    // Restoring is a new edit, so it wins over the deletion on other devices too.
+    const note = { ...deleted, updatedAt: new Date().toISOString() };
+    if (await persist(note)) {
+      setNotes((current) => sortNotes([note, ...current.filter((item) => item.id !== note.id)]));
+      scheduleSync();
+    }
   }
 
   // ---- Backup --------------------------------------------------------------
@@ -333,6 +495,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       const result = mergeNotes(notes, incoming);
       await saveNotes(result.changed);
       setNotes(result.notes);
+      scheduleSync();
       setToast({
         message: fill(tx("Imported {added} new and {updated} updated notes.", "새 메모 {added}개, 갱신 {updated}개를 가져왔어요."), {
           added: result.added, updated: result.updated,
@@ -465,6 +628,94 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             aria-label={fill(tx("Open {place} in maps", "{place} 지도 열기"), { place: tag.name })}>{tx("Map", "지도")} ↗</a>
         ) : null}
       </li>
+    );
+  }
+
+  function syncSection() {
+    const user = syncUser && syncUser !== "offline" ? syncUser : null;
+    const account = user?.email ?? syncState?.email ?? "";
+    const owner = syncState?.email ?? "";
+    const on = syncPhase === "on" || (syncPhase === "busy" && Boolean(syncOwner.current));
+    const lastSynced = syncState?.lastSyncedAt ? editedFormat.format(new Date(syncState.lastSyncedAt)) : null;
+    let message: React.ReactNode;
+    let actions: React.ReactNode = null;
+    switch (syncPhase) {
+      case "loading":
+        message = "…";
+        break;
+      case "off":
+        if (user) {
+          message = fill(tx("Sync with {email} to see the same notes on your other devices.", "{email} 계정과 동기화하면 다른 기기에서도 같은 메모를 볼 수 있어요."), { email: user.email ?? "" });
+          actions = <button type="button" className={styles.primary} onClick={turnOnSync}>{tx("Turn on sync", "동기화 켜기")}</button>;
+        } else {
+          message = syncUser === "offline"
+            ? tx("You can turn on sync when you are online.", "인터넷에 연결되면 동기화를 켤 수 있어요.")
+            : tx("Log in to keep your notes in step across devices.", "로그인하면 여러 기기에서 메모를 맞춰 쓸 수 있어요.");
+          actions = syncUser === "offline" ? null : <a className={styles.primary} href={LOGIN_FOR_SYNC}>{tx("Log in to sync", "로그인하고 동기화")}</a>;
+        }
+        break;
+      case "on":
+      case "busy":
+        message = syncPhase === "busy"
+          ? tx("Syncing…", "동기화하는 중…")
+          : lastSynced
+            ? fill(tx("{email} · last synced {time}", "{email} · 마지막 동기화 {time}"), { email: account, time: lastSynced })
+            : account;
+        actions = on ? (
+          <>
+            <button type="button" className={styles.secondary} onClick={() => void sync()} disabled={syncPhase === "busy"}>{tx("Sync now", "지금 동기화")}</button>
+            <button type="button" className={styles.secondary} onClick={turnOffSync} disabled={syncPhase === "busy"}>{tx("Turn off", "끄기")}</button>
+          </>
+        ) : null;
+        break;
+      case "offline":
+        message = tx("You are offline. Changes will sync when you are back online.", "오프라인이에요. 연결되면 바뀐 내용을 자동으로 맞춰요.");
+        actions = <button type="button" className={styles.secondary} onClick={turnOffSync}>{tx("Turn off", "끄기")}</button>;
+        break;
+      case "error":
+        message = tx("Could not sync. Try again in a moment.", "동기화하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        actions = (
+          <>
+            <button type="button" className={styles.secondary} onClick={() => (syncOwner.current ? void sync() : void turnOnSync())}>{tx("Try again", "다시 시도")}</button>
+            <button type="button" className={styles.secondary} onClick={turnOffSync}>{tx("Turn off", "끄기")}</button>
+          </>
+        );
+        break;
+      case "signed-out":
+        message = tx("You are logged out, so sync is paused. Log in again to continue.", "로그아웃돼서 동기화를 멈췄어요. 다시 로그인하면 이어서 맞춰요.");
+        actions = (
+          <>
+            <a className={styles.primary} href={LOGIN_FOR_SYNC}>{tx("Log in", "로그인")}</a>
+            <button type="button" className={styles.secondary} onClick={turnOffSync}>{tx("Turn off", "끄기")}</button>
+          </>
+        );
+        break;
+      case "other-account":
+      case "needs-switch":
+        message = syncPhase === "needs-switch" || !syncState?.enabled
+          ? fill(tx("The notes on this device are synced with {owner}. To use {email} instead, this device's notes are removed and {email}'s notes are downloaded. Notes not yet synced would be lost, so export a backup first.", "이 기기의 메모는 {owner} 계정과 동기화돼 있어요. {email} 계정으로 바꾸면 이 기기의 메모를 지우고 {email} 계정의 메모를 받아요. 아직 동기화하지 않은 메모는 사라지니 먼저 백업을 내보내 두세요."), { owner, email: account })
+          : fill(tx("You are logged in as {email}, but this device syncs with {owner}. Sync is paused.", "지금 {email} 계정으로 로그인돼 있지만, 이 기기는 {owner} 계정과 동기화하고 있어요. 동기화를 멈췄어요."), { owner, email: account });
+        actions = (
+          <>
+            <button type="button" className={styles.secondary} onClick={exportBackup} disabled={!notes.length}>{tx("Export backup", "백업 내보내기")}</button>
+            {user ? <button type="button" className={`${styles.secondary} ${styles.danger}`} onClick={confirmSwitch}>{fill(tx("Remove and switch to {email}", "지우고 {email}(으)로 바꾸기"), { email: account })}</button> : null}
+            <button type="button" className={styles.secondary} onClick={syncPhase === "needs-switch" ? () => setSyncPhase("off") : turnOffSync}>{tx("Cancel", "취소")}</button>
+          </>
+        );
+        break;
+    }
+    return (
+      <section className={styles.reminders} aria-label={tx("Account sync", "계정 동기화")}>
+        <p className={styles.remindersTitle}>
+          <strong>{tx("Account sync", "계정 동기화")}</strong>
+          <span className={on ? styles.on : undefined}>{on ? tx("On", "켜짐") : syncPhase === "loading" ? "…" : tx("Off", "꺼짐")}</span>
+        </p>
+        <p role="status">{message}</p>
+        {actions ? <div className={styles.footerActions}>{actions}</div> : null}
+        <p className={styles.help}>
+          {tx("With sync on, your notes (including their text) are stored in your TagWorks account. If the same note is edited on two devices, the later edit is kept.", "동기화를 켜면 메모 내용이 TagWorks 계정(서버)에 저장돼요. 같은 메모를 두 기기에서 고치면 나중에 고친 내용만 남아요.")}
+        </p>
+      </section>
     );
   }
 
@@ -637,6 +888,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       </main>
 
       <footer className={styles.footer}>
+        {status === "ready" ? syncSection() : null}
         {push !== "hidden" ? (
           <section className={styles.reminders} aria-label={tx("Schedule reminders", "일정 알림")}>
             <p className={styles.remindersTitle}>
@@ -672,7 +924,11 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             ) : null}
           </section>
         ) : null}
-        <p>{tx("Notes are saved only in this browser on this device. Export a backup now and then.", "메모는 이 기기의 이 브라우저에만 저장돼요. 가끔 백업을 내보내 두세요.")}</p>
+        <p>
+          {syncOwner.current && syncState?.enabled
+            ? tx("Notes are saved in this browser and synced with your account.", "메모는 이 브라우저에 저장되고 계정과 동기화돼요.")
+            : tx("Notes are saved only in this browser on this device. Export a backup now and then.", "메모는 이 기기의 이 브라우저에만 저장돼요. 가끔 백업을 내보내 두세요.")}
+        </p>
         <div className={styles.footerActions}>
           <button type="button" className={styles.secondary} onClick={exportBackup} disabled={!notes.length}>{tx("Export backup", "백업 내보내기")}</button>
           <button type="button" className={styles.secondary} onClick={() => importRef.current?.click()} disabled={status !== "ready"}>{tx("Import backup", "백업 가져오기")}</button>

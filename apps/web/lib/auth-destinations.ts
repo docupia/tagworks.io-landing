@@ -10,6 +10,7 @@ export const CARRIED_DESTINATIONS = {
   "/hosting/billing": "billing",
   "/hosting/dashboard/affiliates": "affiliates",
   "/account": "account",
+  "/notes": "notes",
 } as const;
 
 export type CarriedDestination = keyof typeof CARRIED_DESTINATIONS;
@@ -34,6 +35,12 @@ export function googleFlowName(next: string, fromSignup: boolean): string {
   const flow = isCarriedDestination(next) ? CARRIED_DESTINATIONS[next] : null;
   if (fromSignup) return flow ? `signup-${flow}` : "signup";
   return flow ?? "login";
+}
+
+/** Sign-up screen path that keeps the destination (and, for billing, the chosen plan). */
+export function signupPathFor(next: string, plan: string | null = null): string {
+  if (next === "/hosting/billing") return `/account/signup?next=/hosting/billing${plan ? `&plan=${plan}` : ""}`;
+  return isCarriedDestination(next) ? `/account/signup?next=${encodeURIComponent(next)}` : "/account/signup";
 }
 
 /** The destination stored in a Google flow cookie, if any. */

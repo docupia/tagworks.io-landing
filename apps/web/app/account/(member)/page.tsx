@@ -6,6 +6,7 @@ import { effectivePlan, loadEntitlements, type Entitlement } from "@/lib/entitle
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill, isPlanId, PLANS } from "@/lib/plans";
+import { getNotesSyncSummary } from "@/lib/notes/sync-server";
 import { getPublicUsername } from "@/lib/public-username";
 import styles from "../account.module.css";
 
@@ -20,9 +21,10 @@ export default async function AccountPage() {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "long" });
 
-  const [loaded, username] = await Promise.all([
+  const [loaded, username, synced] = await Promise.all([
     loadEntitlements(user.id).catch(() => null),
     getPublicUsername(user.id).catch(() => null),
+    getNotesSyncSummary(user.id).catch(() => null),
   ]);
 
   const statusLine = (entitlement: Entitlement) => {
@@ -63,7 +65,11 @@ export default async function AccountPage() {
               <span className={styles.plan}>{notes && effectivePlan(notes) !== "free" ? effectivePlan(notes) : tx("Free · beta", "무료 · 베타")}</span>
             </div>
             <p className={styles.meta}>
-              {tx("Notes are kept on each device for now. Syncing them to your account is coming next.", "메모는 지금은 기기마다 저장돼요. 계정 동기화는 다음 단계에서 준비하고 있어요.")}
+              {synced?.lastSyncedAt
+                ? fill(tx("{count} notes in your account · last synced {date}", "계정에 저장된 메모 {count}개 · 마지막 동기화 {date}"), {
+                  count: synced.notes, date: date.format(new Date(synced.lastSyncedAt)),
+                })
+                : tx("Notes are saved on each device. Turn on sync in Notes to use them on your other devices too.", "메모는 기기마다 저장돼요. 노트 화면에서 동기화를 켜면 다른 기기에서도 쓸 수 있어요.")}
             </p>
             <div className={styles.links}>
               <Link prefetch={false} href="/notes">{tx("Open Notes", "노트 열기")}</Link>

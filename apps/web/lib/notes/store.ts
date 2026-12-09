@@ -1,14 +1,34 @@
 // TagWorks Notes: on-device storage (IndexedDB), browser only.
 //
 // Every app on tagworks.io shares one origin, so storage names carry the app
-// prefix: database "tagworks-notes". When accounts arrive (/account/), this
-// stays as the offline copy and a sync layer is added beside it.
+// prefix: database "tagworks-notes". The notes here are the working copy; when
+// account sync is on (sync-client.ts), "pending" lists the edits and deletions
+// not yet sent and "meta" keeps which account this device syncs with.
+//
+// The service worker (public/notes/sw.js) reads the "notes" store for reminder
+// text; keep that store's name and shape.
 
 import type { Note } from "./model";
+import type { PendingChange, RemotePlan } from "./sync";
 
 export const NOTES_DB_NAME = "tagworks-notes";
-const DB_VERSION = 1;
-const STORE = "notes";
+const DB_VERSION = 2;
+const NOTES = "notes";
+const PENDING = "pending";
+const META = "meta";
+const SYNC_KEY = "sync";
+
+export interface SyncState {
+  /** Account id this device's notes are synced with (kept after turning sync off). */
+  owner: string | null;
+  email: string | null;
+  enabled: boolean;
+  /** Highest server revision this device has pulled. */
+  cursor: number;
+  lastSyncedAt: string | null;
+}
+
+export const EMPTY_SYNC_STATE: SyncState = { owner: null, email: null, enabled: false, cursor: 0, lastSyncedAt: null };
 
 let opening: Promise<IDBDatabase> | null = null;
 
@@ -22,10 +42,12 @@ function openDb(): Promise<IDBDatabase> {
     const request = indexedDB.open(NOTES_DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        const store = db.createObjectStore(STORE, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(NOTES)) {
+        const store = db.createObjectStore(NOTES, { keyPath: "id" });
         store.createIndex("updatedAt", "updatedAt");
       }
+      if (!db.objectStoreNames.contains(PENDING)) db.createObjectStore(PENDING, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(META)) db.createObjectStore(META);
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -40,42 +62,159 @@ function openDb(): Promise<IDBDatabase> {
       opening = null;
       reject(request.error ?? new Error("Could not open notes storage"));
     };
-    request.onblocked = () => {
-      opening = null;
-      reject(new Error("Notes storage is blocked by another tab"));
-    };
+    // An older tab still has the database open; it closes on "versionchange" and then this open succeeds.
+    request.onblocked = () => undefined;
   });
   return opening;
 }
 
-async function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
+type Stores = Record<string, IDBObjectStore>;
+
+/** Runs work in one transaction; resolves with what work returned once the transaction commits. */
+async function transact<T>(names: string[], mode: IDBTransactionMode, work: (stores: Stores) => () => T): Promise<T> {
   const db = await openDb();
-  return new Promise<T | undefined>((resolve, reject) => {
-    const transaction = db.transaction(STORE, mode);
-    const request = work(transaction.objectStore(STORE));
-    transaction.oncomplete = () => resolve(request ? request.result : undefined);
+  return new Promise<T>((resolve, reject) => {
+    const transaction = db.transaction(names, mode);
+    const stores = Object.fromEntries(names.map((name) => [name, transaction.objectStore(name)]));
+    const result = work(stores);
+    transaction.oncomplete = () => resolve(result());
     transaction.onerror = () => reject(transaction.error ?? new Error("Notes storage error"));
     transaction.onabort = () => reject(transaction.error ?? new Error("Notes storage write was aborted"));
   });
 }
 
+function pendingFor(note: Note): PendingChange {
+  return { id: note.id, updatedAt: note.updatedAt, deleted: false };
+}
+
 export async function loadNotes(): Promise<Note[]> {
-  return ((await run<Note[]>("readonly", (store) => store.getAll())) ?? []);
+  return transact([NOTES], "readonly", (s) => {
+    const request = s[NOTES].getAll();
+    return () => request.result as Note[];
+  });
 }
 
 export async function saveNote(note: Note): Promise<void> {
-  await run("readwrite", (store) => store.put(note));
+  await saveNotes([note]);
 }
 
 export async function saveNotes(notes: readonly Note[]): Promise<void> {
   if (!notes.length) return;
-  await run("readwrite", (store) => {
-    for (const note of notes) store.put(note);
+  await transact([NOTES, PENDING], "readwrite", (s) => {
+    for (const note of notes) {
+      s[NOTES].put(note);
+      s[PENDING].put(pendingFor(note));
+    }
+    return () => undefined;
   });
 }
 
-export async function deleteNote(id: string): Promise<void> {
-  await run("readwrite", (store) => store.delete(id));
+export async function deleteNote(id: string, at: Date = new Date()): Promise<void> {
+  await transact([NOTES, PENDING], "readwrite", (s) => {
+    s[NOTES].delete(id);
+    s[PENDING].put({ id, updatedAt: at.toISOString(), deleted: true } satisfies PendingChange);
+    return () => undefined;
+  });
+}
+
+export async function loadPending(): Promise<PendingChange[]> {
+  return transact([PENDING], "readonly", (s) => {
+    const request = s[PENDING].getAll();
+    return () => request.result as PendingChange[];
+  });
+}
+
+export async function getSyncState(): Promise<SyncState> {
+  return transact([META], "readonly", (s) => {
+    const request = s[META].get(SYNC_KEY);
+    return () => ({ ...EMPTY_SYNC_STATE, ...(request.result as Partial<SyncState> | undefined) });
+  });
+}
+
+export async function setSyncState(patch: Partial<SyncState>): Promise<SyncState> {
+  return transact([META], "readwrite", (s) => {
+    let next: SyncState = EMPTY_SYNC_STATE;
+    const request = s[META].get(SYNC_KEY);
+    request.onsuccess = () => {
+      next = { ...EMPTY_SYNC_STATE, ...(request.result as Partial<SyncState> | undefined), ...patch };
+      s[META].put(next, SYNC_KEY);
+    };
+    return () => next;
+  });
+}
+
+/** Drops pending entries the server has taken, unless they were edited again meanwhile. */
+function settle(store: IDBObjectStore, items: readonly PendingChange[]) {
+  for (const item of items) {
+    const request = store.get(item.id);
+    request.onsuccess = () => {
+      const current = request.result as PendingChange | undefined;
+      if (current && current.updatedAt === item.updatedAt && current.deleted === item.deleted) store.delete(item.id);
+    };
+  }
+}
+
+/** Marks sent changes as delivered (rejected ones for the plan limit stay pending). */
+export async function settlePending(items: readonly PendingChange[]): Promise<void> {
+  if (!items.length) return;
+  await transact([PENDING], "readwrite", (s) => {
+    settle(s[PENDING], items);
+    return () => undefined;
+  });
+}
+
+/**
+ * Applies pulled rows and the new cursor in one transaction, so a crash never
+ * leaves the cursor ahead of the notes. Notes edited again since the plan was
+ * made are left alone (their pending entry is newer).
+ */
+export async function applyRemotePlan(plan: RemotePlan, state: Partial<SyncState>): Promise<void> {
+  await transact([NOTES, PENDING, META], "readwrite", (s) => {
+    for (const note of plan.save) {
+      const pending = s[PENDING].get(note.id);
+      pending.onsuccess = () => {
+        const waiting = pending.result as PendingChange | undefined;
+        if (!waiting || Date.parse(waiting.updatedAt) <= Date.parse(note.updatedAt)) s[NOTES].put(note);
+      };
+    }
+    for (const id of plan.remove) {
+      const pending = s[PENDING].get(id);
+      pending.onsuccess = () => {
+        const waiting = pending.result as PendingChange | undefined;
+        if (!waiting || waiting.deleted || plan.settle.some((item) => item.id === id && item.updatedAt === waiting.updatedAt)) s[NOTES].delete(id);
+      };
+    }
+    settle(s[PENDING], plan.settle);
+    const meta = s[META].get(SYNC_KEY);
+    meta.onsuccess = () => s[META].put({ ...EMPTY_SYNC_STATE, ...(meta.result as Partial<SyncState> | undefined), ...state }, SYNC_KEY);
+    return () => undefined;
+  });
+}
+
+/** First sync with an account: every note on this device is sent; old deletions are not. */
+export async function markAllPending(): Promise<number> {
+  return transact([NOTES, PENDING], "readwrite", (s) => {
+    let count = 0;
+    s[PENDING].clear();
+    const request = s[NOTES].getAll();
+    request.onsuccess = () => {
+      for (const note of request.result as Note[]) {
+        s[PENDING].put(pendingFor(note));
+        count += 1;
+      }
+    };
+    return () => count;
+  });
+}
+
+/** Switching this device to another account: notes, pending edits and sync state are cleared. */
+export async function clearForAccount(state: Partial<SyncState>): Promise<void> {
+  await transact([NOTES, PENDING, META], "readwrite", (s) => {
+    s[NOTES].clear();
+    s[PENDING].clear();
+    s[META].put({ ...EMPTY_SYNC_STATE, ...state }, SYNC_KEY);
+    return () => undefined;
+  });
 }
 
 /**

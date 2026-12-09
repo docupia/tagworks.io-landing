@@ -184,6 +184,11 @@
   cursor: pointer;
 }
 
+a.primary {
+  display: inline-block;
+  text-decoration: none;
+}
+
 .primary {
   border: 0;
   background: var(--tw-accent);

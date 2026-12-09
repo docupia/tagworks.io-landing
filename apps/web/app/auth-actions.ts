@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { attachReferral } from "@/lib/affiliates";
-import { carriedDestination, googleFlowName } from "@/lib/auth-destinations";
+import { carriedDestination, googleFlowName, signupPathFor } from "@/lib/auth-destinations";
 import { getSiteUrl } from "@/lib/env";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -29,12 +29,7 @@ const chosenPlan = (formData: FormData) => {
 };
 
 /** Sign-up screen path that keeps the billing or affiliate destination and chosen plan. */
-const signupPath = (next: string, plan: string | null) => {
-  if (next === "/hosting/dashboard/affiliates") return "/account/signup?next=%2Fhosting%2Fdashboard%2Faffiliates";
-  if (next === "/account") return "/account/signup?next=%2Faccount";
-  if (next !== "/hosting/billing") return "/account/signup";
-  return `/account/signup?next=/hosting/billing${plan ? `&plan=${plan}` : ""}`;
-};
+const signupPath = (next: string, plan: string | null) => signupPathFor(next, plan);
 
 /** Google sign-in flow name stored in a cookie so the callback knows where to continue. */
 const googleFlow = (next: string, fromSignup: boolean) => googleFlowName(next, fromSignup);

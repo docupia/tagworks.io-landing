@@ -36,9 +36,9 @@ begin
   if n <> 0 then raise exception 'another account''s rows leaked'; end if;
 
   -- updated_at moves on update.
-  update public.entitlements set updated_at = now() - interval '1 day' where app = 'notes';
-  update public.entitlements set status = 'cancelled' where app = 'notes';
-  if (select updated_at < now() - interval '1 hour' from public.entitlements where app = 'notes') then
+  update public.entitlements set updated_at = now() - interval '1 day' where owner_id = '83000000-0000-4000-8000-000000000001' and app = 'notes';
+  update public.entitlements set status = 'cancelled' where owner_id = '83000000-0000-4000-8000-000000000001' and app = 'notes';
+  if (select updated_at < now() - interval '1 hour' from public.entitlements where owner_id = '83000000-0000-4000-8000-000000000001' and app = 'notes') then
     raise exception 'updated_at not refreshed';
   end if;
 

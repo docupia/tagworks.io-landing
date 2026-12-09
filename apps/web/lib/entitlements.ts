@@ -96,3 +96,12 @@ export async function loadEntitlements(ownerId: string): Promise<{ account: Acco
 export async function getEntitlements(ownerId: string): Promise<Entitlement[]> {
   return (await loadEntitlements(ownerId)).entitlements;
 }
+
+/** The plan in effect for one non-hosting app, without loading the hosting account (server only). */
+export async function getAppPlan(ownerId: string, app: Exclude<AppId, "hosting">): Promise<string> {
+  const { getDatabase } = await import("@/lib/database");
+  const rows = await getDatabase()<AppEntitlementRow[]>`select * from public.get_app_entitlements(${ownerId}::uuid)`;
+  const placeholder: Entitlement = { app: "hosting", plan: "free", status: "active", source: "default", periodEnd: null };
+  const entitlement = combineEntitlements(placeholder, rows).find((item) => item.app === app);
+  return entitlement ? effectivePlan(entitlement) : DEFAULT_PLANS[app];
+}

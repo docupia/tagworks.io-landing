@@ -43,7 +43,7 @@ test("a cancelled plan keeps working until its period ends", () => {
 });
 
 test("login destinations: only fixed paths, and Google flows map both ways", async () => {
-  const { carriedDestination, destinationForFlow, googleFlowName, isSignupFlow, ALLOWED_DESTINATIONS } = await import("../lib/auth-destinations");
+  const { carriedDestination, destinationForFlow, googleFlowName, isSignupFlow, ALLOWED_DESTINATIONS, signupPathFor } = await import("../lib/auth-destinations");
   assert.equal(carriedDestination("/account"), "/account");
   assert.equal(carriedDestination("/hosting/billing"), "/hosting/billing");
   assert.equal(carriedDestination("https://evil.example"), "/hosting/dashboard");
@@ -56,7 +56,7 @@ test("login destinations: only fixed paths, and Google flows map both ways", asy
   assert.equal(googleFlowName("/hosting/dashboard", false), "login");
   assert.equal(googleFlowName("/hosting/dashboard", true), "signup");
   assert.equal(googleFlowName("/account", false), "account");
-  for (const next of ["/hosting/billing", "/hosting/dashboard/affiliates", "/account"]) {
+  for (const next of ["/hosting/billing", "/hosting/dashboard/affiliates", "/account", "/notes"]) {
     assert.equal(destinationForFlow(googleFlowName(next, false)), next);
     assert.equal(destinationForFlow(googleFlowName(next, true)), next);
   }
@@ -67,4 +67,8 @@ test("login destinations: only fixed paths, and Google flows map both ways", asy
   assert.equal(isSignupFlow("account"), false);
   assert.ok(ALLOWED_DESTINATIONS.has("/hosting/pages/new"));
   assert.ok(!ALLOWED_DESTINATIONS.has("/admin"));
+  assert.equal(signupPathFor("/hosting/billing", "pro"), "/account/signup?next=/hosting/billing&plan=pro");
+  assert.equal(signupPathFor("/hosting/dashboard/affiliates"), "/account/signup?next=%2Fhosting%2Fdashboard%2Faffiliates");
+  assert.equal(signupPathFor("/notes"), "/account/signup?next=%2Fnotes");
+  assert.equal(signupPathFor("/hosting/dashboard"), "/account/signup");
 });
