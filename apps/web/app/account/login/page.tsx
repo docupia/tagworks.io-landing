@@ -1,10 +1,8 @@
-import { BrandMark } from "@/components/marketing/brand-mark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { carriedDestination, signupPathFor } from "@/lib/auth-destinations";
 import { redirect } from "next/navigation";
 import { signIn, signInWithGoogle } from "@/app/auth-actions";
-import { LanguageSwitcher } from "@/app/components/language-switcher";
 import styles from "@/app/auth.module.css";
 import { AuthSubmitButton } from "@/components/auth-submit-button";
 import { createClient } from "@/lib/supabase/server";
@@ -32,12 +30,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <div className={styles.authTopline}>
-        <Link className="brand" href="/" aria-label={tx("TagWorks home", "TagWorks 홈")}>
-          <BrandMark /><span>TagWorks</span>
-        </Link>
-        <LanguageSwitcher locale={locale} />
-        </div>
         <p className={styles.eyebrow}>{tx("Welcome back", "다시 오신 것을 환영해요")}</p>
         <h1 className={styles.title}>{tx("Welcome back.", "다시 만나 반가워요.")}</h1>
         <p className={styles.description}>{tx("Log in to manage your uploaded pages and permanent links.", "로그인하고 업로드한 페이지와 고정 링크를 관리하세요.")}</p>

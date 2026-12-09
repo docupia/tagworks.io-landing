@@ -101,6 +101,15 @@ export default async function AccountPage() {
           <Link prefetch={false} href="/account/profile">{username ? tx("Change", "변경") : tx("Set a username", "사용자명 정하기")}</Link>
         </div>
       </section>
+
+      <section className={styles.section} aria-label={tx("Session", "로그인")}>
+        <div className={styles.links}>
+          {loaded?.account.superAdmin ? <Link prefetch={false} href="/admin">{tx("Admin", "관리자")}</Link> : null}
+          <form action="/auth/signout" method="post">
+            <button className={styles.textButton}>{tx("Log out", "로그아웃")}</button>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }

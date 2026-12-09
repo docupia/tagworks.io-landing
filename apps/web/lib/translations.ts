@@ -236,6 +236,9 @@ const translations: Record<string, Translation> = {
   "Amounts like “12,000원” or “$12” add up; @people and places gather related notes.": ["「12,000원」や「$12」のような金額は合計され、@人や場所のタグで関連メモをまとめて見られます。", "Importes como «12,000원» o «$12» se suman; @personas y lugares reúnen notas relacionadas.", "Beträge wie „12,000원“ oder „$12“ werden summiert; @Personen und Orte bündeln zusammengehörige Notizen.", "“12,000원”“$12”这样的金额会自动合计，@人物和地点标签可汇集相关笔记。"],
   "Works offline and installs like an app. Notes stay on your device.": ["オフラインでも使え、アプリのようにインストールできます。メモは端末に保存されます。", "Funciona sin conexión y se instala como una app. Las notas se quedan en tu dispositivo.", "Funktioniert offline und lässt sich wie eine App installieren. Notizen bleiben auf deinem Gerät.", "离线可用，可像应用一样安装。笔记保存在你的设备上。"],
   "Turn on account sync to use the same notes on your other devices.": ["アカウント同期をオンにすると、ほかの端末でも同じメモを使えます。", "Activa la sincronización de cuenta para usar las mismas notas en tus otros dispositivos.", "Aktiviere die Konto-Synchronisierung, um dieselben Notizen auf deinen anderen Geräten zu nutzen.", "开启账户同步，即可在其他设备上使用相同的笔记。"],
+  // Site-wide header (2026-12)
+  "Session": ["ログイン", "Sesión", "Sitzung", "登录"],
+  "TagWorks Hosting menu": ["TagWorks Hosting メニュー", "Menú de TagWorks Hosting", "Menü von TagWorks Hosting", "TagWorks Hosting 菜单"],
   // Notes: composer behind the "New note" button (2026-12)
   "Note updated.": ["メモを更新しました。", "Nota actualizada.", "Notiz aktualisiert.", "笔记已更新。"],
   "Note saved.": ["メモを保存しました。", "Nota guardada.", "Notiz gespeichert.", "笔记已保存。"],

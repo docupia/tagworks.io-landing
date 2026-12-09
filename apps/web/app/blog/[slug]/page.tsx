@@ -10,7 +10,6 @@ import { getWork } from "@/lib/works";
 import { blogPostJsonLd, blogUrl, jsonLd, relatedPosts } from "@/lib/blog";
 import { blogFilterHref, postTopicTags } from "@/lib/blog-tags";
 import { tagQueryToken } from "@/lib/tags";
-import { BrandFooter, BrandHeader } from "../../brand-chrome";
 import { BlogCta, WorkCta } from "../blog-cta";
 import home from "../../brand-home.module.css";
 import styles from "../blog.module.css";
@@ -59,8 +58,6 @@ export default async function BlogPostPage({ params }: Props) {
   const work = postWork(post) ? getWork(postWork(post)!) : undefined;
   return (
     <div className={home.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} current="blog" />
       <main id="main" className={styles.blog}>
         <article className={styles.narrow}>
           {post.draft ? (
@@ -115,7 +112,6 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         </article>
       </main>
-      <BrandFooter locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(blogPostJsonLd(post)) }} />
     </div>
   );

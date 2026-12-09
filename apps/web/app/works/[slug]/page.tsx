@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BLOG_POSTS, postLang, postWork } from "@/lib/blog-posts";
-import { getCurrentUser } from "@/lib/current-user";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
 import { getWork, WORKS } from "@/lib/works";
-import { BrandFooter, BrandHeader } from "../../brand-chrome";
 import home from "../../brand-home.module.css";
 import styles from "../works.module.css";
 
@@ -39,7 +37,6 @@ export default async function WorkPage({ params }: Props) {
   const work = getWork((await params).slug);
   if (!work) notFound();
   const locale = await getLocale();
-  const user = await getCurrentUser();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const month = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(`${work.started}-01T00:00:00Z`));
@@ -48,8 +45,6 @@ export default async function WorkPage({ params }: Props) {
 
   return (
     <div className={home.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} current="works" />
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
@@ -102,7 +97,6 @@ export default async function WorkPage({ params }: Props) {
           <Link prefetch={false} className={home.allPosts} href="/works">← {tx("All works", "만든 것 전체")}</Link>
         </section>
       </main>
-      <BrandFooter locale={locale} />
     </div>
   );
 }

@@ -1,10 +1,8 @@
-import { BrandMark } from "@/components/marketing/brand-mark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { carriedDestination } from "@/lib/auth-destinations";
 import { redirect } from "next/navigation";
 import { signUp, signInWithGoogle } from "@/app/auth-actions";
-import { LanguageSwitcher } from "@/app/components/language-switcher";
 import styles from "@/app/auth.module.css";
 import { AuthSubmitButton } from "@/components/auth-submit-button";
 import { PasswordField } from "@/components/password-field";
@@ -37,12 +35,6 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <div className={styles.authTopline}>
-        <Link className="brand" href="/" aria-label={tx("TagWorks home", "TagWorks 홈")}>
-          <BrandMark /><span>TagWorks</span>
-        </Link>
-        <LanguageSwitcher locale={locale} />
-        </div>
         <p className={`${styles.eyebrow} ${styles.hideOnCompact}`}>{tx("Create account", "계정 만들기")}</p>
         {/* On short mobile screens the intro collapses to one title line plus the free note,
             so the email fields and the "Create free account" button stay within the first screen. */}

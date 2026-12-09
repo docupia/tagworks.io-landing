@@ -1,24 +1,31 @@
 .shell {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--site-header-height));
   color: var(--ink);
   background: var(--canvas);
 }
 
+/* Hosting's menu bar, right under the site-wide header. */
 .topbar {
   position: sticky;
-  top: 0;
+  top: var(--site-header-height);
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 24px;
-  min-height: 64px;
-  padding: 0 clamp(16px, 4vw, 40px);
+  gap: 20px;
+  min-height: 52px;
+  padding: 0 clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
+  background: #fff;
 }
 
-.brand { flex: 0 0 auto; }
+.product {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
 
 .nav {
   display: flex;
@@ -55,74 +62,12 @@
   stroke-linejoin: round;
 }
 
-.account { position: relative; flex: 0 0 auto; }
-
-.account summary {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--surface);
-  background: var(--olive);
-  cursor: pointer;
-  font-weight: 800;
-  list-style: none;
-}
-
-.account summary::-webkit-details-marker { display: none; }
-.account summary:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
-
-.accountPanel {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  display: grid;
-  gap: 4px;
-  width: min(280px, calc(100vw - 32px));
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.email {
-  padding: 10px 12px 6px;
-  overflow-wrap: anywhere;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.accountPanel form { margin: 0; }
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 650;
-  text-align: start;
-  text-decoration: none;
-}
-
-.menuItem:hover { background: var(--surface-muted); }
-
-.accountPanel :global(.language-switcher) { display: flex; margin: 4px 0; }
-.accountPanel :global(.language-switcher select) { width: 100%; max-width: none; min-height: 40px; font-size: 0.85rem; }
 
 .content { min-width: 0; }
 
 @media (max-width: 760px) {
-  /* backdrop-filter would make the fixed tab bar position against the header. */
-  .topbar { justify-content: space-between; min-height: 56px; background: var(--surface); backdrop-filter: none; }
+  /* Phones: the menu becomes the fixed tab bar at the bottom; the bar keeps only the product name. */
+  .topbar { min-height: 44px; }
 
   .nav {
     position: fixed;

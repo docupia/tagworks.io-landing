@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandMark } from "@/components/marketing/brand-mark";
 import { AuthSubmitButton } from "@/components/auth-submit-button";
-import { LanguageSwitcher } from "@/app/components/language-switcher";
 import styles from "@/app/auth.module.css";
 import { getCurrentUser } from "@/lib/current-user";
+import { HostingNav } from "@/components/marketing/site-chrome";
 import { VIEW_RANGES } from "@/lib/custom-inquiry";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -39,14 +38,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
   };
 
   return (
+    <>
+    <HostingNav locale={locale} signedIn={Boolean(user)} current="contact" />
     <main className={styles.page}>
       <section className={`${styles.card} ${styles.wideCard}`}>
-        <div className={styles.authTopline}>
-          <Link className="brand" href="/" aria-label={tx("TagWorks home", "TagWorks 홈")}>
-            <BrandMark /><span>TagWorks</span>
-          </Link>
-          <LanguageSwitcher locale={locale} />
-        </div>
         <p className={styles.eyebrow}>Custom</p>
         <h1 className={styles.title}>{fill(tx("Need more than {n} links?", "링크가 {n}개보다 더 필요하세요?"), { n: PLANS.pro.maxLinks })}</h1>
         {params.sent ? (
@@ -92,5 +87,6 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
         )}
       </section>
     </main>
+    </>
   );
 }

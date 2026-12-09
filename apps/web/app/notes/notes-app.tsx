@@ -754,10 +754,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   return (
     <div className={styles.app}>
-      <header className={styles.header}>
-        <Link prefetch={false} href="/" className={styles.brand} aria-label="TagWorks">
-          <img src="/brand/tagworks-mark.svg" alt="" width={28} height={28} />
-        </Link>
+      <div className={styles.header}>
         <h1 className={styles.title}>{tx("Notes", "노트")} <span className={styles.beta}>{tx("Beta", "베타")}</span></h1>
         <nav className={styles.tabs} aria-label={tx("View", "보기")}>
           <button type="button" aria-pressed={view === "notes"} onClick={() => setView("notes")}>{tx("Notes", "메모")}</button>
@@ -767,7 +764,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           aria-controls="note-composer" aria-expanded={composerOpen} aria-label={tx("New note", "새 메모")}>
           <span aria-hidden="true">+</span><span className={styles.newNoteLabel}>{tx("New note", "새 메모")}</span>
         </button>
-      </header>
+      </div>
 
       <main className={styles.main}>
         {status === "unavailable" ? (

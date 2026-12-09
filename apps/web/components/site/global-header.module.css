@@ -1,0 +1,137 @@
+/* Site-wide header (components/site/global-header.tsx). Full width; app bars stick right below it (--site-header-height). */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: var(--site-header-height);
+  padding: 0 clamp(16px, 3vw, 40px);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--tw-line);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  color: var(--tw-ink);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.mark {
+  width: 30px;
+  height: 30px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.link,
+.account {
+  color: var(--tw-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover,
+.account:hover {
+  color: var(--tw-ink);
+}
+
+.link[aria-current="page"],
+.account[aria-current="page"] {
+  color: var(--tw-ink);
+  font-weight: 800;
+}
+
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.accountIcon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+@media (max-width: 520px) {
+  .header {
+    gap: 14px;
+  }
+
+  /* The mark alone stands for the brand on phones. */
+  .wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav {
+    gap: 14px;
+  }
+
+  .end {
+    gap: 10px;
+  }
+
+  .link,
+  .account {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .header {
+    gap: 10px;
+  }
+
+  .nav {
+    gap: 10px;
+  }
+
+  .link,
+  .account {
+    font-size: 0.85rem;
+  }
+}
+
+/* Phones: the signed-in account link is the person icon alone (its name stays for screen readers). */
+@media (max-width: 420px) {
+  .accountLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

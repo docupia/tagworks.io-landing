@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import styles from "./member-shell.module.css";
 
 type NavIcon = "pages" | "api" | "plans" | "affiliate";
@@ -31,32 +31,4 @@ export function MemberNav({ items, label }: { items: NavItem[]; label: string })
       </Link>;
     })}
   </nav>;
-}
-
-export function MemberAccountMenu({ children, initial, label }: { children: ReactNode; initial: string; label: string }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (ref.current) ref.current.open = false;
-  }, [pathname]);
-
-  useEffect(() => {
-    function close(event: PointerEvent | KeyboardEvent) {
-      const menu = ref.current;
-      if (!menu?.open) return;
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !menu.contains(event.target as Node)) menu.open = false;
-    }
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, []);
-
-  return <details ref={ref} className={styles.account}>
-    <summary aria-label={label}><span aria-hidden="true">{initial}</span></summary>
-    <div className={styles.accountPanel}>{children}</div>
-  </details>;
 }

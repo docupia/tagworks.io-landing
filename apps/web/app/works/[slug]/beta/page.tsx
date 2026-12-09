@@ -7,7 +7,6 @@ import { getLocale } from "@/lib/i18n-server";
 import { BETA_DEVICES, BETA_PATH, BETA_USE_CASE_MAX, type BetaDevice } from "@/lib/notes/beta";
 import { getBetaApplication } from "@/lib/notes/beta-server";
 import { fill } from "@/lib/plans";
-import { BrandFooter, BrandHeader } from "../../../brand-chrome";
 import home from "../../../brand-home.module.css";
 import styles from "../../works.module.css";
 import { applyForNotesBeta, withdrawFromNotesBeta } from "./actions";
@@ -61,8 +60,6 @@ export default async function NotesBetaPage({ params, searchParams }: Props) {
 
   return (
     <div className={home.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} current="works" />
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
@@ -160,7 +157,6 @@ export default async function NotesBetaPage({ params, searchParams }: Props) {
           ) : null}
         </section>
       </main>
-      <BrandFooter locale={locale} />
     </div>
   );
 }

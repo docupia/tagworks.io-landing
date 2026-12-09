@@ -1,6 +1,6 @@
 /* Account area (/account): shared by every TagWorks app, so it uses the brand home's calm look. */
 .shell {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--site-header-height));
   background: var(--tw-soft);
   color: var(--tw-ink);
 }
@@ -10,53 +10,9 @@
   margin-inline: auto;
 }
 
-.header {
-  border-bottom: 1px solid var(--tw-line);
-  background: #fff;
-}
-
-.header .inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-  min-height: 64px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--tw-ink);
-  font-size: 1.15rem;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.mark {
-  width: 28px;
-  height: 28px;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-left: auto;
-  font-size: 0.92rem;
-}
-
-.nav a {
-  color: var(--tw-body);
-  text-decoration: none;
-}
-
-.nav a:hover {
-  color: var(--tw-ink);
-}
 
 .main {
-  padding: 40px 0 24px;
+  padding: 40px 0 56px;
 }
 
 .main h1 {
@@ -142,14 +98,6 @@
   color: var(--danger);
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  padding: 24px 0 48px;
-  color: var(--tw-muted);
-}
 
 .textButton {
   padding: 0;
@@ -162,26 +110,6 @@
 }
 
 @media (max-width: 560px) {
-  /* Brand on its own line, then the app links as one swipeable row. */
-  .header .inner {
-    gap: 4px;
-    padding: 10px 0 0;
-  }
-
-  .nav {
-    flex-wrap: nowrap;
-    width: 100%;
-    margin-left: 0;
-    padding: 6px 0 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-  }
-
-  .nav::-webkit-scrollbar {
-    display: none;
-  }
-
   .main {
     padding-top: 28px;
   }

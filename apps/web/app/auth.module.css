@@ -1,5 +1,5 @@
 .page {
-  min-height: 100vh;
+  min-height: calc(100dvh - var(--site-header-height));
   display: grid;
   place-items: center;
   padding: 40px 20px;

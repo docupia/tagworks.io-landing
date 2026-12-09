@@ -1,6 +1,6 @@
 /* TagWorks personal brand home (/). Calm, editorial; the hosting service keeps its own look under /hosting. */
 .page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--site-header-height));
   background: #fff;
   color: var(--tw-ink);
 }
@@ -8,48 +8,6 @@
 .inner {
   width: min(1040px, calc(100% - 40px));
   margin-inline: auto;
-}
-
-.header {
-  border-bottom: 1px solid var(--tw-line);
-}
-
-.header .inner {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  min-height: 68px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--tw-ink);
-  font-size: 1.2rem;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.mark {
-  width: 30px;
-  height: 30px;
-}
-
-.nav {
-  display: flex;
-  gap: 22px;
-  margin-left: auto;
-  font-size: 0.95rem;
-}
-
-.nav a {
-  color: var(--tw-body);
-  text-decoration: none;
-}
-
-.nav a:hover {
-  color: var(--tw-ink);
 }
 
 .hero {
@@ -244,50 +202,10 @@
   word-break: keep-all;
 }
 
-.footer {
-  margin-top: 32px;
-  border-top: 1px solid var(--tw-line);
-  color: var(--tw-muted);
-  font-size: 0.9rem;
-}
-
-.footerInner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 28px;
-  padding: 28px 0 40px;
-}
-
-.footerLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-}
-
-.footerLinks a {
-  color: var(--tw-body);
-  text-decoration: none;
-}
-
 @media (max-width: 560px) {
-  .header .inner {
-    gap: 12px;
-  }
-
-  .nav {
-    gap: 14px;
-    font-size: 0.9rem;
-  }
-
   .hero {
     padding: 56px 0 40px;
   }
-}
-
-.nav a[aria-current="page"] {
-  color: var(--tw-ink);
-  font-weight: 700;
 }
 
 /* Card titles on /works are h2 (the page's h1 is the intro); same look as the home's h3. */
@@ -296,14 +214,3 @@
   font-size: 1.2rem;
 }
 
-/* Small phones (≤ 380px): the mark alone stands for the brand so the menu fits on one line. */
-@media (max-width: 380px) {
-  .brand span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}

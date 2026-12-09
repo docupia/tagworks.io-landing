@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { WORKS } from "@/lib/works";
-import { BrandFooter, BrandHeader } from "../brand-chrome";
 import home from "../brand-home.module.css";
 import styles from "./works.module.css";
 
@@ -26,12 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WorksPage() {
   const locale = await getLocale();
-  const user = await getCurrentUser();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   return (
     <div className={home.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} current="works" />
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <p className={home.eyebrow}>{tx("Works", "만든 것")}</p>
@@ -66,7 +61,6 @@ export default async function WorksPage() {
           </ul>
         </section>
       </main>
-      <BrandFooter locale={locale} />
     </div>
   );
 }

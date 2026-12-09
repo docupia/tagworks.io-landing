@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { brandCopy } from "@/lib/brand-copy";
-import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
+import { HostingNav, PeerPushBadge } from "@/components/marketing/site-chrome";
 import { PricingSection } from "./pricing/section";
 import styles from "@/app/home.module.css";
 
@@ -56,8 +56,7 @@ export default async function HostingPage({ searchParams }: {
 
   return (
     <div className={styles.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <SiteHeader locale={locale} member={user ? user.email ?? "Member" : undefined} />
+      <HostingNav locale={locale} signedIn={Boolean(user)} />
 
       <main id="main">
         <section className={`${styles.shell} ${styles.hero}`} id="top" aria-labelledby="hero-title">
@@ -185,9 +184,10 @@ export default async function HostingPage({ searchParams }: {
             <Link prefetch={false} className={styles.closingButton} href={user ? "/hosting/pages/new" : "/account/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
           </div>
         </section>
+        <section className={styles.shell} style={{ padding: "32px 0 48px" }} aria-label="PeerPush">
+          <PeerPushBadge />
+        </section>
       </main>
-
-      <SiteFooter locale={locale} />
     </div>
   );
 }

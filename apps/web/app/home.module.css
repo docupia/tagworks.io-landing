@@ -1,7 +1,7 @@
 /* Home page. Colors come from the --tw-* tokens in globals.css. */
 .page {
   --canvas: #ffffff;
-  min-height: 100vh;
+  min-height: calc(100dvh - var(--site-header-height));
   background: #fff;
   color: var(--tw-ink);
   line-height: 1.55;

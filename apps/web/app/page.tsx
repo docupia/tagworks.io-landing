@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BLOG_POSTS, postLang } from "@/lib/blog-posts";
-import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
-import { BrandFooter, BrandHeader } from "./brand-chrome";
 import styles from "./brand-home.module.css";
 
 // TagWorks personal brand home (step 5 of the plan, first version): who makes
@@ -39,7 +37,6 @@ export default async function BrandHomePage({ searchParams }: {
     redirect(`/auth/callback?code=${encodeURIComponent(code)}`);
   }
   const locale = await getLocale();
-  const user = await getCurrentUser();
   const tx = (english: string, korean: string) => text(locale, english, korean);
 
   const works = [
@@ -70,8 +67,6 @@ export default async function BrandHomePage({ searchParams }: {
 
   return (
     <div className={styles.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} />
 
       <main id="main">
         <section className={`${styles.inner} ${styles.hero}`}>
@@ -141,7 +136,6 @@ export default async function BrandHomePage({ searchParams }: {
         </section>
       </main>
 
-      <BrandFooter locale={locale} />
     </div>
   );
 }

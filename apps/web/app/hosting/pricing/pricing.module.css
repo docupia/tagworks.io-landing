@@ -1,5 +1,5 @@
 .page {
-  min-height: 100vh;
+  min-height: calc(100dvh - var(--site-header-height));
   color: var(--ink);
   background: var(--canvas);
 }

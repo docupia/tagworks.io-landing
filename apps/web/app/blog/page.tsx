@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/current-user";
 import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
 import { BLOG_POSTS, postKind, postLang } from "@/lib/blog-posts";
@@ -10,7 +9,6 @@ import {
   toggleQueryToken,
 } from "@/lib/blog-tags";
 import { fill } from "@/lib/plans";
-import { BrandFooter, BrandHeader } from "../brand-chrome";
 import { BlogCta } from "./blog-cta";
 import home from "../brand-home.module.css";
 import styles from "./blog.module.css";
@@ -35,12 +33,9 @@ export default async function BlogIndexPage({ searchParams }: Props) {
   const posts = query ? filterBlogPosts(query) : BLOG_POSTS;
   const chip = (active: boolean) => (active ? `${styles.chip} ${styles.chipActive}` : styles.chip);
   const locale = await getLocale();
-  const user = await getCurrentUser();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   return (
     <div className={home.page}>
-      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} current="blog" />
       <main id="main" className={styles.blog}>
         <div className={styles.wrap}>
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
@@ -109,7 +104,6 @@ export default async function BlogIndexPage({ searchParams }: Props) {
           <BlogCta locale={locale} />
         </div>
       </main>
-      <BrandFooter locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(blogIndexJsonLd()) }} />
     </div>
   );

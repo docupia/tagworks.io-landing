@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
-import { BrandFooter, BrandHeader } from "./brand-chrome";
 import home from "./brand-home.module.css";
 
 export const metadata: Metadata = { title: "404", robots: { index: false } };
 
 export default async function NotFound() {
   const locale = await getLocale();
-  const user = await getCurrentUser().catch(() => null);
   const tx = (english: string, korean: string) => text(locale, english, korean);
   return (
     <div className={home.page}>
-      <BrandHeader locale={locale} signedIn={Boolean(user)} />
       <main id="main" className={`${home.inner} ${home.hero}`}>
         <p className={home.eyebrow}>404</p>
         <h1>{tx("This page isn't here.", "찾는 페이지가 없어요.")}</h1>
@@ -27,7 +23,6 @@ export default async function NotFound() {
           <Link prefetch={false} className={home.secondary} href="/blog">{tx("Blog", "블로그")}</Link>
         </div>
       </main>
-      <BrandFooter locale={locale} />
     </div>
   );
 }
