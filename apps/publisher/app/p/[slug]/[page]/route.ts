@@ -1,13 +1,16 @@
-import { GET as getPublishedPage } from "../../[slug]/route";
+import { GET as getPublishedPage } from "../route";
 import { createPublicSupabaseClient } from "../../../../lib/supabase";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+// /p/<username>/<page slug>. The folder is [slug]/[page] because Next.js does
+// not allow two differently named dynamic folders side by side under /p
+// ([slug] and [username]); here the first segment is the username.
 export async function GET(request: Request, context: {
-  params: Promise<{ username: string; slug: string }>;
+  params: Promise<{ slug: string; page: string }>;
 }) {
-  const { username, slug } = await context.params;
+  const { slug: username, page: slug } = await context.params;
   if (!/^[a-z][a-z0-9-]{2,29}$/.test(username)) {
     return new Response("Not found", { status: 404 });
   }
