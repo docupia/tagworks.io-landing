@@ -92,7 +92,7 @@ export default async function HomePage({ searchParams }: {
               <li>
                 <span className={styles.stepNo}>2</span>
                 <h3>{tx("Publish in one step", "한 번에 게시")}</h3>
-                <p>{tx("Ask your AI to publish it through TagWorks MCP, or drag and drop the file with its images.", "AI에게 TagWorks MCP로 게시해 달라고 하거나, 파일과 이미지를 끌어다 놓으세요.")}</p>
+                <p>{tx("Ask your AI to publish it through TagWorks MCP, or drag and drop the file with its images.", "AI에게 TagWorks MCP로 게시해 달라고 하거나, 파일과 이미지를 끌어다 놓으세요.")} {tx("One HTML file plus images. Put local CSS inside the HTML.", "HTML 파일 하나와 이미지만 올릴 수 있어요. 따로 만든 CSS는 HTML 안에 넣어 주세요.")}</p>
               </li>
               <li>
                 <span className={styles.stepNo}>3</span>
