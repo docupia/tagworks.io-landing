@@ -1,7 +1,8 @@
 // TagWorks Notes service worker (scope /notes).
-// Notes themselves live in IndexedDB; this only keeps the app shell available offline.
+// Notes themselves live in IndexedDB. This worker keeps the app shell available
+// offline and shows schedule reminders (web push).
 // Bump VERSION to drop old caches after a change to this file.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `tagworks-notes-${VERSION}`;
 const SHELL = ["/notes", "/notes/manifest.webmanifest", "/brand/tagworks-mark.svg", "/brand/icon-192.png"];
 
@@ -60,4 +61,117 @@ self.addEventListener("fetch", (event) => {
       })),
     );
   }
+});
+
+// ---- Schedule reminders ---------------------------------------------------------
+// The server only knows reminder keys ("<note id>|<date tag>") and times; the
+// note text is read here, on the device. Key format: lib/notes/reminders.ts.
+
+const NOTES_DB = "tagworks-notes";
+const LOCALE_TAGS = { en: "en-US", ko: "ko-KR", ja: "ja-JP", es: "es-ES", de: "de-DE", zh: "zh-CN" };
+const TEXT = {
+  en: { app: "TagWorks Notes", untitled: "(no text)", soon: "You have something coming up soon.", in: (m) => `In ${m} min` },
+  ko: { app: "TagWorks 노트", untitled: "(내용 없음)", soon: "곧 일정이 있어요.", in: (m) => `${m}분 후` },
+  ja: { app: "TagWorks ノート", untitled: "（本文なし）", soon: "まもなく予定があります。", in: (m) => `${m}分後` },
+  es: { app: "TagWorks Notas", untitled: "(sin texto)", soon: "Tienes algo pronto.", in: (m) => `En ${m} min` },
+  de: { app: "TagWorks Notizen", untitled: "(kein Text)", soon: "Gleich steht etwas an.", in: (m) => `In ${m} Min.` },
+  zh: { app: "TagWorks 笔记", untitled: "（无内容）", soon: "你马上有一个日程。", in: (m) => `${m} 分钟后` },
+};
+
+/** All notes by id. Never creates the database: if it is missing, there is nothing to show. */
+function readNotes() {
+  return new Promise((resolve) => {
+    let request;
+    try {
+      request = indexedDB.open(NOTES_DB);
+    } catch {
+      resolve(new Map());
+      return;
+    }
+    request.onupgradeneeded = () => request.transaction.abort();
+    request.onerror = () => resolve(new Map());
+    request.onsuccess = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("notes")) {
+        db.close();
+        resolve(new Map());
+        return;
+      }
+      const all = db.transaction("notes", "readonly").objectStore("notes").getAll();
+      all.onsuccess = () => {
+        db.close();
+        resolve(new Map(all.result.map((note) => [note.id, note])));
+      };
+      all.onerror = () => {
+        db.close();
+        resolve(new Map());
+      };
+    };
+  });
+}
+
+function formatTime(tagKey, lang) {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(tagKey);
+  if (!match) return "";
+  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5]));
+  return new Intl.DateTimeFormat(LOCALE_TAGS[lang] || "en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).format(date);
+}
+
+function firstLine(body) {
+  const line = (body || "").split("\n").find((item) => item.trim()) || "";
+  return line.length > 80 ? `${line.slice(0, 79)}…` : line;
+}
+
+async function showReminders(payload) {
+  const lang = TEXT[payload && payload.lang] ? payload.lang : "en";
+  const text = TEXT[lang];
+  const lead = payload && Number.isFinite(payload.lead) ? payload.lead : 30;
+  const reminders = payload && Array.isArray(payload.reminders) ? payload.reminders : [];
+  const notes = await readNotes();
+  let shown = 0;
+  for (const reminder of reminders) {
+    const split = typeof reminder.key === "string" ? reminder.key.indexOf("|") : -1;
+    if (split <= 0) continue;
+    const note = notes.get(reminder.key.slice(0, split));
+    const tagKey = reminder.key.slice(split + 1);
+    // Deleted, or the time was changed after the last sync: stay quiet.
+    if (!note || !Array.isArray(note.tags) || !note.tags.includes(tagKey)) continue;
+    const startsAt = Date.parse(reminder.fireAt) + lead * 60000;
+    const minutes = Math.max(1, Math.round((startsAt - Date.now()) / 60000));
+    const plainTags = note.tags.filter((tag) => !/^\d{4}-\d{2}-\d{2}/.test(tag)).map((tag) => `#${tag}`).join(" ");
+    await self.registration.showNotification(firstLine(note.body) || text.untitled, {
+      body: [`${text.in(minutes)} · ${formatTime(tagKey, lang)}`, plainTags].filter(Boolean).join("\n"),
+      tag: reminder.key,
+      icon: "/brand/icon-192.png",
+      badge: "/brand/icon-192.png",
+      lang,
+      timestamp: startsAt,
+      data: { url: "/notes" },
+    });
+    shown += 1;
+  }
+  // Browsers require every push to show something.
+  if (shown === 0) {
+    await self.registration.showNotification(text.app, { body: text.soon, tag: "tagworks-notes-reminder", icon: "/brand/icon-192.png", data: { url: "/notes" } });
+  }
+}
+
+self.addEventListener("push", (event) => {
+  let payload = null;
+  try {
+    payload = event.data ? event.data.json() : null;
+  } catch {
+    payload = null;
+  }
+  event.waitUntil(showReminders(payload));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).pathname.startsWith("/notes"));
+      return open ? open.focus() : self.clients.openWindow("/notes");
+    }),
+  );
 });

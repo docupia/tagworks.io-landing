@@ -109,6 +109,22 @@ done
 { "crons": [{ "path": "/api/cron/daily", "schedule": "0 0 * * *" }] }
 ```
 
+### 노트 일정 알림 (웹 푸시)
+
+`/notes`에서 시간이 있는 날짜 태그(예: `2026-12-10 15:00`)가 붙은 메모는 그 30분 전에 알림을 보냅니다.
+메모는 기기에만 저장되므로 서버에는 브라우저의 푸시 구독, 무작위 메모 ID와 알림 시각만 저장하고
+메모 내용은 보내지 않습니다(알림 제목은 서비스 워커가 기기에서 찾아 표시). 종일 태그는 알림이 없습니다.
+
+1. 마이그레이션 `202612090002_notes_push_reminders.sql` 적용
+2. 키 생성: `node scripts/generate-notes-vapid-keys.mjs` → 출력된 `NOTES_VAPID_*` 세 줄과 `CRON_SECRET`을 Vercel 웹 프로젝트에 설정
+3. 1분마다 실행: 운영 Supabase SQL 편집기에서 `supabase/scheduling/notes_reminders_cron.sql` 실행
+   (pg_cron + pg_net, 비밀값은 Vault). Vercel Pro라면 대신 `vercel.json`에
+   `{ "path": "/api/cron/notes-reminders", "schedule": "* * * * *" }`를 추가해도 됩니다.
+
+키가 없으면 `/notes`에 알림 항목이 나타나지 않습니다. 서비스 워커는 production 빌드에서만 등록되므로
+로컬 `next dev`에서는 알림을 시험할 수 없습니다(`npm run build && npm start`로 확인).
+iPhone은 홈 화면에 추가한 뒤에만 알림을 켤 수 있습니다(iOS 16.4 이상).
+
 Supabase Auth의 Site URL과 Redirect URLs에는 로컬 웹 주소와 실제 Vercel 웹 주소의
 `/auth/callback`을 등록해야 이메일 확인 후 대시보드로 돌아옵니다.
 불특정 사용자의 공개 회원가입을 운영하려면 Supabase 기본 테스트 메일러 대신 별도의

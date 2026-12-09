@@ -501,6 +501,44 @@ button.chipActive:hover {
   cursor: pointer;
 }
 
+/* Schedule reminders */
+.reminders {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius-sm);
+  background: #fff;
+  color: var(--tw-body);
+}
+
+.remindersTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tw-ink);
+}
+
+.remindersTitle span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--tw-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.remindersTitle span.on {
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent-ink);
+}
+
+.reminderHint {
+  margin: 0 0 16px;
+  color: var(--tw-body);
+  font-size: 0.88rem;
+}
+
 @media (max-width: 560px) {
   .header {
     flex-wrap: wrap;

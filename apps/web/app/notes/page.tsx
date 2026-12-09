@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
+import { getNotesVapid } from "@/lib/notes/push-server";
 import { NotesApp } from "./notes-app";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,5 +21,6 @@ export const viewport: Viewport = { themeColor: "#2563eb" };
 
 export default async function NotesPage() {
   const locale = await getLocale();
-  return <NotesApp locale={locale} />;
+  // Reminders appear only when VAPID keys are configured (see README: Notes reminders).
+  return <NotesApp locale={locale} vapidPublicKey={getNotesVapid()?.publicKey ?? null} />;
 }

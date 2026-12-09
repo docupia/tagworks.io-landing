@@ -14,12 +14,17 @@ import {
 } from "@/lib/notes/model";
 import { deleteNote, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes } from "@/lib/notes/store";
 import { deviceTimeZone, formatDateTag, formatDay, formatTime, relativeDay } from "@/lib/notes/format";
+import {
+  currentSubscription, pushSupport, PushSyncError, resubscribe, subscribe, syncReminders, unsubscribe,
+} from "@/lib/notes/push-client";
+import { REMINDER_LEAD_MINUTES } from "@/lib/notes/reminders";
 import styles from "./notes.module.css";
 
 type View = "notes" | "agenda";
 type AgendaRange = "upcoming" | "week" | "month" | "all";
 type Status = "loading" | "ready" | "unavailable";
 type Toast = { message: string; undo?: Note };
+type PushState = "hidden" | "needs-install" | "off" | "on" | "denied" | "busy";
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 const SERVICE_WORKER_URL = "/notes/sw.js";
@@ -38,7 +43,7 @@ function firstLine(body: string): string {
   return line.length > 120 ? `${line.slice(0, 119)}…` : line;
 }
 
-export function NotesApp({ locale }: { locale: Locale }) {
+export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPublicKey: string | null }) {
   const tx = useCallback((english: string, korean: string) => text(locale, english, korean), [locale]);
   const localeTag = LOCALE_TAGS[locale];
 
@@ -59,6 +64,9 @@ export function NotesApp({ locale }: { locale: Locale }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
   const [iosHint, setIosHint] = useState(false);
+
+  const [push, setPush] = useState<PushState>("hidden");
+  const [subscription, setSubscription] = useState<PushSubscription | null>(null);
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -119,6 +127,49 @@ export function NotesApp({ locale }: { locale: Locale }) {
     const timer = window.setTimeout(() => setToast(null), toast.undo ? 8000 : 5000);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  // Schedule reminders: only where the server is configured and the worker runs (production).
+  useEffect(() => {
+    if (!vapidPublicKey || process.env.NODE_ENV !== "production") return;
+    const support = pushSupport();
+    if (support === "needs-install") {
+      setPush("needs-install");
+      return;
+    }
+    if (support !== "supported") return;
+    if (Notification.permission === "denied") {
+      setPush("denied");
+      return;
+    }
+    currentSubscription()
+      .then((current) => {
+        if (current && Notification.permission === "granted") {
+          setSubscription(current);
+          setPush("on");
+        } else {
+          setPush("off");
+        }
+      })
+      .catch(() => setPush("off"));
+  }, [vapidPublicKey]);
+
+  // Keep the server's reminder list in step with the notes (debounced; skipped when unchanged).
+  useEffect(() => {
+    if (push !== "on" || !subscription || status !== "ready" || !vapidPublicKey) return;
+    const timer = window.setTimeout(() => {
+      syncReminders({ subscription, notes, timeZone: deviceTimeZone(), lang: locale }).catch(async (error) => {
+        if (!(error instanceof PushSyncError) || error.status !== 403) return; // retried on the next change
+        // Our token no longer matches (e.g. site data was cleared): subscribe again with a new one.
+        const next = await resubscribe(subscription, vapidPublicKey).catch(() => null);
+        if (next && next !== "denied") setSubscription(next);
+        else {
+          setSubscription(null);
+          setPush(Notification.permission === "denied" ? "denied" : "off");
+        }
+      });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [notes, subscription, push, status, locale, vapidPublicKey]);
 
   const filtered = useMemo(() => (today ? searchNotes(notes, query, { today }) : notes), [notes, query, today]);
   const agenda = useMemo(() => (today ? buildAgenda(filtered, agendaRange(range, today)) : []), [filtered, range, today]);
@@ -284,6 +335,33 @@ export function NotesApp({ locale }: { locale: Locale }) {
     }
   }
 
+  async function enablePush() {
+    if (!vapidPublicKey) return;
+    setPush("busy");
+    try {
+      const result = await subscribe(vapidPublicKey);
+      if (result === "denied") {
+        setPush(Notification.permission === "denied" ? "denied" : "off");
+        return;
+      }
+      await syncReminders({ subscription: result, notes, timeZone: deviceTimeZone(), lang: locale, force: true });
+      setSubscription(result);
+      setPush("on");
+      setToast({ message: fill(tx("Reminders are on. You'll get a notification {minutes} minutes before.", "알림을 켰어요. {minutes}분 전에 알려드릴게요."), { minutes: REMINDER_LEAD_MINUTES }) });
+    } catch {
+      setPush("off");
+      setToast({ message: tx("Could not turn on reminders. Try again later.", "알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.") });
+    }
+  }
+
+  async function disablePush() {
+    if (!subscription) return;
+    setPush("busy");
+    await unsubscribe(subscription).catch(() => undefined);
+    setSubscription(null);
+    setPush("off");
+  }
+
   async function install() {
     if (!installPrompt) return;
     await installPrompt.prompt();
@@ -426,6 +504,12 @@ export function NotesApp({ locale }: { locale: Locale }) {
                 <button key={value} type="button" aria-pressed={range === value} onClick={() => setRange(value)}>{label}</button>
               ))}
             </div>
+            {push === "off" ? (
+              <p className={styles.reminderHint}>
+                {fill(tx("Get a notification {minutes} minutes before notes with a time.", "시간이 있는 일정 {minutes}분 전에 알림을 받아 보세요."), { minutes: REMINDER_LEAD_MINUTES })}{" "}
+                <button type="button" className={styles.link} onClick={enablePush}>{tx("Turn on reminders", "알림 켜기")}</button>
+              </p>
+            ) : null}
             {agenda.length === 0 ? (
               <p className={styles.empty}>
                 {tx("Nothing scheduled. Add a date tag such as “tomorrow 3pm” to a note.", "일정이 없어요. 메모에 “내일 3시” 같은 날짜 태그를 붙여 보세요.")}
@@ -463,6 +547,35 @@ export function NotesApp({ locale }: { locale: Locale }) {
       </main>
 
       <footer className={styles.footer}>
+        {push !== "hidden" ? (
+          <section className={styles.reminders} aria-label={tx("Schedule reminders", "일정 알림")}>
+            <p className={styles.remindersTitle}>
+              <strong>{tx("Schedule reminders", "일정 알림")}</strong>
+              <span className={push === "on" ? styles.on : undefined}>
+                {push === "on" ? tx("On", "켜짐") : push === "busy" ? "…" : tx("Off", "꺼짐")}
+              </span>
+            </p>
+            <p>
+              {push === "needs-install"
+                ? tx("On iPhone, add Notes to your Home Screen first, then turn on reminders.", "iPhone에서는 먼저 홈 화면에 추가한 뒤 알림을 켤 수 있어요.")
+                : push === "denied"
+                  ? tx("Notifications are blocked for this site. Allow them in your browser settings.", "이 사이트의 알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요.")
+                  : fill(tx("Get a notification {minutes} minutes before notes with a time.", "시간이 있는 일정 {minutes}분 전에 알림을 받아 보세요."), { minutes: REMINDER_LEAD_MINUTES })}
+            </p>
+            {push === "off" || push === "on" || push === "busy" ? (
+              <>
+                <div className={styles.footerActions}>
+                  {push === "on"
+                    ? <button type="button" className={styles.secondary} onClick={disablePush}>{tx("Turn off", "끄기")}</button>
+                    : <button type="button" className={styles.primary} onClick={enablePush} disabled={push === "busy"}>{tx("Turn on reminders", "알림 켜기")}</button>}
+                </div>
+                <p className={styles.help}>
+                  {tx("To send reminders, only the times of your notes are stored on our server, never their text.", "알림을 보내려고 일정 시각만 서버에 저장해요. 메모 내용은 보내지 않아요.")}
+                </p>
+              </>
+            ) : null}
+          </section>
+        ) : null}
         <p>{tx("Notes are saved only in this browser on this device. Export a backup now and then.", "메모는 이 기기의 이 브라우저에만 저장돼요. 가끔 백업을 내보내 두세요.")}</p>
         <div className={styles.footerActions}>
           <button type="button" className={styles.secondary} onClick={exportBackup} disabled={!notes.length}>{tx("Export backup", "백업 내보내기")}</button>
