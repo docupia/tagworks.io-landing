@@ -53,7 +53,7 @@ html {
 }
 
 section[id] {
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(var(--site-header-height) + 16px);
 }
 
 body {
@@ -303,5 +303,19 @@ svg {
 
   .language-switcher-code {
     display: inline;
+  }
+}
+
+/* "word-break: keep-all" keeps Korean words whole, but Japanese and Chinese have no
+   spaces, so it would stop lines from breaking at all and push text off small screens. */
+:root:lang(ja) *,
+:root:lang(zh) * {
+  word-break: normal;
+}
+
+/* Phones: the global header has two rows (components/site/global-header.module.css). */
+@media (max-width: 520px) {
+  :root {
+    --site-header-height: calc(94px + env(safe-area-inset-top));
   }
 }

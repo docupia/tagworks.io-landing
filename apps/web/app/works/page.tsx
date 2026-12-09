@@ -33,8 +33,8 @@ export default async function WorksPage() {
           <h1>{tx("What I have made so far", "지금까지 만든 것")}</h1>
           <p className={home.lead}>
             {tx(
-              "Each one I planned, built and run myself. Open one to see why it was made and what it does.",
-              "모두 기획부터 개발, 운영까지 직접 하고 있어요. 하나씩 열어 보면 왜 만들었는지, 무엇을 하는지 볼 수 있어요.",
+              "Apps, tools and experiments made to cut out a little inefficiency. I planned, built and run each one myself; open one to see why it was made and what it does.",
+              "비효율을 조금씩 줄이려고 만든 앱과 도구, 실험이에요. 모두 기획부터 개발, 운영까지 직접 하고 있어요. 하나씩 열어 보면 왜 만들었는지, 무엇을 하는지 볼 수 있어요.",
             )}
           </p>
           <ul className={home.works}>

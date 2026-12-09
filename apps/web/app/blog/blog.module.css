@@ -453,6 +453,13 @@
   color: #fff;
 }
 
+.chipEmpty,
+.chipEmpty:hover {
+  border-style: dashed;
+  border-color: var(--tw-line-strong);
+  color: var(--tw-muted);
+}
+
 .chipCount {
   color: inherit;
   font-size: 0.78rem;

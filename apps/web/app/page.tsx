@@ -6,19 +6,17 @@ import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import styles from "./brand-home.module.css";
 
-// TagWorks personal brand home (step 5 of the plan, first version): who makes
-// this, what is on the shelf, and the latest writing. The HTML hosting service
-// moved to /hosting. Copy lives here; edit freely.
-
-const CONTACT_EMAIL = "info@tagworks.io";
+// TagWorks personal brand home: who makes this (the identity line from the
+// 2026-12-10 brand decision), what is on the shelf, the latest writing and
+// working together. The HTML hosting service lives at /hosting. Copy lives here.
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const title = tx("TagWorks — an idea shop of things I build", "TagWorks — 만들고 싶은 게 많은 사람의 아이디어 잡화상");
+  const title = tx("TagWorks — a developer of 25 years who can't stand inefficiency", "TagWorks — 비효율을 보면 못 참는 25년차 개발자");
   const description = tx(
-    "Apps, tools and experiments I build, on one shelf: TagWorks Hosting, TagWorks Notes and notes on how they were made.",
-    "직접 만든 앱·도구·실험을 진열해 두는 곳. TagWorks 호스팅, TagWorks 노트, 그리고 만드는 과정을 적은 글.",
+    "A developer of 25 years who can't stand inefficiency. I studied law, and this is where I work out better ways with AI. Apps and tools I build, writing on making, thinking and enjoying, and help with integrations, automation and AI.",
+    "비효율을 보면 못 참는 25년차 개발자. 법학을 공부했고, AI와 함께 더 나은 방법을 만들어 보는 곳. 직접 만든 앱과 도구, 만들기·생각·취향에 관한 글, 그리고 연동·자동화·AI 도입을 함께하는 일.",
   );
   return {
     title: { absolute: title },
@@ -70,17 +68,13 @@ export default async function BrandHomePage({ searchParams }: {
 
       <main id="main">
         <section className={`${styles.inner} ${styles.hero}`}>
-          <p className={styles.eyebrow}>{tx("An idea shop", "아이디어 잡화상")}</p>
-          <h1>{tx("I want to make a lot of things, so I make them one by one and put them on the shelf.", "만들고 싶은 게 많아서, 하나씩 만들어 진열해 둡니다.")}</h1>
-          <p className={styles.lead}>
-            {tx(
-              "TagWorks is where I keep the apps, tools and experiments I build. The useful ones run as services, and how they were made goes on the blog.",
-              "TagWorks는 제가 만든 앱과 도구, 실험을 모아 두는 곳이에요. 쓸모 있는 건 서비스로 운영하고, 만드는 과정은 글로 남깁니다.",
-            )}
-          </p>
+          <p className={styles.eyebrow}>TagWorks</p>
+          <h1>{tx("A developer of 25 years who can't stand inefficiency. I studied law, and this is where I work out better ways with AI.", "비효율을 보면 못 참는 25년차 개발자. 법학을 공부했고, AI와 함께 더 나은 방법을 만들어 보는 곳.")}</h1>
+          <p className={styles.lead}>{tx("I've spent 25 years fixing inefficiency. Now I do it with AI.", "25년 동안 비효율을 고쳐 왔습니다. 지금은 AI와 함께.")}</p>
           <div className={styles.heroActions}>
-            <a className={styles.primary} href="#works">{tx("See what I made", "만든 것 보기")}</a>
+            <Link prefetch={false} className={styles.primary} href="/works">{tx("See what I made", "만든 것 보기")}</Link>
             <Link prefetch={false} className={styles.secondary} href="/blog">{tx("Read the blog", "글 읽기")}</Link>
+            <Link prefetch={false} className={styles.secondary} href="/consulting">{tx("Work with me", "함께 일하기")}</Link>
           </div>
         </section>
 
@@ -125,14 +119,14 @@ export default async function BrandHomePage({ searchParams }: {
         </section>
 
         <section className={`${styles.inner} ${styles.section} ${styles.together}`} aria-labelledby="together-title">
-          <h2 id="together-title">{tx("Build something together", "함께 만들기")}</h2>
+          <h2 id="together-title">{tx("Work with me", "함께 일하기")}</h2>
           <p>
             {tx(
-              "Everything here I planned, built and run myself. If you want something similar for your team, tell me about it.",
-              "여기 있는 것들은 기획부터 개발, 운영까지 직접 만들었어요. 비슷한 걸 만들고 싶다면 이야기해 주세요.",
+              "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.",
+              "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요.",
             )}
           </p>
-          <a className={styles.primary} href={`mailto:${CONTACT_EMAIL}`}>{tx("Send an email", "메일 보내기")}</a>
+          <Link prefetch={false} className={styles.primary} href="/consulting">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link>
         </section>
       </main>
 

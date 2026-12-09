@@ -5,6 +5,7 @@ import { getReconciledAccountPlan, getAccountPlan } from "@/lib/account-plan";
 import { getSuperAdmin, INQUIRY_STATUSES, parseCustomPlanForm } from "@/lib/admin";
 import { syncSubscriptionFromPayPal } from "@/lib/billing";
 import { getDatabase } from "@/lib/database";
+import { CONSULTING_STATUSES } from "@/lib/consulting";
 import { ADMIN_BETA_STATUSES } from "@/lib/notes/beta";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -66,4 +67,17 @@ export async function decideNotesBeta(data: FormData) {
   await getDatabase()`select public.admin_decide_notes_beta(${admin.id}::uuid, ${ownerId}::uuid, ${status}, ${note})`;
   revalidatePath("/admin");
   redirect("/admin?saved=beta#notes-beta");
+}
+
+/** /consulting inquiries: move along new → replied → call → proposal → won/closed. */
+export async function updateConsultingInquiry(data: FormData) {
+  const admin = await getSuperAdmin();
+  if (!admin) notFound();
+  const id = String(data.get("id") ?? "");
+  const status = String(data.get("status") ?? "");
+  if (!UUID.test(id) || !(CONSULTING_STATUSES as readonly string[]).includes(status)) redirect("/admin?error=invalid#consulting");
+  const note = String(data.get("note") ?? "").slice(0, 2000);
+  await getDatabase()`select public.admin_update_consulting_inquiry(${admin.id}::uuid, ${id}::uuid, ${status}, ${note})`;
+  revalidatePath("/admin");
+  redirect("/admin?saved=consulting#consulting");
 }

@@ -1,0 +1,161 @@
+/* /consulting: builds on brand-home.module.css and works.module.css. */
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 22px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+}
+
+.service h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  word-break: keep-all;
+}
+
+.service p,
+.step p,
+.case p {
+  margin: 0;
+  color: var(--tw-text);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  counter-increment: step;
+  padding: 0 0 0 44px;
+  position: relative;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tw-soft);
+  color: var(--tw-accent-dark);
+  font-weight: 800;
+}
+
+.step h3 {
+  margin: 3px 0 6px;
+  font-size: 1.05rem;
+}
+
+.cases {
+  display: grid;
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case {
+  display: grid;
+  gap: 8px;
+  padding: 22px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+}
+
+.case h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.caseMeta {
+  color: var(--tw-muted);
+  font-size: 0.88rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+
+.form input[type="text"],
+.form input[type="email"],
+.form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: var(--tw-radius-sm);
+  background: #fff;
+  font: inherit;
+}
+
+.form label.label {
+  display: block;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.consent input {
+  margin-top: 4px;
+}
+
+.alt {
+  margin-top: 16px;
+}
+
+.form button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* iOS zooms into inputs under 16px. */
+@supports (-webkit-touch-callout: none) {
+  .form input,
+  .form select,
+  .form textarea {
+    font-size: 16px;
+  }
+}

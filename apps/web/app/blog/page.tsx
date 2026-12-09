@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
 import { BLOG_POSTS, postKind, postLang } from "@/lib/blog-posts";
+import { PILLAR_TAG_KEYS, PILLARS, pillarToken, postPillars } from "@/lib/blog-pillars";
 import { BLOG_INDEX, blogIndexJsonLd, blogUrl, jsonLd } from "@/lib/blog";
 import {
   blogFilterHref, blogMonths, blogTags, filterBlogPosts, hasQueryToken, MAX_BLOG_QUERY_LENGTH, normalizeBlogQuery,
@@ -49,15 +50,40 @@ export default async function BlogIndexPage({ searchParams }: Props) {
               "직접 만드는 것들의 이야기, 그리고 TagWorks Hosting으로 AI가 만든 페이지를 공개하는 실전 가이드예요.",
             )}
           </p>
-          <section className={styles.filters} aria-label={tx("Filter guides", "가이드 필터")}>
+          <section className={styles.filters} aria-label={tx("Filter posts", "글 필터")}>
+            <div className={styles.chipRow}>
+              <span className={styles.chipLabel}>{tx("Pillars", "분류")}</span>
+              <Link prefetch={false} className={chip(!PILLARS.some((pillar) => hasQueryToken(query, pillarToken(pillar))))} href="/blog">
+                {tx("All", "전체")} <span className={styles.chipCount}>{BLOG_POSTS.length}</span>
+              </Link>
+              {PILLARS.map((pillar) => {
+                const token = pillarToken(pillar);
+                const active = hasQueryToken(query, token);
+                const count = BLOG_POSTS.filter((post) => postPillars(post).includes(pillar)).length;
+                // A pillar with no posts yet is shown (it says what is coming) but is not a dead-end link.
+                if (!count && !active) {
+                  return (
+                    <span key={pillar.id} className={`${styles.chip} ${styles.chipEmpty}`}>
+                      {tx(...pillar.name)} <span className={styles.chipCount}>0</span>
+                    </span>
+                  );
+                }
+                return (
+                  <Link prefetch={false} key={pillar.id} className={chip(active)} aria-current={active ? "true" : undefined}
+                    href={blogFilterHref(active ? toggleQueryToken(query, token) : token)}>
+                    {tx(...pillar.name)} <span className={styles.chipCount}>{count}</span>
+                  </Link>
+                );
+              })}
+            </div>
             <div className={styles.chipRow}>
               <span className={styles.chipLabel}>{tx("Topics", "주제")}</span>
-              {blogTags().map((tag) => {
+              {blogTags().filter((tag) => !PILLAR_TAG_KEYS.has(tag.key)).map((tag) => {
                 const active = hasQueryToken(query, tag.token);
                 return (
                   <Link prefetch={false} key={tag.key} className={chip(active)} aria-current={active ? "true" : undefined}
                     href={blogFilterHref(toggleQueryToken(query, tag.token))}>
-                    <span lang="en">#{tag.label}</span> <span className={styles.chipCount}>{tag.count}</span>
+                    <span>#{tag.label}</span> <span className={styles.chipCount}>{tag.count}</span>
                   </Link>
                 );
               })}
@@ -85,19 +111,19 @@ export default async function BlogIndexPage({ searchParams }: Props) {
             </p>
             {query ? (
               <p className={styles.filterStatus} role="status">
-                {fill(tx("{count} of {total} guides match.", "가이드 {total}개 중 {count}개가 맞아요."), { count: posts.length, total: BLOG_POSTS.length })}{" "}
+                {fill(tx("{count} of {total} posts match.", "글 {total}개 중 {count}개가 맞아요."), { count: posts.length, total: BLOG_POSTS.length })}{" "}
                 <Link prefetch={false} href="/blog">{tx("Clear filter", "필터 지우기")}</Link>
               </p>
             ) : null}
           </section>
-          {posts.length === 0 ? <p className={styles.empty}>{tx("No guides match this filter.", "이 조건에 맞는 가이드가 없어요.")}</p> : null}
+          {posts.length === 0 ? <p className={styles.empty}>{tx("No posts match this filter.", "이 조건에 맞는 글이 없어요.")}</p> : null}
           <div className={styles.grid}>
             {posts.map((post) => (
               <Link prefetch={false} key={post.slug} className={styles.card} href={`/blog/${post.slug}`}>
                 <span className={styles.tag} lang={postLang(post)}>{post.tag}</span>
                 <h2 lang={postLang(post)}>{post.short}</h2>
                 <p lang={postLang(post)}>{post.card}</p>
-                <span className={styles.more}>{postKind(post) === "story" ? tx("Read the story", "이야기 읽기") : tx("Read guide", "가이드 읽기")} &rarr;</span>
+                <span className={styles.more}>{postKind(post) === "guide" ? tx("Read guide", "가이드 읽기") : tx("Read the post", "글 읽기")} &rarr;</span>
               </Link>
             ))}
           </div>

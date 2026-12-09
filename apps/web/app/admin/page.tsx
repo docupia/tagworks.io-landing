@@ -7,8 +7,9 @@ import { getDatabase } from "@/lib/database";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill, parsePlanOverrides, PLANS } from "@/lib/plans";
+import { CONSULTING_STATUSES, type ConsultingStatus, type ConsultingTopic } from "@/lib/consulting";
 import { ADMIN_BETA_STATUSES, BETA_TARGET, type BetaStatus } from "@/lib/notes/beta";
-import { decideNotesBeta, setCustomPlan, updateInquiry } from "./actions";
+import { decideNotesBeta, setCustomPlan, updateConsultingInquiry, updateInquiry } from "./actions";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -50,6 +51,19 @@ type BetaRow = {
   decided_at: Date | null;
 };
 
+type ConsultingRow = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  topic: ConsultingTopic;
+  message: string;
+  locale: string;
+  status: ConsultingStatus;
+  admin_note: string | null;
+  created_at: Date;
+};
+
 type CustomAccountRow = Pick<AccountRow, "owner_id" | "email" | "plan_overrides" | "custom_price_usd" | "contract_note" | "live_links">;
 
 type SearchParams = Promise<{ email?: string; saved?: string; error?: string }>;
@@ -65,7 +79,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const sql = getDatabase();
 
   const lookupEmail = params.email?.trim().slice(0, 254) ?? "";
-  const [inquiries, customAccounts, found, betaRows] = await Promise.all([
+  const [inquiries, customAccounts, found, betaRows, consultingRows] = await Promise.all([
     sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`,
     sql<CustomAccountRow[]>`select * from public.admin_list_custom_accounts(${admin.id}::uuid)`,
     lookupEmail
@@ -73,6 +87,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
       : Promise.resolve([] as AccountRow[]),
     // Before the beta migration is applied this read fails; the rest of the page still works.
     sql<BetaRow[]>`select * from public.admin_list_notes_beta(${admin.id}::uuid, 500)`.catch(() => null),
+    sql<ConsultingRow[]>`select * from public.admin_list_consulting_inquiries(${admin.id}::uuid, 200)`.catch(() => null),
   ]);
   const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
   const account = found[0];
@@ -85,6 +100,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     declined: tx("Not selected", "미선정"),
     withdrawn: tx("Withdrawn", "신청 취소"),
   })[status];
+
+  const consultingStatusLabels: Record<ConsultingStatus, string> = {
+    new: tx("New", "새 문의"),
+    replied: tx("Replied", "답장함"),
+    call: tx("Call booked", "상담 예정"),
+    proposal: tx("Quote sent", "견적 보냄"),
+    won: tx("Working together", "진행 중"),
+    closed: tx("Closed", "종료"),
+  };
+  const consultingTopicLabels: Record<ConsultingTopic, string> = {
+    integration: tx("Integration", "연동"),
+    automation: tx("Automation", "자동화"),
+    ai: "AI · MCP",
+    diagnosis: tx("Efficiency check", "효율 진단"),
+    other: tx("Other", "기타"),
+  };
 
   const statusLabels: Record<InquiryStatus, string> = {
     new: tx("New", "새 문의"),
@@ -150,6 +181,36 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             ) : null}
           </div>
         ) : null}
+      </section>
+
+      <section className={styles.section} id="consulting" aria-labelledby="consulting-title">
+        <h2 id="consulting-title">{tx("Consulting inquiries", "상담 문의")}</h2>
+        {consultingRows === null ? (
+          <p className={styles.error} role="alert">{tx("Could not load inquiries. Is migration 202612100001 applied?", "문의 목록을 불러오지 못했어요. 마이그레이션 202612100001을 적용했나요?")}</p>
+        ) : consultingRows.length === 0 ? <p className={styles.muted}>{tx("No inquiries yet.", "아직 문의가 없어요.")}</p> : (
+          <ul className={styles.list}>
+            {consultingRows.map((row) => (
+              <li key={row.id} className={styles.card} data-status={row.status}>
+                <div className={styles.cardHead}>
+                  <strong>{row.name}{row.company ? ` · ${row.company}` : ""}</strong>
+                  <span className={styles.badge}>{consultingStatusLabels[row.status]}</span>
+                </div>
+                <p className={styles.muted}>
+                  <a href={`mailto:${row.email}`}>{row.email}</a> · {consultingTopicLabels[row.topic]} · {date.format(new Date(row.created_at))} · {row.locale}
+                </p>
+                <p className={styles.useCase}>{row.message}</p>
+                <form className={styles.inline} action={updateConsultingInquiry}>
+                  <input type="hidden" name="id" value={row.id} />
+                  <select name="status" defaultValue={row.status} aria-label={tx("Status", "상태")}>
+                    {CONSULTING_STATUSES.map((status) => <option key={status} value={status}>{consultingStatusLabels[status]}</option>)}
+                  </select>
+                  <input name="note" defaultValue={row.admin_note ?? ""} maxLength={2000} placeholder={tx("Note", "메모")} aria-label={tx("Note", "메모")} />
+                  <button className={styles.secondary}>{tx("Save", "저장")}</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className={styles.section} aria-labelledby="inquiries-title">

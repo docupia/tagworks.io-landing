@@ -6,6 +6,7 @@ import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
 import { ALL_BLOG_POSTS, getBlogPost, postKind, postLang, postWork } from "@/lib/blog-posts";
 import { canPreviewDrafts } from "@/lib/blog-drafts";
+import { postPillars } from "@/lib/blog-pillars";
 import { getWork } from "@/lib/works";
 import { blogPostJsonLd, blogUrl, jsonLd, relatedPosts } from "@/lib/blog";
 import { blogFilterHref, postTopicTags } from "@/lib/blog-tags";
@@ -54,7 +55,6 @@ export default async function BlogPostPage({ params }: Props) {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const lang = postLang(post);
-  const story = postKind(post) === "story";
   const work = postWork(post) ? getWork(postWork(post)!) : undefined;
   return (
     <div className={home.page}>
@@ -68,7 +68,7 @@ export default async function BlogPostPage({ params }: Props) {
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
             <Link prefetch={false} href="/">{tx("Home", "홈")}</Link> / <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link> / <span lang={lang}>{post.short}</span>
           </nav>
-          <span className={styles.eyebrow}><span lang={lang}>{post.tag}</span> · {story ? tx("Story", "이야기") : tx("Guide", "가이드")}</span>
+          <span className={styles.eyebrow}><span lang={lang}>{post.tag}</span> · {postKind(post) === "guide" ? tx("Guide", "가이드") : postPillars(post).map((pillar) => tx(...pillar.name)).join(" · ") || tx("Story", "이야기")}</span>
           <div lang={lang}>
             <h1>{post.h1}</h1>
             <p className={styles.lead}>{post.lead}</p>
@@ -97,7 +97,7 @@ export default async function BlogPostPage({ params }: Props) {
               ))}
             </section>
           ) : null}
-          {story && work ? <WorkCta locale={locale} work={work} /> : <BlogCta locale={locale} />}
+          {postKind(post) === "guide" ? <BlogCta locale={locale} /> : work ? <WorkCta locale={locale} work={work} /> : null}
           <section className={styles.related} aria-labelledby="related-title">
             <h2 id="related-title">{tx("More posts", "다른 글")}</h2>
             <div className={styles.grid}>
@@ -105,7 +105,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <Link prefetch={false} key={item.slug} className={styles.card} href={`/blog/${item.slug}`}>
                   <span className={styles.tag} lang={postLang(item)}>{item.tag}</span>
                   <h3 lang={postLang(item)}>{item.short}</h3>
-                  <span className={styles.more}>{postKind(item) === "story" ? tx("Read the story", "이야기 읽기") : tx("Read guide", "가이드 읽기")} &rarr;</span>
+                  <span className={styles.more}>{postKind(item) === "guide" ? tx("Read guide", "가이드 읽기") : tx("Read the post", "글 읽기")} &rarr;</span>
                 </Link>
               ))}
             </div>

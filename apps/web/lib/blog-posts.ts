@@ -9,11 +9,18 @@ import type { WorkSlug } from "./works";
  * Drafts (draft: true) are left out of every list, the sitemap and search
  * engines; only the site's super admin (and local development) can open them.
  * Mark spots still to write yourself with "✍️" — a published post may not contain it.
+ *
+ * Tags: every post has at least one pillar tag (lib/blog-pillars.ts): #만들기 #생각 #취향 #효율화.
+ * Content boundaries (brand decision 2026-12-10): no party politics (laws, institutions and how
+ * society works are fine, under #생각), and no adult content anywhere on tagworks.io, not even links.
  */
 export type BlogPost = {
   slug: string;
-  /** "guide" (default): how-to for TagWorks Hosting. "story": how and why something was made. */
-  kind?: "guide" | "story";
+  /**
+   * "guide" (default): how-to for TagWorks Hosting. "story": how and why one of the works was made.
+   * "essay": thoughts and records that are not about one work.
+   */
+  kind?: "guide" | "story" | "essay";
   /** Language of the post (default "en"). */
   lang?: "en" | "ko";
   /** The work this post is about (default "hosting" for guides). Shown on /works/[slug]. */
@@ -57,7 +64,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   {
     slug: "publish-claude-artifacts",
     tag: "Claude",
-    tags: ["Claude", "Chat assistants"],
+    tags: ["Claude", "Chat assistants", "만들기", "AI와일하기"],
     short: "Publish Claude artifacts as a link",
     card: "Download the HTML from your artifact, upload it to TagWorks and get a permanent link, a QR code and click tracking.",
     title: "How to publish a Claude artifact as a link",
@@ -78,7 +85,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   {
     slug: "host-chatgpt-html",
     tag: "ChatGPT",
-    tags: ["ChatGPT", "Chat assistants"],
+    tags: ["ChatGPT", "Chat assistants", "만들기", "AI와일하기"],
     short: "Host ChatGPT HTML as a website",
     card: "Save ChatGPT's code as one HTML file, add your images and publish it to a permanent link with click tracking.",
     title: "How to host HTML made by ChatGPT as a website",
@@ -98,7 +105,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   {
     slug: "share-gemini-canvas-page",
     tag: "Gemini",
-    tags: ["Gemini", "Chat assistants"],
+    tags: ["Gemini", "Chat assistants", "만들기", "AI와일하기"],
     short: "Share a Gemini Canvas page as a link",
     card: "Copy the code from Gemini Canvas, save it as one HTML file and publish it with a permanent link and analytics.",
     title: "How to share a Gemini Canvas web page as a link",
@@ -118,7 +125,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   {
     slug: "publish-html-from-claude-code-and-cursor",
     tag: "Claude Code · Cursor",
-    tags: ["Claude Code", "Cursor", "Coding agents", "API & MCP"],
+    tags: ["Claude Code", "Cursor", "Coding agents", "API & MCP", "만들기", "AI와일하기"],
     short: "Publish from Claude Code or Cursor",
     card: "Upload index.html by hand, call the REST API, or connect the TagWorks MCP server so your agent publishes for you.",
     title: "Publish HTML from Claude Code or Cursor with the TagWorks API and MCP",
@@ -138,7 +145,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   {
     slug: "lovable-v0-page-to-link",
     tag: "Lovable · v0",
-    tags: ["Lovable", "v0", "App builders"],
+    tags: ["Lovable", "v0", "App builders", "만들기", "AI와일하기"],
     short: "Share a Lovable or v0 page as a link",
     card: "For a single landing or sign-up page, export it as one HTML file and publish it with analytics. Full apps need their own hosting.",
     title: "How to share a page from Lovable or v0 as a single link",
@@ -156,6 +163,61 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
     body: "<p>For a single page, <a href=\"/hosting\">TagWorks gives you a permanent HTML link</a> with a QR code and click tracking, without setting up hosting.</p>\n<h2>Is TagWorks right for this page?</h2>\n<div class=\"tablewrap\"><table>\n<thead><tr><th>Your page</th><th>Use</th></tr></thead>\n<tbody>\n<tr><td>One landing, sign-up, event or promo page</td><td>TagWorks works well</td></tr>\n<tr><td>Several pages, user logins, a database or server code</td><td>Keep the platform's own hosting, or another full hosting service</td></tr>\n</tbody></table></div>\n<div class=\"box\">\n<h3>What TagWorks accepts</h3>\n<ul>\n<li>One HTML file, plus the PNG, JPG, WebP or GIF images it uses. Images are resized and compressed for you.</li>\n<li>CSS inside the HTML (<code>&lt;style&gt;</code>) or loaded from an <code>https://</code> URL, such as a CDN. Separate local <code>.css</code> files are not uploaded.</li>\n<li>Scripts in the page keep working, but the public page runs in an isolated sandbox, so some browser features may be limited.</li>\n<li>Pages can't hold server code, databases or secret API keys. TagWorks hosts the page, not a backend.</li>\n</ul>\n</div>\n\n<h2>Step by step</h2>\n<ol class=\"steps\">\n<li><strong>Ask for a single HTML version</strong><p>Ask the tool (or another AI assistant, pasting in the design) to rebuild the page as one self-contained HTML file:</p></li>\n</ol>\n<pre><code>Please give me this page as one complete, self-contained HTML file.\n- Put all CSS inside a &lt;style&gt; tag in the &lt;head&gt;.\n- If you use a library, load it from an https:// CDN URL.\n- Refer to images by file name only (for example hero.jpg), so I can upload them with the page.\n- Don&#x27;t use a build step, a framework project or a backend.</code></pre>\n<ol class=\"steps\" start=\"2\" style=\"counter-reset:s 1\">\n<li><strong>Save the file and images</strong><p>Save the result as <code>index.html</code> and put its images next to it.</p></li>\n<li><strong>Check it in your browser</strong><p>Open the file on your computer. If it looks right locally with its images, it will look right on TagWorks.</p></li>\n<li><strong>Upload to TagWorks</strong><p><a href=\"/account/signup\">Sign up free</a>, drop the file and images, and copy your permanent link.</p></li>\n<li><strong>Share and track</strong><p>Compare which channel sends visitors and who clicks your main button.</p></li>\n</ol>\n\n<h2>What you get</h2>\n<div class=\"tablewrap\"><table>\n<thead><tr><th>Feature</th><th>Details</th></tr></thead>\n<tbody>\n<tr><td>Permanent link</td><td>A public URL that stays the same. Visitors don't need an account.</td></tr>\n<tr><td>QR code</td><td>Download it from your dashboard for print, posters or slides.</td></tr>\n<tr><td>Unlimited edits</td><td>Upload a new version anytime. The URL and QR code don't change.</td></tr>\n<tr><td>Analytics</td><td>Visits, where visitors came from (Instagram, blog, direct and more) and which outbound links they clicked.</td></tr>\n</tbody></table></div>\n\n<h2>Pricing</h2>\n<p>The Free plan gives you 1 live link with unlimited edits and basic analytics; free pages show a small TagWorks badge. Starter ($5/month) gives you 5 links without the badge, and Pro ($15/month) gives you 30 links plus visitor journey, period comparison and CSV export. <a href=\"/hosting#pricing\">See pricing</a>.</p>",
   },
   {
+    // Draft (first post of the personal brand, brand decision 2026-12-10). Written by Claude from the
+    // decision document only; fill the ✍️ parts in your own words and check the career facts.
+    // To publish: remove draft, set published/updated to the day, add the URL to app/sitemap.xml.
+    slug: "tagworks-personal-brand",
+    kind: "essay",
+    lang: "ko",
+    draft: true,
+    tag: "TagWorks",
+    tags: ["TagWorks", "생각", "회고"],
+    short: "태그웍스를 개인 브랜드로 바꿉니다",
+    card: "HTML 호스팅 서비스 하나였던 태그웍스를, 비효율을 고치는 25년차 개발자의 개인 브랜드로 바꿉니다. 이 사이트에 올라올 네 가지 이야기를 소개해요.",
+    title: "태그웍스를 개인 브랜드로 바꿉니다",
+    description: "비효율을 보면 못 참는 25년차 개발자의 개인 브랜드로 태그웍스를 바꿉니다. 만들기·생각하기·즐기기·일하기, 이 사이트의 네 기둥을 소개해요.",
+    h1: "태그웍스를 개인 브랜드로 바꿉니다",
+    lead: "태그웍스는 지금까지 HTML 호스팅 서비스 하나를 위한 사이트였어요. 오늘부터는 제가 만드는 것과 생각하는 것을 기록하고 보여 주는 개인 브랜드 사이트로 바꿉니다.",
+    published: "2026-12-10",
+    updated: "2026-12-10",
+    readMinutes: 5,
+    faq: [],
+    body: `<h2>무엇이 바뀌나요</h2>
+<p>목표를 바꿨어요. 매출을 내야 하는 서비스 사이트에서, <strong>만든 것을 기록하고 보여 주는 사이트</strong>로요. 방문자가 적어도 실패가 아니라, 기록이 하나씩 쌓이는 구조예요.</p>
+<p>이름은 그대로 태그웍스, 주소도 그대로 tagworks.io예요. 운영하던 <a href="/hosting">TagWorks Hosting</a>은 진열대의 상품 하나로 계속 운영합니다.</p>
+<p>✍️ <strong>(직접 채우기)</strong> 이렇게 바꾸기로 한 계기를 두세 문장으로 적어 주세요.</p>
+
+<h2>비효율을 보면 못 참는 사람</h2>
+<blockquote><p>비효율을 보면 못 참는 25년차 개발자. 법학을 공부했고, AI와 함께 더 나은 방법을 만들어 보는 곳.</p></blockquote>
+<p>이 사이트를 한 문장으로 줄이면 이렇습니다. 개발자로 25년을 버틸 수 있었던 힘을 돌아보면, 결국 <strong>효율을 높이려는 노력과 그걸 이뤄냈을 때의 쾌감</strong>이었어요.</p>
+<p>✍️ <strong>(직접 채우기)</strong> 비효율을 고쳤을 때 짜릿했던 장면 하나. 예: 사람이 손으로 하던 일을 시스템끼리 주고받게 바꾼 일.</p>
+<p>그래서 효율성은 이 사이트의 여러 관심사 중 하나가 아니라, 모든 것을 꿰는 축이에요.</p>
+<ul>
+<li><a href="/works/notes">TagWorks Notes</a>는 흩어진 정보를 찾는 시간을 줄이는 도구예요.</li>
+<li>REST API 연동은 사람이 손으로 하던 일을 시스템끼리 주고받게 만드는 일이에요.</li>
+<li>AI는 지금 가장 큰 효율화 수단이라고 생각해요. 잘 쓰는 방법을 직접 보여 드리려고 해요.</li>
+<li>야구나 덤벨 기록 같은 취향도 결국 “더 쉽게, 더 빨리 보고 싶다”는 같은 마음이에요.</li>
+</ul>
+
+<h2>어떤 사람이 만드나요</h2>
+<p>25년차 개발자예요. 그 전에는 삼성생명, 두루넷 등에서 5년쯤 회사 생활을 했어요. 한국 인터넷의 초창기부터 지금의 AI 시대까지 직접 겪어 왔어요.</p>
+<p>대학에서는 법학을 공부했어요. 그래서 법과 철학, 그리고 인류의 미래에 대한 고민을 놓지 못해요. 일로는 결제·예약·커머스 같은 서비스의 REST API 문서를 읽고 연동하는 일을 많이 했어요.</p>
+<p>아이디어를 내고 웹사이트와 앱을 만드는 걸 좋아해요. 요즘은 비즈니스를 효율적으로 만드는 도구와, 간단한 캐주얼 게임에 관심이 많아요.</p>
+
+<h2>여기에 올라올 네 가지</h2>
+<p>이 사이트는 네 기둥으로 이뤄져요. 즐기고 생각하는 이야기가 사람을 머물게 하고, 만든 것이 실력을 보여 주고, 그게 함께 일하는 데로 이어지는 흐름이에요.</p>
+<ul>
+<li><strong>만들기</strong>: 앱, 캐주얼 게임, 업무 효율화 도구와 그 제작기. API 연동 이야기와 AI와 일을 나눈 방법도요. <a href="/works">만든 것</a> · <a href="/blog?q=%23%EB%A7%8C%EB%93%A4%EA%B8%B0">#만들기</a></li>
+<li><strong>생각하기</strong>: 법과 철학, AI 시대의 책임·노동·저작권, 인류의 미래, 그리고 두루넷 시절부터 AI까지의 회사 생활 회고. #생각</li>
+<li><strong>즐기기</strong>: 야구 직관, 덤벨, 드라마·예능, 음악 기록. 이 기록은 TagWorks Notes로 써요. 그래서 취향 글이 곧 앱 시연이 돼요. #취향</li>
+<li><strong>일하기</strong>: API·결제·예약 연동, 반복 업무 자동화, AI 에이전트(MCP) 도입, 효율 진단. <a href="/consulting">함께 일하기</a> · #효율화</li>
+</ul>
+
+<h2>지금 진열대에 있는 것</h2>
+<p><a href="/works/hosting">TagWorks Hosting</a>은 AI로 만든 HTML 페이지를 고정 링크로 공개하고, 방문자가 어디서 와서 무엇을 눌렀는지 보여 줘요. <a href="/works/notes">TagWorks Notes</a>는 태그가 스스로 종류를 알아보는 메모 앱이에요. 지금 베타이고, <a href="/works/notes/beta">베타 테스터</a>를 모집하고 있어요.</p>
+<p>✍️ <strong>(직접 채우기)</strong> 마무리 한마디. 예: 앞으로 어떤 글과 작품을 올릴지, 어떻게 지켜봐 주면 좋을지.</p>`,
+  },
+  {
     // Draft: written by Claude from how Notes was actually built. Fill in the ✍️ parts in your own words,
     // set published/updated to the publishing day, remove draft, and add the URL to app/sitemap.xml.
     slug: "making-tagworks-notes",
@@ -164,15 +226,16 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
     work: "notes",
     draft: true,
     tag: "TagWorks Notes",
-    tags: ["TagWorks Notes", "만드는 이야기"],
+    tags: ["TagWorks Notes", "만들기", "제작기"],
     short: "TagWorks Notes를 만든 이야기",
     card: "메모인지 일정인지 지출인지 고르지 않고 적는 메모 앱. 태그가 스스로 종류를 알아보게 만든 과정과 고민을 적었어요.",
     title: "태그가 스스로 종류를 알아보는 메모 앱, TagWorks Notes를 만든 이야기",
     description: "“내일 3시”는 일정, “12,000원”은 금액이 되는 메모 앱 TagWorks Notes를 만들며 정한 것들: 태그 엔진, 알림, 기기 저장과 계정 동기화.",
     h1: "TagWorks Notes를 만든 이야기",
     lead: "적기 전에 이게 메모인지, 일정인지, 지출인지 먼저 고르지 않아도 되는 메모 앱을 만들었어요. 태그만 붙이면 태그가 스스로 종류를 알아봅니다.",
-    published: "2026-12-09",
-    updated: "2026-12-09",
+    // Planned as the second post, after "tagworks-personal-brand".
+    published: "2026-12-11",
+    updated: "2026-12-11",
     readMinutes: 6,
     faq: [],
     body: `<p>✍️ <strong>(직접 채우기)</strong> 이 앱을 만들게 된 계기를 두세 문장으로 적어 주세요. 예: 메모, 일정, 가계부를 따로 쓰면서 불편했던 순간, 메모에 적어 둔 약속을 놓친 일 등.</p>

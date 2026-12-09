@@ -4,6 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { ALL_BLOG_POSTS, BLOG_POSTS, CHATGPT_GUIDE_EXAMPLE_URL, postKind, postWork } from "../lib/blog-posts";
 import { getWork } from "../lib/works";
+import { PILLAR_TAG_KEYS, PILLARS, pillarToken, postPillars, tagKey } from "../lib/blog-pillars";
 import { blogPostJsonLd, jsonLd, relatedPosts } from "../lib/blog";
 import {
   blogFilterHref, blogMonths, blogTags, filterBlogPosts, MAX_BLOG_QUERY_LENGTH, normalizeBlogQuery, postTagKeys, postTopicTags,
@@ -39,6 +40,17 @@ test("drafts stay out of the public list; published posts have nothing left to f
   for (const post of BLOG_POSTS) {
     assert.ok(![post.title, post.description, post.lead, post.card, post.body].some((field) => field.includes("✍️")), `${post.slug} still has a ✍️ placeholder`);
   }
+});
+
+test("every post has a pillar tag, and pillar tags read as plain tags", () => {
+  for (const post of ALL_BLOG_POSTS) {
+    assert.ok(postPillars(post).length >= 1, `${post.slug} needs one of #만들기 #생각 #취향 #효율화`);
+  }
+  for (const pillar of PILLARS) {
+    for (const label of pillar.tags) assert.ok(tagKey(label), label);
+  }
+  // The four pillar chips are distinct queries.
+  assert.equal(new Set(PILLARS.map(pillarToken)).size, 4);
 });
 
 test("story posts belong to a work", () => {
@@ -119,7 +131,9 @@ test("every tag and month chip selects at least one post", () => {
   }
   const chatAssistants = blogTags().find((tag) => tag.key === "chat assistants");
   assert.equal(chatAssistants?.token, "#\"chat assistants\"");
-  assert.equal(blogTags()[0].key, "chat assistants"); // most used first
+  const counts = blogTags().map((tag) => tag.count);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a)); // most used first
+  assert.equal(blogTags().filter((tag) => !PILLAR_TAG_KEYS.has(tag.key))[0].key, "ai와일하기");
 });
 
 test("blog query from the URL is normalized and capped", () => {
