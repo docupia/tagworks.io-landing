@@ -5,6 +5,7 @@ import { getReconciledAccountPlan, getAccountPlan } from "@/lib/account-plan";
 import { getSuperAdmin, INQUIRY_STATUSES, parseCustomPlanForm } from "@/lib/admin";
 import { syncSubscriptionFromPayPal } from "@/lib/billing";
 import { getDatabase } from "@/lib/database";
+import { ADMIN_BETA_STATUSES } from "@/lib/notes/beta";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -52,4 +53,17 @@ export async function setCustomPlan(data: FormData) {
   await getReconciledAccountPlan(ownerId);
   revalidatePath("/admin");
   redirect(`${back}&saved=plan`);
+}
+
+/** Notes beta: select, decline or reopen an application ("selected" records the beta-tester entitlement). */
+export async function decideNotesBeta(data: FormData) {
+  const admin = await getSuperAdmin();
+  if (!admin) notFound();
+  const ownerId = String(data.get("owner_id") ?? "");
+  const status = String(data.get("status") ?? "");
+  if (!UUID.test(ownerId) || !(ADMIN_BETA_STATUSES as readonly string[]).includes(status)) redirect("/admin?error=invalid#notes-beta");
+  const note = String(data.get("note") ?? "").slice(0, 2000);
+  await getDatabase()`select public.admin_decide_notes_beta(${admin.id}::uuid, ${ownerId}::uuid, ${status}, ${note})`;
+  revalidatePath("/admin");
+  redirect("/admin?saved=beta#notes-beta");
 }

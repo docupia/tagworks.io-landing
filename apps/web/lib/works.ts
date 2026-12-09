@@ -17,6 +17,8 @@ export interface Work {
   why: Copy;
   features: Copy[];
   open: Copy;
+  /** Page where testers can apply, while a beta is recruiting. */
+  recruiting?: string;
 }
 
 export const WORKS: Work[] = [
@@ -63,6 +65,7 @@ export const WORKS: Work[] = [
       ["Turn on account sync to use the same notes on your other devices.", "계정 동기화를 켜면 다른 기기에서도 같은 메모를 써요."],
     ],
     open: ["Open TagWorks Notes", "TagWorks Notes 열기"],
+    recruiting: "/works/notes/beta",
   },
 ];
 

@@ -56,7 +56,7 @@ test("login destinations: only fixed paths, and Google flows map both ways", asy
   assert.equal(googleFlowName("/hosting/dashboard", false), "login");
   assert.equal(googleFlowName("/hosting/dashboard", true), "signup");
   assert.equal(googleFlowName("/account", false), "account");
-  for (const next of ["/hosting/billing", "/hosting/dashboard/affiliates", "/account", "/notes"]) {
+  for (const next of ["/hosting/billing", "/hosting/dashboard/affiliates", "/account", "/notes", "/works/notes/beta"]) {
     assert.equal(destinationForFlow(googleFlowName(next, false)), next);
     assert.equal(destinationForFlow(googleFlowName(next, true)), next);
   }

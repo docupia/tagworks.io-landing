@@ -6,6 +6,8 @@ import { effectivePlan, loadEntitlements, type Entitlement } from "@/lib/entitle
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill, isPlanId, PLANS } from "@/lib/plans";
+import { BETA_PATH, BETA_TESTER_PLAN } from "@/lib/notes/beta";
+import { getBetaApplication } from "@/lib/notes/beta-server";
 import { getNotesSyncSummary } from "@/lib/notes/sync-server";
 import { getPublicUsername } from "@/lib/public-username";
 import styles from "../account.module.css";
@@ -21,10 +23,11 @@ export default async function AccountPage() {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "long" });
 
-  const [loaded, username, synced] = await Promise.all([
+  const [loaded, username, synced, beta] = await Promise.all([
     loadEntitlements(user.id).catch(() => null),
     getPublicUsername(user.id).catch(() => null),
     getNotesSyncSummary(user.id).catch(() => null),
+    getBetaApplication(user.id).catch(() => null),
   ]);
 
   const statusLine = (entitlement: Entitlement) => {
@@ -62,7 +65,11 @@ export default async function AccountPage() {
           <li className={styles.app}>
             <div className={styles.appHead}>
               <h3>TagWorks Notes</h3>
-              <span className={styles.plan}>{notes && effectivePlan(notes) !== "free" ? effectivePlan(notes) : tx("Free · beta", "무료 · 베타")}</span>
+              <span className={styles.plan}>
+                {notes && effectivePlan(notes) === BETA_TESTER_PLAN
+                  ? tx("Beta tester", "베타 테스터")
+                  : notes && effectivePlan(notes) !== "free" ? effectivePlan(notes) : tx("Free · beta", "무료 · 베타")}
+              </span>
             </div>
             <p className={styles.meta}>
               {synced?.lastSyncedAt
@@ -73,6 +80,11 @@ export default async function AccountPage() {
             </p>
             <div className={styles.links}>
               <Link prefetch={false} href="/notes">{tx("Open Notes", "노트 열기")}</Link>
+              {beta?.status === "applied"
+                ? <Link prefetch={false} href={BETA_PATH}>{tx("Beta application sent · edit", "베타 신청 완료 · 수정")}</Link>
+                : !beta || beta.status === "withdrawn"
+                  ? <Link prefetch={false} href={BETA_PATH}>{tx("Become a beta tester", "베타 테스터 신청")}</Link>
+                  : null}
             </div>
           </li>
         </ul>

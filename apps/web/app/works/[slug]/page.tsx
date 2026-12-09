@@ -65,6 +65,9 @@ export default async function WorkPage({ params }: Props) {
           </p>
           <div className={home.heroActions}>
             <Link prefetch={false} className={home.primary} href={work.href}>{tx(...work.open)} →</Link>
+            {work.recruiting ? (
+              <Link prefetch={false} className={home.secondary} href={work.recruiting}>{tx("Become a beta tester", "베타 테스터 신청")}</Link>
+            ) : null}
           </div>
         </section>
 

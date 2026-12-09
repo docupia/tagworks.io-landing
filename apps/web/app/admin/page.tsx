@@ -7,7 +7,8 @@ import { getDatabase } from "@/lib/database";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill, parsePlanOverrides, PLANS } from "@/lib/plans";
-import { setCustomPlan, updateInquiry } from "./actions";
+import { ADMIN_BETA_STATUSES, BETA_TARGET, type BetaStatus } from "@/lib/notes/beta";
+import { decideNotesBeta, setCustomPlan, updateInquiry } from "./actions";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -37,6 +38,18 @@ type AccountRow = {
   live_links: number;
 };
 
+type BetaRow = {
+  owner_id: string;
+  email: string;
+  devices: string[];
+  use_case: string;
+  locale: string;
+  status: BetaStatus;
+  admin_note: string | null;
+  created_at: Date;
+  decided_at: Date | null;
+};
+
 type CustomAccountRow = Pick<AccountRow, "owner_id" | "email" | "plan_overrides" | "custom_price_usd" | "contract_note" | "live_links">;
 
 type SearchParams = Promise<{ email?: string; saved?: string; error?: string }>;
@@ -52,16 +65,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const sql = getDatabase();
 
   const lookupEmail = params.email?.trim().slice(0, 254) ?? "";
-  const [inquiries, customAccounts, found] = await Promise.all([
+  const [inquiries, customAccounts, found, betaRows] = await Promise.all([
     sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`,
     sql<CustomAccountRow[]>`select * from public.admin_list_custom_accounts(${admin.id}::uuid)`,
     lookupEmail
       ? sql<AccountRow[]>`select * from public.admin_find_account(${admin.id}::uuid, ${lookupEmail})`
       : Promise.resolve([] as AccountRow[]),
+    // Before the beta migration is applied this read fails; the rest of the page still works.
+    sql<BetaRow[]>`select * from public.admin_list_notes_beta(${admin.id}::uuid, 500)`.catch(() => null),
   ]);
+  const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
   const account = found[0];
   const accountPlan = account ? await getAccountPlan(account.owner_id) : null;
   const overrides = account ? parsePlanOverrides(account.plan_overrides) : {};
+
+  const betaStatusLabel = (status: BetaStatus) => ({
+    applied: tx("Waiting", "대기"),
+    selected: tx("Selected", "선정"),
+    declined: tx("Not selected", "미선정"),
+    withdrawn: tx("Withdrawn", "신청 취소"),
+  })[status];
 
   const statusLabels: Record<InquiryStatus, string> = {
     new: tx("New", "새 문의"),
@@ -157,6 +180,47 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className={styles.section} id="notes-beta" aria-labelledby="beta-title">
+        <h2 id="beta-title">{tx("Notes beta testers", "Notes 베타 테스터")}</h2>
+        {betaRows === null ? (
+          <p className={styles.error} role="alert">{tx("Could not load applications. Is migration 202612090005 applied?", "신청 목록을 불러오지 못했어요. 마이그레이션 202612090005를 적용했나요?")}</p>
+        ) : (
+          <>
+            <p className={styles.muted}>
+              {fill(tx("Selected {selected} of {min}–{max} · waiting {applied} · declined {declined} · withdrawn {withdrawn}", "선정 {selected}명 (목표 {min}~{max}명) · 대기 {applied} · 미선정 {declined} · 취소 {withdrawn}"), {
+                selected: betaCount("selected"), min: BETA_TARGET.min, max: BETA_TARGET.max,
+                applied: betaCount("applied"), declined: betaCount("declined"), withdrawn: betaCount("withdrawn"),
+              })}
+            </p>
+            {betaRows.length === 0 ? <p className={styles.muted}>{tx("No applications yet.", "아직 신청이 없어요.")}</p> : (
+              <ul className={styles.list}>
+                {betaRows.map((row) => (
+                  <li key={row.owner_id} className={styles.card} data-status={row.status}>
+                    <div className={styles.cardHead}>
+                      <strong><a href={`mailto:${row.email}`}>{row.email}</a></strong>
+                      <span className={styles.badge}>{betaStatusLabel(row.status)}</span>
+                    </div>
+                    <p className={styles.muted}>{date.format(new Date(row.created_at))} · {row.devices.join(", ")} · {row.locale}</p>
+                    <p className={styles.useCase}>{row.use_case}</p>
+                    {row.status === "withdrawn" ? null : (
+                      <form className={styles.inline} action={decideNotesBeta}>
+                        <input type="hidden" name="owner_id" value={row.owner_id} />
+                        <select name="status" defaultValue={row.status} aria-label={tx("Status", "상태")}>
+                          {ADMIN_BETA_STATUSES.map((status) => <option key={status} value={status}>{betaStatusLabel(status)}</option>)}
+                        </select>
+                        <input name="note" defaultValue={row.admin_note ?? ""} maxLength={2000} placeholder={tx("Note", "메모")} aria-label={tx("Note", "메모")} />
+                        <button className={styles.secondary}>{tx("Save", "저장")}</button>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={styles.muted}>{tx("Selecting records a Notes “beta-tester” plan on the account (one year free once paid features exist). Selection emails are not sent automatically.", "선정하면 계정에 Notes “beta-tester” 권한이 기록돼요(나중에 유료 기능 1년 무료). 선정 안내 메일은 자동으로 보내지 않아요.")}</p>
+          </>
         )}
       </section>
 
