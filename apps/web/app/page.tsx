@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LanguageSwitcher } from "@/app/components/language-switcher";
-import { BrandMark } from "@/components/marketing/brand-mark";
-import { BLOG_POSTS } from "@/lib/blog-posts";
+import { BLOG_POSTS, postLang } from "@/lib/blog-posts";
 import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { BrandFooter, BrandHeader } from "./brand-chrome";
 import styles from "./brand-home.module.css";
 
 // TagWorks personal brand home (step 5 of the plan, first version): who makes
@@ -72,21 +71,7 @@ export default async function BrandHomePage({ searchParams }: {
   return (
     <div className={styles.page}>
       <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <header className={styles.header}>
-        <div className={styles.inner}>
-          <Link prefetch={false} href="/" className={styles.brand} aria-label={tx("TagWorks home", "TagWorks 홈")}>
-            <BrandMark className={styles.mark} />
-            <span>TagWorks</span>
-          </Link>
-          <nav className={styles.nav} aria-label={tx("Main navigation", "주요 메뉴")}>
-            <a href="#works">{tx("Works", "만든 것")}</a>
-            <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link>
-            {user
-              ? <Link prefetch={false} href="/account">{tx("My account", "내 계정")}</Link>
-              : <Link prefetch={false} href="/account/login?next=%2Faccount">{tx("Log in", "로그인")}</Link>}
-          </nav>
-        </div>
-      </header>
+      <BrandHeader locale={locale} signedIn={Boolean(user)} />
 
       <main id="main">
         <section className={`${styles.inner} ${styles.hero}`}>
@@ -135,8 +120,8 @@ export default async function BrandHomePage({ searchParams }: {
             {latest.map((post) => (
               <li key={post.slug}>
                 <Link prefetch={false} href={`/blog/${post.slug}`} className={styles.post}>
-                  <span className={styles.postMeta}><time dateTime={post.published}>{post.published}</time> · <span lang="en">{post.tag}</span></span>
-                  <strong lang="en">{post.short}</strong>
+                  <span className={styles.postMeta}><time dateTime={post.published}>{post.published}</time> · <span lang={postLang(post)}>{post.tag}</span></span>
+                  <strong lang={postLang(post)}>{post.short}</strong>
                 </Link>
               </li>
             ))}
@@ -156,17 +141,7 @@ export default async function BrandHomePage({ searchParams }: {
         </section>
       </main>
 
-      <footer className={styles.footer}>
-        <div className={`${styles.inner} ${styles.footerInner}`}>
-          <span>© {new Date().getFullYear()} TagWorks</span>
-          <nav className={styles.footerLinks} aria-label={tx("Footer", "하단 메뉴")}>
-            <Link prefetch={false} href="/hosting">TagWorks Hosting</Link>
-            <Link prefetch={false} href="/notes">TagWorks Notes</Link>
-            <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link>
-          </nav>
-          <LanguageSwitcher locale={locale} />
-        </div>
-      </footer>
+      <BrandFooter locale={locale} />
     </div>
   );
 }

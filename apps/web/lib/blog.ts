@@ -1,12 +1,12 @@
-import { BLOG_POSTS, type BlogPost } from "./blog-posts";
+import { BLOG_POSTS, postLang, type BlogPost } from "./blog-posts";
 import { relatedByTags } from "./blog-tags";
 
 export const SITE_URL = "https://tagworks.io";
 
 export const BLOG_INDEX = {
-  title: "Guides for publishing AI-made pages | TagWorks Blog",
+  title: "TagWorks Blog: stories and guides for publishing AI-made pages",
   description:
-    "Step-by-step guides for publishing pages made with Claude, ChatGPT, Gemini, Claude Code, Cursor, Lovable and v0 as permanent links with click tracking.",
+    "How TagWorks apps get made, plus step-by-step guides for publishing pages from Claude, ChatGPT, Gemini, Cursor, Lovable and v0 as tracked links.",
 };
 
 export function blogUrl(slug?: string) {
@@ -46,6 +46,7 @@ export function blogPostJsonLd(post: BlogPost) {
       description: post.description,
       datePublished: post.published,
       dateModified: post.updated,
+      inLanguage: postLang(post),
       keywords: post.tags.join(", "),
       mainEntityOfPage: blogUrl(post.slug),
       author: organization,

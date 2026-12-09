@@ -22,8 +22,8 @@ test("no source file links to a moved address", () => {
   const problems: string[] = [];
   for (const file of [...sourceFiles(join(ROOT, "app")), ...sourceFiles(join(ROOT, "components")), ...sourceFiles(join(ROOT, "lib"))]) {
     readFileSync(file, "utf8").split("\n").forEach((line, index) => {
-      // String literals only: skip comments and API paths.
-      const code = line.replace(/\/\/.*$/, "").replace(/\/api\/[\w/[\]-]*/g, "");
+      // String literals only: skip comments (not the "//" inside URLs) and API paths.
+      const code = line.replace(/(^|\s)\/\/.*$/, "").replace(/\/api\/[\w/[\]-]*/g, "");
       for (const literal of code.match(/(["'`])(?:(?!\1)[^\\]|\\.)*\1/g) ?? []) {
         let decoded = literal;
         try {

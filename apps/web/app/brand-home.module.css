@@ -280,3 +280,14 @@
     padding: 56px 0 40px;
   }
 }
+
+.nav a[aria-current="page"] {
+  color: var(--tw-ink);
+  font-weight: 700;
+}
+
+/* Card titles on /works are h2 (the page's h1 is the intro); same look as the home's h3. */
+.workTitle {
+  margin: 0;
+  font-size: 1.2rem;
+}

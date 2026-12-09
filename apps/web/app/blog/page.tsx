@@ -3,16 +3,16 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/current-user";
 import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
-import { BLOG_POSTS } from "@/lib/blog-posts";
+import { BLOG_POSTS, postKind, postLang } from "@/lib/blog-posts";
 import { BLOG_INDEX, blogIndexJsonLd, blogUrl, jsonLd } from "@/lib/blog";
 import {
   blogFilterHref, blogMonths, blogTags, filterBlogPosts, hasQueryToken, MAX_BLOG_QUERY_LENGTH, normalizeBlogQuery,
   toggleQueryToken,
 } from "@/lib/blog-tags";
 import { fill } from "@/lib/plans";
-import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
+import { BrandFooter, BrandHeader } from "../brand-chrome";
 import { BlogCta } from "./blog-cta";
-import home from "../home.module.css";
+import home from "../brand-home.module.css";
 import styles from "./blog.module.css";
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
@@ -40,18 +40,18 @@ export default async function BlogIndexPage({ searchParams }: Props) {
   return (
     <div className={home.page}>
       <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <SiteHeader locale={locale} member={user ? user.email ?? "Member" : undefined} current="blog" />
+      <BrandHeader locale={locale} signedIn={Boolean(user)} current="blog" />
       <main id="main" className={styles.blog}>
         <div className={styles.wrap}>
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
             <Link prefetch={false} href="/">{tx("Home", "홈")}</Link> / <span>{tx("Blog", "블로그")}</span>
           </nav>
-          <span className={styles.eyebrow}>{tx("Guides", "가이드")}</span>
-          <h1>{tx("Publish AI-made pages, step by step", "AI로 만든 페이지, 단계별로 공개하기")}</h1>
+          <span className={styles.eyebrow}>{tx("Blog", "블로그")}</span>
+          <h1>{tx("How things get made, and how to use them", "만드는 이야기와 쓰는 방법")}</h1>
           <p className={styles.lead}>
             {tx(
-              "Practical guides for turning pages made with Claude, ChatGPT, Gemini and coding agents into permanent links you can share and track.",
-              "Claude, ChatGPT, Gemini, 코딩 에이전트로 만든 페이지를 공유하고 분석할 수 있는 고정 링크로 바꾸는 실전 가이드예요.",
+              "Stories about the things I build, and practical guides for publishing AI-made pages with TagWorks Hosting.",
+              "직접 만드는 것들의 이야기, 그리고 TagWorks Hosting으로 AI가 만든 페이지를 공개하는 실전 가이드예요.",
             )}
           </p>
           <section className={styles.filters} aria-label={tx("Filter guides", "가이드 필터")}>
@@ -96,20 +96,20 @@ export default async function BlogIndexPage({ searchParams }: Props) {
             ) : null}
           </section>
           {posts.length === 0 ? <p className={styles.empty}>{tx("No guides match this filter.", "이 조건에 맞는 가이드가 없어요.")}</p> : null}
-          <div className={styles.grid} lang="en">
+          <div className={styles.grid}>
             {posts.map((post) => (
               <Link prefetch={false} key={post.slug} className={styles.card} href={`/blog/${post.slug}`}>
-                <span className={styles.tag}>{post.tag}</span>
-                <h2>{post.short}</h2>
-                <p>{post.card}</p>
-                <span className={styles.more} lang={locale}>{tx("Read guide", "가이드 읽기")} &rarr;</span>
+                <span className={styles.tag} lang={postLang(post)}>{post.tag}</span>
+                <h2 lang={postLang(post)}>{post.short}</h2>
+                <p lang={postLang(post)}>{post.card}</p>
+                <span className={styles.more}>{postKind(post) === "story" ? tx("Read the story", "이야기 읽기") : tx("Read guide", "가이드 읽기")} &rarr;</span>
               </Link>
             ))}
           </div>
           <BlogCta locale={locale} />
         </div>
       </main>
-      <SiteFooter locale={locale} />
+      <BrandFooter locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(blogIndexJsonLd()) }} />
     </div>
   );

@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BLOG_POSTS, postLang, postWork } from "@/lib/blog-posts";
+import { getCurrentUser } from "@/lib/current-user";
+import { LOCALE_TAGS, text } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { fill } from "@/lib/plans";
+import { getWork, WORKS } from "@/lib/works";
+import { BrandFooter, BrandHeader } from "../../brand-chrome";
+import home from "../../brand-home.module.css";
+import styles from "../works.module.css";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return WORKS.map((work) => ({ slug: work.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const work = getWork((await params).slug);
+  if (!work) return {};
+  const locale = await getLocale();
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const url = `https://tagworks.io/works/${work.slug}`;
+  const title = `${work.name} | TagWorks`;
+  const description = tx(...work.summary);
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", siteName: "TagWorks", url, title, description },
+  };
+}
+
+export default async function WorkPage({ params }: Props) {
+  const work = getWork((await params).slug);
+  if (!work) notFound();
+  const locale = await getLocale();
+  const user = await getCurrentUser();
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const month = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", timeZone: "UTC" })
+    .format(new Date(`${work.started}-01T00:00:00Z`));
+  const posts = BLOG_POSTS.filter((post) => postWork(post) === work.slug)
+    .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
+
+  return (
+    <div className={home.page}>
+      <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
+      <BrandHeader locale={locale} signedIn={Boolean(user)} current="works" />
+      <main id="main">
+        <section className={`${home.inner} ${styles.intro}`}>
+          <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
+            <Link prefetch={false} href="/works">{tx("Works", "만든 것")}</Link> / <span>{work.name}</span>
+          </nav>
+          <h1>{work.name}</h1>
+          <p className={home.lead}>{tx(...work.summary)}</p>
+          <p className={styles.facts}>
+            <span className={`${home.status}${work.status === "live" ? ` ${home.live}` : ""}`}>
+              {work.status === "live" ? tx("Live", "운영 중") : tx("Beta", "베타")}
+            </span>
+            <span>{fill(tx("Started {date}", "{date} 시작"), { date: month })}</span>
+          </p>
+          <div className={home.heroActions}>
+            <Link prefetch={false} className={home.primary} href={work.href}>{tx(...work.open)} →</Link>
+          </div>
+        </section>
+
+        <section className={`${home.inner} ${home.section}`} aria-labelledby="why-title">
+          <h2 id="why-title">{tx("Why I made it", "왜 만들었나")}</h2>
+          <p className={styles.prose}>{tx(...work.why)}</p>
+        </section>
+
+        <section className={`${home.inner} ${home.section}`} aria-labelledby="features-title">
+          <h2 id="features-title">{tx("What it does", "무엇을 하나")}</h2>
+          <ul className={styles.features}>
+            {work.features.map((feature) => <li key={feature[0]}>{tx(...feature)}</li>)}
+          </ul>
+        </section>
+
+        <section className={`${home.inner} ${home.section}`} aria-labelledby="posts-title">
+          <h2 id="posts-title">{tx("Writing about it", "관련 글")}</h2>
+          {posts.length ? (
+            <ul className={home.posts}>
+              {posts.map((post) => (
+                <li key={post.slug}>
+                  <Link prefetch={false} href={`/blog/${post.slug}`} className={home.post}>
+                    <span className={home.postMeta}><time dateTime={post.published}>{post.published}</time> · <span lang={postLang(post)}>{post.tag}</span></span>
+                    <strong lang={postLang(post)}>{post.short}</strong>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.empty}>{tx("No posts yet. They will show up here.", "아직 글이 없어요. 글이 올라오면 여기에 모여요.")}</p>
+          )}
+          <Link prefetch={false} className={home.allPosts} href="/works">← {tx("All works", "만든 것 전체")}</Link>
+        </section>
+      </main>
+      <BrandFooter locale={locale} />
+    </div>
+  );
+}

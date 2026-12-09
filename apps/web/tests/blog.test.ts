@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { BLOG_POSTS, CHATGPT_GUIDE_EXAMPLE_URL } from "../lib/blog-posts";
+import { ALL_BLOG_POSTS, BLOG_POSTS, CHATGPT_GUIDE_EXAMPLE_URL, postKind, postWork } from "../lib/blog-posts";
+import { getWork } from "../lib/works";
 import { blogPostJsonLd, jsonLd, relatedPosts } from "../lib/blog";
 import {
   blogFilterHref, blogMonths, blogTags, filterBlogPosts, MAX_BLOG_QUERY_LENGTH, normalizeBlogQuery, postTagKeys, postTopicTags,
@@ -11,9 +12,9 @@ import {
 const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
 
 test("blog posts have unique, URL-safe slugs and complete metadata", () => {
-  const slugs = BLOG_POSTS.map((post) => post.slug);
+  const slugs = ALL_BLOG_POSTS.map((post) => post.slug);
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const post of BLOG_POSTS) {
+  for (const post of ALL_BLOG_POSTS) {
     assert.match(post.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     for (const field of [post.title, post.description, post.h1, post.lead, post.short, post.card, post.tag, post.body]) {
       assert.ok(field.trim().length > 0, `${post.slug} has an empty field`);
@@ -23,10 +24,27 @@ test("blog posts have unique, URL-safe slugs and complete metadata", () => {
   }
 });
 
-test("sitemap.xml lists the blog and every post", () => {
+test("sitemap.xml lists the blog and every published post, never a draft", () => {
   assert.ok(sitemap.includes("<loc>https://tagworks.io/blog</loc>"));
+  for (const post of ALL_BLOG_POSTS) {
+    const listed = sitemap.includes(`<loc>https://tagworks.io/blog/${post.slug}</loc>`);
+    if (post.draft) assert.ok(!listed, `${post.slug} is a draft but is in sitemap.xml`);
+    else assert.ok(listed, `${post.slug} is missing from sitemap.xml`);
+  }
+});
+
+test("drafts stay out of the public list; published posts have nothing left to fill in", () => {
+  assert.ok(BLOG_POSTS.every((post) => !post.draft));
+  assert.equal(BLOG_POSTS.length, ALL_BLOG_POSTS.filter((post) => !post.draft).length);
   for (const post of BLOG_POSTS) {
-    assert.ok(sitemap.includes(`<loc>https://tagworks.io/blog/${post.slug}</loc>`), `${post.slug} is missing from sitemap.xml`);
+    assert.ok(![post.title, post.description, post.lead, post.card, post.body].some((field) => field.includes("✍️")), `${post.slug} still has a ✍️ placeholder`);
+  }
+});
+
+test("story posts belong to a work", () => {
+  for (const post of ALL_BLOG_POSTS.filter((item) => postKind(item) === "story")) {
+    const work = postWork(post);
+    assert.ok(work && getWork(work), `${post.slug} needs a work`);
   }
 });
 
@@ -44,7 +62,7 @@ test("JSON-LD is safe to embed in a script tag", () => {
 });
 
 test("every guide links to the hosting landing early in the body", () => {
-  for (const post of BLOG_POSTS) {
+  for (const post of BLOG_POSTS.filter((item) => postKind(item) === "guide")) {
     const firstHeading = post.body.indexOf("<h2");
     const homeLink = post.body.search(/<a href="\/hosting">[^<]*TagWorks[^<]*<\/a>/);
     assert.ok(homeLink >= 0 && homeLink < firstHeading, `${post.slug} needs a keyword link to /hosting before its first heading`);
@@ -52,7 +70,7 @@ test("every guide links to the hosting landing early in the body", () => {
 });
 
 test("FAQPage JSON-LD covers every visible FAQ item", () => {
-  for (const post of BLOG_POSTS) {
+  for (const post of BLOG_POSTS.filter((item) => postKind(item) === "guide")) {
     assert.ok(post.faq.length >= 3, `${post.slug} should have at least 3 FAQ items`);
     const faqPage = (blogPostJsonLd(post) as { "@type": string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[] }[])
       .find((item) => item["@type"] === "FAQPage");
@@ -73,7 +91,7 @@ test("the ChatGPT guide links to a published example only when its URL is set", 
 });
 
 test("every post has topic tags the engine reads as plain tags", () => {
-  for (const post of BLOG_POSTS) {
+  for (const post of ALL_BLOG_POSTS) {
     assert.ok(post.tags.length >= 1, `${post.slug} needs at least one tag`);
     const topics = postTopicTags(post);
     assert.equal(topics.length, post.tags.length, `${post.slug} has a tag the engine did not read as a plain tag`);
@@ -90,7 +108,7 @@ test("blog tag filters use the tag engine's query syntax", () => {
   assert.deepEqual(slugs("#\"chat assistants\" -#gemini"), ["publish-claude-artifacts", "host-chatgpt-html"]);
   assert.deepEqual(slugs("claude|v0"), ["publish-claude-artifacts", "lovable-v0-page-to-link"]);
   assert.equal(slugs("2026-11").length, BLOG_POSTS.filter((post) => post.published.startsWith("2026-11")).length);
-  assert.deepEqual(slugs("이번달"), []); // nothing published in December 2026 yet
+  assert.equal(slugs("이번달").length, BLOG_POSTS.filter((post) => post.published.startsWith("2026-12")).length);
   assert.deepEqual(slugs("#nothing-like-this"), []);
   assert.equal(slugs("").length, BLOG_POSTS.length);
 });

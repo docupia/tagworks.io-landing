@@ -4,13 +4,15 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
 import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
-import { BLOG_POSTS, getBlogPost } from "@/lib/blog-posts";
+import { ALL_BLOG_POSTS, getBlogPost, postKind, postLang, postWork } from "@/lib/blog-posts";
+import { canPreviewDrafts } from "@/lib/blog-drafts";
+import { getWork } from "@/lib/works";
 import { blogPostJsonLd, blogUrl, jsonLd, relatedPosts } from "@/lib/blog";
 import { blogFilterHref, postTopicTags } from "@/lib/blog-tags";
 import { tagQueryToken } from "@/lib/tags";
-import { SiteFooter, SiteHeader } from "@/components/marketing/site-chrome";
-import { BlogCta } from "../blog-cta";
-import home from "../../home.module.css";
+import { BrandFooter, BrandHeader } from "../../brand-chrome";
+import { BlogCta, WorkCta } from "../blog-cta";
+import home from "../../brand-home.module.css";
 import styles from "../blog.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,7 +20,7 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
+  return ALL_BLOG_POSTS.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -29,7 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.description,
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
+    // Drafts are only for the author's preview.
+    robots: post.draft ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       type: "article",
       siteName: "TagWorks",
@@ -38,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: post.description,
       publishedTime: post.published,
       modifiedTime: post.updated,
+      locale: postLang(post) === "ko" ? "ko_KR" : "en_US",
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.description },
   };
@@ -46,37 +50,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const post = getBlogPost((await params).slug);
   if (!post) notFound();
-  const locale = await getLocale();
   const user = await getCurrentUser();
+  if (post.draft && !(await canPreviewDrafts(user?.id))) notFound();
+  const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
+  const lang = postLang(post);
+  const story = postKind(post) === "story";
+  const work = postWork(post) ? getWork(postWork(post)!) : undefined;
   return (
     <div className={home.page}>
       <a className="skip-link" href="#main">{tx("Skip to content", "본문으로 바로가기")}</a>
-      <SiteHeader locale={locale} member={user ? user.email ?? "Member" : undefined} current="blog" />
+      <BrandHeader locale={locale} signedIn={Boolean(user)} current="blog" />
       <main id="main" className={styles.blog}>
         <article className={styles.narrow}>
+          {post.draft ? (
+            <p className={styles.draft} role="note">
+              {tx("Draft preview. Only you can see this page; it is not listed or indexed until you publish it.", "초안 미리보기예요. 공개하기 전까지 목록과 검색에 나오지 않고, 관리자만 볼 수 있어요.")}
+            </p>
+          ) : null}
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/">{tx("Home", "홈")}</Link> / <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link> / <span lang="en">{post.short}</span>
+            <Link prefetch={false} href="/">{tx("Home", "홈")}</Link> / <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link> / <span lang={lang}>{post.short}</span>
           </nav>
-          <span className={styles.eyebrow}>{post.tag} · {tx("Guide", "가이드")}</span>
-          <div lang="en">
+          <span className={styles.eyebrow}><span lang={lang}>{post.tag}</span> · {story ? tx("Story", "이야기") : tx("Guide", "가이드")}</span>
+          <div lang={lang}>
             <h1>{post.h1}</h1>
             <p className={styles.lead}>{post.lead}</p>
           </div>
           <p className={styles.meta}>
             <time dateTime={post.updated}>{post.updated}</time> · {post.readMinutes} {tx("min read", "분 분량")}
-            {locale !== "en" ? <> · {tx("This guide is in English.", "이 가이드는 영어로 작성됐어요.")}</> : null}
+            {lang === "en" && locale !== "en" ? <> · {tx("This guide is in English.", "이 가이드는 영어로 작성됐어요.")}</> : null}
+            {lang === "ko" && locale !== "ko" ? <> · {tx("This post is in Korean.", "이 글은 한국어로 작성됐어요.")}</> : null}
           </p>
           <ul className={styles.postTags} aria-label={tx("Tags", "태그")}>
             {postTopicTags(post).map((tag) => (
               <li key={tag.key}>
-                <Link prefetch={false} className={styles.chip} href={blogFilterHref(tagQueryToken(tag.key))} lang="en">#{tag.label}</Link>
+                <Link prefetch={false} className={styles.chip} href={blogFilterHref(tagQueryToken(tag.key))} lang={lang}>#{tag.label}</Link>
               </li>
             ))}
           </ul>
-          <div className={styles.prose} lang="en" dangerouslySetInnerHTML={{ __html: post.body }} />
+          <div className={styles.prose} lang={lang} dangerouslySetInnerHTML={{ __html: post.body }} />
           {post.faq.length ? (
-            <section className={styles.faq} lang="en" aria-labelledby="faq-title">
+            <section className={styles.faq} lang={lang} aria-labelledby="faq-title">
               <h2 id="faq-title">FAQ</h2>
               {post.faq.map(([question, answer]) => (
                 <details key={question}>
@@ -86,22 +100,22 @@ export default async function BlogPostPage({ params }: Props) {
               ))}
             </section>
           ) : null}
-          <BlogCta locale={locale} />
+          {story && work ? <WorkCta locale={locale} work={work} /> : <BlogCta locale={locale} />}
           <section className={styles.related} aria-labelledby="related-title">
-            <h2 id="related-title">{tx("More guides", "다른 가이드")}</h2>
+            <h2 id="related-title">{tx("More posts", "다른 글")}</h2>
             <div className={styles.grid}>
               {relatedPosts(post).map((item) => (
                 <Link prefetch={false} key={item.slug} className={styles.card} href={`/blog/${item.slug}`}>
-                  <span className={styles.tag}>{item.tag}</span>
-                  <h3 lang="en">{item.short}</h3>
-                  <span className={styles.more}>{tx("Read guide", "가이드 읽기")} &rarr;</span>
+                  <span className={styles.tag} lang={postLang(item)}>{item.tag}</span>
+                  <h3 lang={postLang(item)}>{item.short}</h3>
+                  <span className={styles.more}>{postKind(item) === "story" ? tx("Read the story", "이야기 읽기") : tx("Read guide", "가이드 읽기")} &rarr;</span>
                 </Link>
               ))}
             </div>
           </section>
         </article>
       </main>
-      <SiteFooter locale={locale} />
+      <BrandFooter locale={locale} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(blogPostJsonLd(post)) }} />
     </div>
   );

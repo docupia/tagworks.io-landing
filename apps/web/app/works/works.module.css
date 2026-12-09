@@ -1,0 +1,74 @@
+/* /works and /works/[slug]: builds on the brand home's look (brand-home.module.css). */
+.intro {
+  padding: 64px 0 40px;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.crumbs {
+  margin: 0 0 20px;
+  color: var(--tw-muted);
+  font-size: 0.9rem;
+}
+
+.crumbs a {
+  color: var(--tw-body);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 20px 0 0;
+  color: var(--tw-muted);
+  font-size: 0.92rem;
+}
+
+.prose {
+  max-width: 680px;
+  margin: 16px 0 0;
+  color: var(--tw-text);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+
+.features {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  position: relative;
+  padding: 14px 16px 14px 44px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius-sm);
+  color: var(--tw-text);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.features li::before {
+  content: "✓";
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--tw-accent-dark);
+  font-weight: 800;
+}
+
+.empty {
+  margin: 16px 0 0;
+  color: var(--tw-muted);
+}

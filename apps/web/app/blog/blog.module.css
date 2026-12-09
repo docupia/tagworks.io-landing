@@ -1,4 +1,4 @@
-/* Blog list and guide pages. Matches the 2026-11 blog design (blue accent, white canvas). */
+/* Blog list and posts (2026-11 blog design: blue accent, white canvas). Width matches the brand header (brand-home.module.css .inner). */
 .blog {
   padding-bottom: 72px;
   color: var(--tw-ink);
@@ -6,7 +6,7 @@
 
 .wrap,
 .narrow {
-  width: min(1160px, calc(100% - 40px));
+  width: min(1040px, calc(100% - 40px));
   margin-inline: auto;
 }
 
@@ -362,6 +362,25 @@
 
 .ctaButton:hover {
   background: #e2e8f0;
+}
+
+.ctaLink {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 14px 4px;
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+/* Shown only on draft previews (lib/blog-posts.ts draft: true). */
+.draft {
+  margin: 24px 0 0;
+  padding: 12px 16px;
+  border: 1px dashed #d97706;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #92400e;
+  font-weight: 600;
 }
 
 .related {
