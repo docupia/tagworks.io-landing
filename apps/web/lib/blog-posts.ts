@@ -226,6 +226,63 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p>Notes는 지금 베타예요. 평소처럼 써 보면서 불편한 점과 바라는 점을 알려 주실 분을 <a href="/labs/notes/beta">베타 테스터</a>로 모집하고 있어요. 나중에 유료 기능이 생기면 테스터는 1년 동안 무료예요.</p>`,
   },
   {
+    // Project 3 introduction, from the planning document (2026-12-08). Bamboo Echo is not built yet.
+    slug: "bamboo-echo-plan",
+    kind: "story",
+    lang: "ko",
+    work: "bambooecho",
+    tag: "Bamboo Echo",
+    tags: ["Bamboo Echo", "만들기", "AI와일하기", "기획"],
+    short: "Bamboo Echo, AI 시대의 대나무숲을 만들어요",
+    card: "가입 없이 목소리로 고민을 털어놓거나 소원을 비는 웹앱. AI가 녹음을 검수하고, 통과한 목소리는 다른 사람이 랜덤으로 들어요. 지금 기획 중인 세 번째 프로젝트를 소개해요.",
+    title: "Bamboo Echo: 목소리로 털어놓는 AI 시대의 대나무숲을 만들어요",
+    description: "가입 없이 목소리로 고민을 털어놓고 소원을 비는 웹앱 Bamboo Echo. AI 검수 기준, 개인정보 원칙, 첫 버전에 넣을 것과 뺄 것을 기획서 그대로 소개해요.",
+    h1: "Bamboo Echo, AI 시대의 대나무숲",
+    lead: "“임금님 귀는 당나귀 귀”를 외치던 대나무숲처럼, 어디에도 못 하는 말을 목소리로 털어놓는 곳을 만들고 있어요. 가입은 없고, 숲을 지키는 일은 AI가 해요.",
+    published: "2026-12-10",
+    updated: "2026-12-10",
+    readMinutes: 5,
+    faq: [],
+    body: `<p><a href="/labs/bambooecho">Bamboo Echo</a>는 TagWorks의 세 번째 프로젝트예요. 가입 없이 목소리로 고민을 털어놓거나 소원을 비는 웹앱이에요. 녹음은 글로 바뀌고 AI가 검수해서, 기준을 통과한 것만 등록되고 다른 사람이 랜덤으로 들어요. 지금은 기획을 마치고 만들기 시작하는 단계라, 이 글은 기획서의 내용을 그대로 옮긴 소개예요.</p>
+
+<h2>어떻게 쓰나요</h2>
+<ol>
+<li>처음 화면에서 <strong>고민 털어놓기</strong>, <strong>소원 빌기</strong>, <strong>랜덤으로 듣기</strong> 중 하나를 골라요.</li>
+<li>처음 한 번만 동의를 받아요. 목소리가 이름 없이 다른 사람에게 들려지고, 1개월 뒤 지워진다는 내용이에요.</li>
+<li>최대 1분까지 녹음하고, 다시 들어 본 뒤 보내요.</li>
+<li>녹음이 글로 바뀌고 AI가 등록 기준을 확인해요. 결과는 바로 알려 줘요.</li>
+<li>등록된 목소리는 다른 사람의 <strong>랜덤 듣기</strong>에 나와요. 듣는 사람은 공감 하나(🤍)를 남기거나 신고할 수 있어요.</li>
+</ol>
+
+<h2>숲을 지키는 기준</h2>
+<p>익명 공간은 쉽게 망가져요. 그래서 모든 녹음을 AI가 먼저 확인해요.</p>
+<ul>
+<li><strong>내용이 거의 없는 녹음</strong>(5초 미만, 잡음만 있음)은 “잘 들리지 않았어요”라고 안내하고 다시 녹음하게 해요.</li>
+<li><strong>욕설, 혐오 표현, 특정인 비방</strong>, <strong>광고와 연락처</strong>, <strong>성적인 내용, 범죄 모의나 자랑</strong>은 등록하지 않고 사유를 알려 줘요.</li>
+<li><strong>실명, 전화번호, 주소, 학교·회사 이름</strong> 같은 개인정보는 글에서 가리고, 음성은 공개하지 않고 글만 올릴지 직접 고르게 해요.</li>
+<li><strong>자해나 자살을 암시하는 내용</strong>은 공개하지 않고, 도움받을 수 있는 곳을 바로 보여 줘요. 거절당한 것처럼 느껴지지 않게 따뜻한 말로요.</li>
+</ul>
+<p>판단이 애매한 녹음은 “보류”로 두고 제가 하루 한 번 직접 확인해요. 등록된 뒤에도 신고가 쌓이면 자동으로 내리고 다시 확인해요.</p>
+
+<h2>소원 빌기</h2>
+<p>고민 털어놓기는 무료예요. 소원 빌기는 한 번에 1포인트(1달러)이고, 포인트는 페이팔로 10달러씩 충전해요. 포인트는 검수를 통과한 다음에 차감해서, 등록되지 않은 소원 때문에 포인트를 돌려받을 일이 없게 했어요. “소원이 이루어진다”는 말은 쓰지 않아요. 마음을 담아 비는 곳이에요.</p>
+
+<h2>목소리와 개인정보</h2>
+<ul>
+<li>회원 정보는 받지 않아요. 도배를 막으려고 기기에 임의의 식별값만 저장해요.</li>
+<li>등록되지 않은 녹음은 바로 지워요.</li>
+<li>등록된 음성은 1개월 뒤 자동으로 지우고, 글은 개인정보를 가린 버전만 남겨요.</li>
+<li>결제는 페이팔이 처리해요. 앱에는 포인트 잔액과 포인트 복구 코드만 남아서, 기기를 바꿔도 복구 코드로 포인트를 되찾을 수 있어요.</li>
+<li>개인정보를 지운 글은 동의한 범위 안에서 AI 학습과 통계에 쓰일 수 있어요. 녹음 전에 이 내용을 알리고 동의를 받아요(만 14세 이상).</li>
+</ul>
+
+<h2>첫 버전에서 빼는 것</h2>
+<p>회원가입, 댓글, 1:1 대화, 음성 변조, 데이터 판매는 첫 버전에 넣지 않아요. 털어놓고, 듣고, 공감하는 것만 먼저 잘 만들려고 해요. 공개하기 전에 개인정보처리방침과 이용약관을 따로 만들 거예요.</p>
+
+<h2>만드는 과정도 여기에 올릴게요</h2>
+<p>Bamboo Echo는 tagworks.io/bambooecho에서 만들어질 예정이에요. 만드는 과정과 공개 소식은 이 블로그에 올릴게요. <a href="/subscribe">새 글을 메일로 받기</a>를 신청하면 공개될 때 알려 드려요.</p>`,
+  },
+  {
     // Draft (first post of the personal brand, brand decision 2026-12-10). Written by Claude from the
     // decision document only; fill the ✍️ parts in your own words and check the career facts.
     // To publish: remove draft, set published/updated to the day, add the URL to app/sitemap.xml.

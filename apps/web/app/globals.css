@@ -310,7 +310,8 @@ svg {
    spaces, so it would stop lines from breaking at all and push text off small screens. */
 :root:lang(ja) *,
 :root:lang(zh) * {
-  word-break: normal;
+  /* !important: component styles set keep-all with equal or higher specificity. */
+  word-break: normal !important;
 }
 
 /* Phones: the global header has two rows (components/site/global-header.module.css). */

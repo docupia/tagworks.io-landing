@@ -6,7 +6,7 @@
 
 import { tagKey } from "./blog-pillars";
 
-export type WorkSlug = "hosting" | "notes";
+export type WorkSlug = "hosting" | "notes" | "bambooecho";
 type Copy = [english: string, korean: string];
 
 /** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
@@ -119,6 +119,32 @@ export const WORKS: Work[] = [
     ],
     open: ["Open TagWorks Notes", "TagWorks Notes 열기"],
     recruiting: "/labs/notes/beta",
+  },  {
+    // In planning (2026-12-10). /bambooecho is a preview page until the app is built there.
+    slug: "bambooecho",
+    name: "Bamboo Echo",
+    href: "/bambooecho",
+    status: "experiment",
+    kind: "app",
+    tags: ["만들기", "AI와일하기", "음성", "대나무숲"],
+    art: { from: "#15803d", to: "#0d9488", mark: "竹" },
+    homePost: "bamboo-echo-plan",
+    started: "2026-12",
+    summary: [
+      "A bamboo forest for the AI age: say what's on your mind or make a wish out loud, with no sign-up. AI checks each recording, and the ones that pass are heard at random by others.",
+      "AI 시대의 대나무숲. 가입 없이 목소리로 고민을 털어놓거나 소원을 빌어요. AI가 녹음을 검수하고, 통과한 목소리는 다른 사람이 랜덤으로 들어요.",
+    ],
+    why: [
+      "People need somewhere to say what they can't say anywhere else, and AI is now good enough to keep that place safe without asking who you are. With consent, the worries left here can also help AI understand people better.",
+      "어디에도 못 하는 말을 털어놓을 곳이 필요하고, 이제는 누구인지 묻지 않아도 AI가 그곳을 안전하게 지켜 줄 수 있어요. 동의한 범위에서는 여기 남은 고민이 AI가 사람을 더 잘 이해하는 데도 쓰일 수 있어요.",
+    ],
+    features: [
+      ["Record up to a minute, with no account. Your voice is turned into text.", "가입 없이 최대 1분까지 녹음해요. 목소리는 글로 바뀌어요."],
+      ["AI checks every recording: abuse, ads and personal details are kept out, and anything that hints at self-harm gets help information instead of being posted.", "AI가 모든 녹음을 검수해요. 욕설·광고·개인정보는 걸러지고, 자해를 암시하는 내용은 공개하지 않고 도움받을 곳을 안내해요."],
+      ["Listen to others at random, and leave one quiet reaction.", "다른 사람의 목소리를 랜덤으로 듣고, 공감 하나를 남겨요."],
+      ["Voices are deleted after a month; only text with personal details removed stays.", "음성은 1개월 뒤 지워지고, 개인정보를 가린 글만 남아요."],
+    ],
+    open: ["Preview Bamboo Echo", "Bamboo Echo 미리 보기"],
   },
 ];
 

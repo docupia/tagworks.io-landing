@@ -5,7 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { LOCALES, text, type Locale } from "@/lib/i18n";
 
 export const SUBSCRIBE_PATH = "/subscribe";
-export const NEWSLETTER_SOURCES = ["home", "blog", "post", "subscribe"] as const;
+export const NEWSLETTER_SOURCES = ["home", "blog", "post", "subscribe", "bambooecho"] as const;
 export type NewsletterSource = (typeof NEWSLETTER_SOURCES)[number];
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

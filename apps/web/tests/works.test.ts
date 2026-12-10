@@ -71,7 +71,7 @@ test("pinned works come first, then the newest", () => {
 });
 
 test("works filter by kind and by tag (tag spelling doesn't matter)", () => {
-  assert.deepEqual(filterWorks(WORKS, { kind: "app" }).map((work) => work.slug), ["notes"]);
+  assert.deepEqual(filterWorks(WORKS, { kind: "app" }).map((work) => work.slug), ["notes", "bambooecho"]);
   assert.deepEqual(filterWorks(WORKS, { tag: "mcp" }).map((work) => work.slug), ["hosting"]);
   assert.equal(filterWorks(WORKS, { kind: "nonsense" }).length, WORKS.length);
   assert.deepEqual(filterWorks(WORKS, { kind: "game" }), []);
@@ -98,5 +98,5 @@ test("each project's home post is published, and projects run in start order", a
   for (const work of WORKS) {
     if (work.homePost) assert.ok(BLOG_POSTS.some((post) => post.slug === work.homePost), `${work.slug}: ${work.homePost} is not published`);
   }
-  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes"]);
+  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes", "bambooecho"]);
 });
