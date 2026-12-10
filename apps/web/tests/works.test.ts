@@ -91,3 +91,12 @@ test("consulting services (shown from data) are translated", () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test("each project's home post is published, and projects run in start order", async () => {
+  const { BLOG_POSTS } = await import("../lib/blog-posts");
+  const { projectsInOrder } = await import("../lib/works");
+  for (const work of WORKS) {
+    if (work.homePost) assert.ok(BLOG_POSTS.some((post) => post.slug === work.homePost), `${work.slug}: ${work.homePost} is not published`);
+  }
+  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes"]);
+});

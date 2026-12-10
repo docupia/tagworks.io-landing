@@ -355,6 +355,12 @@ const translations: Record<string, Translation> = {
   "About consulting": ["コンサルティングについて", "Sobre la consultoría", "Mehr zur Beratung", "了解咨询服务"],
   "The newest posts on making, thinking and enjoying.": ["作ること・考えること・楽しむことについての最新記事です。", "Los artículos más recientes sobre crear, pensar y disfrutar.", "Die neuesten Beiträge übers Machen, Denken und Genießen.", "关于制作、思考和爱好的最新文章。"],
 
+  // Home by project (2026-12-10)
+  "Projects": ["プロジェクト", "Proyectos", "Projekte", "项目"],
+  "What I'm building and running now, one project at a time.": ["いま作って運営しているものです。プロジェクトごとにすぐ試せて、関連記事も読めます。", "Lo que estoy construyendo y manteniendo ahora, proyecto por proyecto.", "Was ich gerade baue und betreibe, Projekt für Projekt.", "我现在正在做和运营的东西，一个项目一个项目地看。"],
+  "Project {n}": ["プロジェクト {n}", "Proyecto {n}", "Projekt {n}", "项目 {n}"],
+  "From the blog": ["ブログ記事", "Del blog", "Aus dem Blog", "博客文章"],
+
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

@@ -46,6 +46,8 @@ export interface Work {
   recruiting?: string;
   /** Direct call to action on the card, so visitors can start without reading the work's page first. */
   start?: WorkStart;
+  /** Blog post linked from this work's project block on the home page (a published slug; tests check it). */
+  homePost?: string;
 }
 
 /** A card button: one target for visitors, another for signed-in members. */
@@ -66,6 +68,7 @@ export const WORKS: Work[] = [
     tags: ["만들기", "AI와일하기", "HTML", "MCP"],
     pinned: true,
     art: { from: "#2563eb", to: "#0ea5e9", mark: "</>" },
+    homePost: "publish-claude-artifacts",
     started: "2026-09",
     summary: [
       "Publish an HTML page made with AI as a permanent link, and see where visitors come from and what they click.",
@@ -98,6 +101,7 @@ export const WORKS: Work[] = [
     tags: ["만들기", "메모", "일정", "PWA"],
     pinned: true,
     art: { from: "#7c3aed", to: "#ec4899", mark: "#" },
+    homePost: "tagworks-notes-guide",
     started: "2026-12",
     summary: [
       "Notes whose tags know what they are: a date tag puts the note on your agenda and reminds you, an amount tag adds up.",
@@ -152,4 +156,9 @@ export function filterWorks(works: Work[], filter: { kind?: string; tag?: string
   return works.filter((work) =>
     (!isWorkKind(filter.kind) || work.kind === filter.kind)
     && (!tag || work.tags.some((label) => tagKey(label) === tag)));
+}
+
+/** Projects on the home page, in the order they were started (project 1 first). */
+export function projectsInOrder(works: Work[] = WORKS): Work[] {
+  return [...works].sort((a, b) => (a.started < b.started ? -1 : a.started > b.started ? 1 : 0));
 }

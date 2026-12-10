@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import grid from "@/components/site/card-grid.module.css";
+import type { CSSProperties } from "react";
 import { SectionHeader } from "@/components/site/page-header";
 import { SubscribeForm } from "@/components/site/subscribe-form";
-import { NextWorkCard, WorkCard } from "@/components/site/work-card";
-import { pillarToken, PILLARS, postPillars } from "@/lib/blog-pillars";
+import { workKindLabel, workStatusLabel } from "@/components/site/work-card";
 import { BLOG_POSTS, postLang } from "@/lib/blog-posts";
-import { blogFilterHref } from "@/lib/blog-tags";
 import { CONSULTING_CASES, CONSULTING_SERVICES } from "@/lib/consulting";
 import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
-import { WORKS } from "@/lib/works";
+import { fill } from "@/lib/plans";
+import { projectsInOrder } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
-// TagWorks home, laid out as a portal: latest writing → newest apps from Labs →
-// working together → [what I'm into lately: after public notes, step 9b] →
-// e-mail subscription → links. No self-introduction here (2026-12-10: that
-// goes in a blog post). A section with nothing to show is left out. The HTML hosting service
+// TagWorks home, by project (2026-12-10): one block per project (what it is, how to
+// start, one blog post about it) → consulting → e-mail subscription → links.
+// No self-introduction here (that goes in a blog post). A section with nothing to show is left out. The HTML hosting service
 // lives at /hosting. Copy lives here; works, posts and services come from lib/.
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,62 +48,58 @@ export default async function BrandHomePage({ searchParams }: {
   const pick = (pair: [string, string]) => text(locale, pair[0], pair[1]);
   const user = await getCurrentUser().catch(() => null);
 
-  // Newest apps first (start month), up to five plus the "next" card.
-  const featured = [...WORKS].sort((a, b) => (a.started < b.started ? 1 : a.started > b.started ? -1 : 0)).slice(0, 5);
-  const latest = [...BLOG_POSTS]
-    .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0))
-    .slice(0, 6);
-  const pillars = PILLARS
-    .map((pillar) => ({ pillar, count: BLOG_POSTS.filter((post) => postPillars(post).includes(pillar)).length }))
-    .filter((entry) => entry.count > 0);
+  // One block per project, in the order they were started, each with one blog post.
+  const projects = projectsInOrder().map((work) => ({
+    work,
+    post: work.homePost ? BLOG_POSTS.find((post) => post.slug === work.homePost) : undefined,
+  }));
   const cases = CONSULTING_CASES.slice(0, 2);
 
   return (
     <div className={styles.page}>
       <main id="main">
         <h1 className={styles.srOnly}>{tx("TagWorks: latest writing and apps", "TagWorks: 최신 글과 앱")}</h1>
-        {latest.length ? (
-          <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="latest-title">
-            <SectionHeader id="latest-title" title={tx("Blog", "블로그")}
-              lead={tx("The newest posts on making, thinking and enjoying.", "만들기·생각·취향에 관한 최신 글이에요.")}
-              more={{ href: "/blog", label: tx("All posts", "글 전체 보기") }} />
-            {pillars.length ? (
-              <nav className={styles.pillars} aria-label={tx("Pillars", "분류")}>
-                {pillars.map(({ pillar, count }) => (
-                  <Link prefetch={false} key={pillar.id} className={styles.pillar} href={blogFilterHref(pillarToken(pillar))}>
-                    {pick(pillar.name)} <span>{count}</span>
+        <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="projects-title">
+          <SectionHeader id="projects-title" title={tx("Projects", "프로젝트")}
+            lead={tx("What I'm building and running now, one project at a time.", "지금 만들고 운영하는 것들이에요. 프로젝트마다 바로 써 보고, 관련 글도 읽어 보세요.")}
+            more={{ href: "/labs", label: tx("All of Labs", "랩스 전체") }} />
+          <ol className={styles.projects}>
+            {projects.map(({ work, post }, index) => {
+              const start = work.start;
+              const primary = start
+                ? { href: user ? start.signedInHref : start.href, label: pick(user ? start.signedInLabel : start.label) }
+                : { href: work.href, label: pick(work.open) };
+              return (
+                <li key={work.slug} className={styles.project} aria-labelledby={`project-${work.slug}`}>
+                  <Link prefetch={false} href={`/labs/${work.slug}`} className={styles.projectArt} tabIndex={-1} aria-hidden="true"
+                    style={{ "--art-from": work.art.from, "--art-to": work.art.to } as CSSProperties}>
+                    {work.image ? <img src={work.image} alt="" loading="lazy" /> : <span>{work.art.mark}</span>}
                   </Link>
-                ))}
-              </nav>
-            ) : null}
-            <ul className={grid.grid}>
-              {latest.map((post) => (
-                <li key={post.slug}>
-                  <Link prefetch={false} href={`/blog/${post.slug}`} className={styles.postCard}>
-                    <span className={styles.postMeta}>
-                      <time dateTime={post.published}>{post.published}</time>
-                      {postPillars(post).length ? ` · ${postPillars(post).map((pillar) => pick(pillar.name)).join(" · ")}` : ""}
-                    </span>
-                    <strong lang={postLang(post)}>{post.short}</strong>
-                    <span className={styles.postCardText} lang={postLang(post)}>{post.card}</span>
-                  </Link>
+                  <div className={styles.projectBody}>
+                    <p className={styles.projectMeta}>
+                      <span className={styles.projectNumber}>{fill(tx("Project {n}", "프로젝트 {n}"), { n: index + 1 })}</span>
+                      <span className={`${styles.status}${work.status === "live" ? ` ${styles.live}` : ""}`}>{workStatusLabel(locale, work.status)}</span>
+                      <span>{workKindLabel(locale, work.kind)}</span>
+                    </p>
+                    <h3 id={`project-${work.slug}`}><Link prefetch={false} href={`/labs/${work.slug}`}>{work.name}</Link></h3>
+                    <p className={styles.projectSummary}>{pick(work.summary)}</p>
+                    <div className={styles.projectActions}>
+                      <Link prefetch={false} className={styles.primary} href={primary.href}>{primary.label}</Link>
+                      <Link prefetch={false} className={styles.secondary} href={`/labs/${work.slug}`}>{tx("Read more", "자세히 보기")}</Link>
+                    </div>
+                    {post ? (
+                      <Link prefetch={false} className={styles.projectPost} href={`/blog/${post.slug}`}>
+                        <span className={styles.projectPostLabel}>{tx("From the blog", "블로그 글")}</span>
+                        <strong lang={postLang(post)}>{post.short}</strong>
+                        <span lang={postLang(post)}>{post.card}</span>
+                      </Link>
+                    ) : null}
+                  </div>
                 </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {featured.length ? (
-          <section id="labs" className={`${styles.inner} ${styles.section}`} aria-labelledby="labs-title">
-            <SectionHeader id="labs-title" title={tx("Labs", "랩스")}
-              lead={tx("Apps and experiments you can use today.", "지금 써 볼 수 있는 앱과 실험이에요.")}
-              more={{ href: "/labs", label: tx("All of Labs", "랩스 전체") }} />
-            <ul className={grid.grid}>
-              {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} signedIn={Boolean(user)} /></li>)}
-              <li><NextWorkCard locale={locale} /></li>
-            </ul>
-          </section>
-        ) : null}
+              );
+            })}
+          </ol>
+        </section>
 
         <section className={`${styles.inner} ${styles.section}`} aria-labelledby="consulting-title">
           <SectionHeader id="consulting-title" title={tx("Consulting", "컨설팅")}

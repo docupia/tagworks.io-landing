@@ -17,7 +17,8 @@ import type { WorkSlug } from "./works";
 export type BlogPost = {
   slug: string;
   /**
-   * "guide" (default): how-to for TagWorks Hosting. "story": how and why one of the works was made.
+   * "guide" (default): how-to for a work (TagWorks Hosting unless `work` says otherwise).
+   * "story": how and why one of the works was made.
    * "essay": thoughts and records that are not about one work.
    */
   kind?: "guide" | "story" | "essay";
@@ -161,6 +162,68 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
       ["Why use TagWorks if the tool already hosts my app?", "For a single page you share in many places: you get a permanent link, a QR code and analytics that show which channel brings visitors and clicks."],
     ],
     body: "<p>For a single page, <a href=\"/hosting\">TagWorks gives you a permanent HTML link</a> with a QR code and click tracking, without setting up hosting.</p>\n<h2>Is TagWorks right for this page?</h2>\n<div class=\"tablewrap\"><table>\n<thead><tr><th>Your page</th><th>Use</th></tr></thead>\n<tbody>\n<tr><td>One landing, sign-up, event or promo page</td><td>TagWorks works well</td></tr>\n<tr><td>Several pages, user logins, a database or server code</td><td>Keep the platform's own hosting, or another full hosting service</td></tr>\n</tbody></table></div>\n<div class=\"box\">\n<h3>What TagWorks accepts</h3>\n<ul>\n<li>One HTML file, plus the PNG, JPG, WebP or GIF images it uses. Images are resized and compressed for you.</li>\n<li>CSS inside the HTML (<code>&lt;style&gt;</code>) or loaded from an <code>https://</code> URL, such as a CDN. Separate local <code>.css</code> files are not uploaded.</li>\n<li>Scripts in the page keep working, but the public page runs in an isolated sandbox, so some browser features may be limited.</li>\n<li>Pages can't hold server code, databases or secret API keys. TagWorks hosts the page, not a backend.</li>\n</ul>\n</div>\n\n<h2>Step by step</h2>\n<ol class=\"steps\">\n<li><strong>Ask for a single HTML version</strong><p>Ask the tool (or another AI assistant, pasting in the design) to rebuild the page as one self-contained HTML file:</p></li>\n</ol>\n<pre><code>Please give me this page as one complete, self-contained HTML file.\n- Put all CSS inside a &lt;style&gt; tag in the &lt;head&gt;.\n- If you use a library, load it from an https:// CDN URL.\n- Refer to images by file name only (for example hero.jpg), so I can upload them with the page.\n- Don&#x27;t use a build step, a framework project or a backend.</code></pre>\n<ol class=\"steps\" start=\"2\" style=\"counter-reset:s 1\">\n<li><strong>Save the file and images</strong><p>Save the result as <code>index.html</code> and put its images next to it.</p></li>\n<li><strong>Check it in your browser</strong><p>Open the file on your computer. If it looks right locally with its images, it will look right on TagWorks.</p></li>\n<li><strong>Upload to TagWorks</strong><p><a href=\"/account/signup\">Sign up free</a>, drop the file and images, and copy your permanent link.</p></li>\n<li><strong>Share and track</strong><p>Compare which channel sends visitors and who clicks your main button.</p></li>\n</ol>\n\n<h2>What you get</h2>\n<div class=\"tablewrap\"><table>\n<thead><tr><th>Feature</th><th>Details</th></tr></thead>\n<tbody>\n<tr><td>Permanent link</td><td>A public URL that stays the same. Visitors don't need an account.</td></tr>\n<tr><td>QR code</td><td>Download it from your dashboard for print, posters or slides.</td></tr>\n<tr><td>Unlimited edits</td><td>Upload a new version anytime. The URL and QR code don't change.</td></tr>\n<tr><td>Analytics</td><td>Visits, where visitors came from (Instagram, blog, direct and more) and which outbound links they clicked.</td></tr>\n</tbody></table></div>\n\n<h2>Pricing</h2>\n<p>The Free plan gives you 1 live link with unlimited edits and basic analytics; free pages show a small TagWorks badge. Starter ($5/month) gives you 5 links without the badge, and Pro ($15/month) gives you 30 links plus visitor journey, period comparison and CSV export. <a href=\"/hosting#pricing\">See pricing</a>.</p>",
+  },
+  {
+    // How to use TagWorks Notes (project 2 on the home page). Facts match the app as of 2026-12-10.
+    slug: "tagworks-notes-guide",
+    kind: "guide",
+    lang: "ko",
+    work: "notes",
+    tag: "TagWorks Notes",
+    tags: ["TagWorks Notes", "만들기", "메모", "일정"],
+    short: "TagWorks Notes 사용법",
+    card: "메모를 적고 태그만 붙이면 일정, 금액, 사람, 장소로 알아서 정리돼요. 첫 메모부터 검색, 알림, 여러 기기에서 쓰는 법까지.",
+    title: "TagWorks Notes 사용법: 태그만 붙이면 일정·금액·사람이 정리되는 메모",
+    description: "TagWorks Notes 사용법. “내일 3시”는 일정, “12,000원”은 금액이 되는 태그, 일정 탭과 알림, 검색 문법, 계정 동기화와 백업까지 한 번에 정리했어요.",
+    h1: "TagWorks Notes 사용법",
+    lead: "메모를 적고 태그만 붙이면, 태그가 스스로 종류를 알아봐요. “내일 3시”는 일정이 되고 “12,000원”은 금액이 돼요. 가입 없이 바로 써 볼 수 있어요.",
+    published: "2026-12-10",
+    updated: "2026-12-10",
+    readMinutes: 5,
+    faq: [
+      ["가입해야 쓸 수 있나요?", "아니요. tagworks.io/notes를 열면 바로 쓸 수 있고, 메모는 이 기기의 브라우저에 저장돼요. 여러 기기에서 같은 메모를 보려면 로그인한 뒤 설정에서 계정 동기화를 켜면 돼요."],
+      ["메모 내용이 서버에 올라가나요?", "계정 동기화를 켜지 않으면 올라가지 않아요. 일정 알림을 켜면 알림을 보낼 시각만 서버에 저장되고, 메모 내용은 보내지 않아요."],
+      ["무료인가요?", "지금은 베타라서 모든 기능이 무료예요. 나중에 유료 기능이 생기면 베타 테스터는 1년 동안 무료로 쓸 수 있어요."],
+    ],
+    body: `<p><a href="/notes">TagWorks Notes</a>는 메모를 적고 태그만 붙이면, 태그가 스스로 종류를 알아보는 메모 앱이에요. “내일 3시”는 일정이 되고, “12,000원”은 금액이 되고, “@민수”는 사람, “장소: 강남역”은 장소가 돼요. 메모인지 일정인지 지출인지 먼저 고르지 않고 한 곳에 적으면 돼요. 지금은 베타이고, 가입 없이 바로 써 볼 수 있어요.</p>
+
+<h2>첫 메모 적기</h2>
+<p><a href="/notes">tagworks.io/notes</a>를 열고 위쪽의 <strong>새 메모</strong>를 누르세요. 내용을 적고, 아래 태그 칸에 태그를 입력한 뒤 Enter를 누르면 태그가 붙어요. <strong>메모 저장</strong>을 누르면 끝이에요.</p>
+<p>메모는 이 기기의 브라우저에 저장돼요. 로그인하지 않아도 되고, 적은 내용이 서버로 가지 않아요.</p>
+
+<h2>태그가 알아보는 네 가지</h2>
+<ul>
+<li><strong>날짜와 시간</strong>: “내일 3시”, “다음주 월요일”, “12/24 19:00”, “2026-12-24”. 적는 순간 실제 날짜로 바꿔 저장해서, 일주일 뒤에 봐도 “내일”이 밀리지 않아요. 오전·오후를 적지 않은 1~6시는 오후로 봐요.</li>
+<li><strong>금액</strong>: “12,000원”, “4만 5천원”, “$12.50”, “10달러”, “€9”, “1500엔”. 메모 목록 위에 금액 합계가 바로 나와요.</li>
+<li><strong>사람</strong>: “@민수”. 이름에 띄어쓰기가 있으면 “@[김 지영]”처럼 대괄호로 묶어요.</li>
+<li><strong>장소</strong>: “장소: 강남역”. 장소 태그를 누르면 지도에서 열려요.</li>
+</ul>
+<p>나머지(여행, 업무 같은 말)는 일반 태그예요. 날짜처럼 읽히는 말을 그냥 태그로 두고 싶으면 앞에 #을 붙이세요. “#내일”은 날짜가 아니라 그냥 ‘내일’ 태그가 돼요.</p>
+
+<h2>본문에 바로 태그 쓰기</h2>
+<p>태그 칸을 쓰지 않고 본문에 바로 적어도 돼요. <code>#여행</code>, <code>@민수</code>처럼 쓰고, 띄어쓰기가 있으면 대괄호로 묶어요: <code>#[내일 3시]</code>, <code>#[12,000원]</code>, <code>📍[강남역 2번 출구]</code>. 저장하면 태그로 알아봐요. 인터넷 주소나 이메일 속의 #, @는 태그로 읽지 않아요.</p>
+
+<h2>일정 탭과 알림</h2>
+<p>날짜 태그가 붙은 메모는 위쪽 <strong>일정</strong> 탭에 날짜순으로 모여요. 오늘·내일 할 일과 약속을 한눈에 볼 수 있어요.</p>
+<p>오른쪽 위 설정에서 <strong>일정 알림</strong>을 켜면, 시간이 있는 메모를 정시나 몇 분 전, 1시간 전, 하루 전 중 고른 때에 알려 줘요. 알림을 보내려고 일정 시각만 서버에 저장하고, 메모 내용은 보내지 않아요. iPhone에서는 먼저 홈 화면에 추가한 뒤 알림을 켤 수 있어요.</p>
+
+<h2>검색</h2>
+<ul>
+<li>띄어쓰기로 나열하면 모두 포함: <code>업무 이번주</code></li>
+<li><code>|</code>는 하나라도 포함: <code>카페|식당</code></li>
+<li><code>-</code>는 제외: <code>업무 -완료</code></li>
+<li>날짜 태그: <code>오늘</code>, <code>내일</code>, <code>이번주</code>, <code>이번달</code>, <code>2026-12</code></li>
+<li>적은 날: <code>작성:이번달</code> · 사람: <code>@민수</code> · 장소: <code>장소:강남역</code></li>
+</ul>
+<p>예를 들어 <code>식비 작성:이번달</code>로 찾으면 이번 달에 적은 식비 메모와 그 금액 합계가 한 번에 보여요. 검색창 옆 <strong>?</strong>에 마우스를 올리면 이 규칙을 다시 볼 수 있어요.</p>
+
+<h2>여러 기기에서 쓰기와 백업</h2>
+<p>로그인하고 설정에서 <strong>계정 동기화</strong>를 켜면 다른 기기에서도 같은 메모를 볼 수 있어요. 이때부터 메모 내용이 TagWorks 계정에 저장되고, 같은 메모를 두 기기에서 고치면 나중에 고친 내용이 남아요. 인터넷이 끊겨도 적을 수 있고, 다시 연결되면 자동으로 맞춰요.</p>
+<p>동기화를 켜지 않았다면 설정의 <strong>백업 내보내기</strong>로 가끔 파일을 받아 두세요. 다른 브라우저에서 <strong>백업 가져오기</strong>로 옮길 수도 있어요.</p>
+<p>휴대폰에서는 홈 화면에 추가하면 앱처럼 쓸 수 있어요. iPhone은 공유 → 홈 화면에 추가를 누르세요.</p>
+
+<h2>베타 테스터를 찾고 있어요</h2>
+<p>Notes는 지금 베타예요. 평소처럼 써 보면서 불편한 점과 바라는 점을 알려 주실 분을 <a href="/labs/notes/beta">베타 테스터</a>로 모집하고 있어요. 나중에 유료 기능이 생기면 테스터는 1년 동안 무료예요.</p>`,
   },
   {
     // Draft (first post of the personal brand, brand decision 2026-12-10). Written by Claude from the

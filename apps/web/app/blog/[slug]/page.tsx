@@ -96,7 +96,7 @@ export default async function BlogPostPage({ params }: Props) {
               ))}
             </section>
           ) : null}
-          {postKind(post) === "guide" ? <BlogCta locale={locale} /> : work ? <WorkCta locale={locale} work={work} /> : null}
+          {postKind(post) === "guide" && postWork(post) === "hosting" ? <BlogCta locale={locale} /> : work ? <WorkCta locale={locale} work={work} /> : null}
           {postKind(post) === "guide" ? null : <SubscribeBox locale={locale} source="post" />}
           <section className={styles.related} aria-labelledby="related-title">
             <h2 id="related-title">{tx("More posts", "다른 글")}</h2>

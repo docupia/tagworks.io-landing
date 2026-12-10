@@ -403,3 +403,129 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Home: one block per project */
+.projects {
+  display: grid;
+  gap: 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+}
+
+@media (min-width: 800px) {
+  .project {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.projectArt {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  background: linear-gradient(135deg, var(--art-from), var(--art-to));
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+}
+
+.projectArt span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(2.6rem, 7vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.projectArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.projectBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.projectMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  color: var(--tw-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.projectNumber {
+  color: var(--tw-accent-dark);
+  font-weight: 800;
+}
+
+.project h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+.project h3 a {
+  color: var(--tw-ink);
+  text-decoration: none;
+}
+
+.project h3 a:hover {
+  color: var(--tw-accent-dark);
+}
+
+.projectSummary {
+  margin: 0;
+  color: var(--tw-text);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.projectActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.projectPost {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: var(--tw-radius-sm);
+  background: var(--tw-soft);
+  color: var(--tw-text);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  text-decoration: none;
+  word-break: keep-all;
+}
+
+.projectPost strong {
+  color: var(--tw-ink);
+  font-size: 1rem;
+}
+
+.projectPost:hover strong {
+  color: var(--tw-accent-dark);
+}
+
+.projectPostLabel {
+  color: var(--tw-accent-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
