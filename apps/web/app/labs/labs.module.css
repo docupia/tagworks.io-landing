@@ -1,24 +1,7 @@
 /* /works and /works/[slug]: builds on the brand home's look (brand-home.module.css). */
+/* Page top: components/site/page-header.tsx draws the header; this only spaces what follows. */
 .intro {
-  padding: 64px 0 40px;
-}
-
-.intro h1 {
-  margin: 0;
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  word-break: keep-all;
-}
-
-.crumbs {
-  margin: 0 0 20px;
-  color: var(--tw-muted);
-  font-size: 0.9rem;
-}
-
-.crumbs a {
-  color: var(--tw-body);
+  padding: 0 0 40px;
 }
 
 .facts {

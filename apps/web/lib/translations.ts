@@ -141,7 +141,6 @@ const translations: Record<string, Translation> = {
   "In the workshop": ["制作中", "En el taller", "In der Werkstatt", "制作中"],
   "The next thing on the shelf": ["次に並ぶもの", "Lo próximo del estante", "Das Nächste im Regal", "下一件货品"],
   "New things show up on the blog first, while they are being made.": ["新しく作るものは、作る過程からまずブログに載せます。", "Lo nuevo aparece primero en el blog, mientras se construye.", "Neues erscheint zuerst im Blog, schon während es entsteht.", "新东西会在制作过程中先出现在博客上。"],
-  "Latest writing": ["最新の記事", "Lo último del blog", "Neueste Beiträge", "最新文章"],
   "All posts": ["記事をすべて見る", "Todas las entradas", "Alle Beiträge", "全部文章"],
   "Build something together": ["一緒に作る", "Construyamos algo juntos", "Gemeinsam etwas bauen", "一起做点东西"],
   "Everything here I planned, built and run myself. If you want something similar for your team, tell me about it.": ["ここにあるものは、企画から開発、運営まで自分で手がけました。似たものを作りたければ、ぜひ話を聞かせてください。", "Todo lo que hay aquí lo planifiqué, construí y opero yo. Si quieres algo parecido para tu equipo, cuéntamelo.", "Alles hier habe ich selbst geplant, gebaut und betrieben. Wenn du etwas Ähnliches für dein Team möchtest, erzähl mir davon.", "这里的一切都是我从策划、开发到运营亲手完成的。如果你的团队想做类似的东西，欢迎聊聊。"],
@@ -243,7 +242,6 @@ const translations: Record<string, Translation> = {
   "A developer of 25 years who can't stand inefficiency. I studied law, and this is where I work out better ways with AI. Apps and tools I build, writing on making, thinking and enjoying, and help with integrations, automation and AI.": ["非効率を見過ごせない開発歴25年の開発者。法学を学び、ここでAIと一緒により良いやり方を作っています。自作のアプリやツール、作ること・考えること・楽しむことについての文章、そして連携・自動化・AI導入のお手伝い。", "Un desarrollador con 25 años de oficio que no soporta la ineficiencia. Estudié Derecho, y aquí busco mejores formas de hacer las cosas con IA. Apps y herramientas que construyo, textos sobre crear, pensar y disfrutar, y ayuda con integraciones, automatización e IA.", "Ein Entwickler mit 25 Jahren Erfahrung, der Ineffizienz nicht ausstehen kann. Ich habe Jura studiert, und hier finde ich mit KI bessere Wege. Apps und Werkzeuge, die ich baue, Texte übers Machen, Denken und Genießen und Hilfe bei Integrationen, Automatisierung und KI.", "一个看不得低效的25年开发者。学过法律，在这里和AI一起探索更好的做法。这里有我做的应用和工具，关于制作、思考和爱好的文章，以及集成、自动化和AI落地方面的帮助。"],
   "I've spent 25 years fixing inefficiency. Now I do it with AI.": ["25年間、非効率を直してきました。今はAIと一緒に。", "Llevo 25 años arreglando ineficiencias. Ahora lo hago con IA.", "Seit 25 Jahren behebe ich Ineffizienz. Jetzt mit KI.", "25年来一直在修正低效。现在和AI一起。"],
   "Apps, tools and experiments made to cut out a little inefficiency. I planned, built and run each one myself; open one to see why it was made and what it does.": ["非効率を少しずつ減らすために作ったアプリ、ツール、実験です。どれも企画から開発、運営まで自分でやっています。開くと、なぜ作ったのか、何ができるのかがわかります。", "Apps, herramientas y experimentos hechos para quitar un poco de ineficiencia. Cada uno lo ideé, lo construí y lo mantengo yo; abre uno para ver por qué existe y qué hace.", "Apps, Werkzeuge und Experimente, die ein Stück Ineffizienz beseitigen sollen. Jedes habe ich selbst geplant, gebaut und betreibe es; öffne eines, um zu sehen, warum es entstand und was es kann.", "为了一点点减少低效而做的应用、工具和实验。每一个都由我自己策划、开发和运营；点开就能看到为什么做、能做什么。"],
-  "Work with me": ["一緒に働く", "Trabajemos juntos", "Zusammenarbeiten", "合作"],
   "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.": ["連携がうまくいかない、手間がかかりすぎる、AIをどこに使えばいいかわからない。そんなときはご相談ください。", "Si una integración no conecta, una tarea exige demasiadas manos o no sabes dónde encaja la IA, hablemos.", "Wenn eine Integration nicht klappt, eine Aufgabe zu viel Handarbeit braucht oder du nicht weißt, wo KI passt – lass uns reden.", "如果集成接不上、某件事太费人手，或者不确定AI该用在哪里，来聊聊吧。"],
   "Book a free 30-minute call": ["無料30分相談を申し込む", "Reserva una llamada gratuita de 30 minutos", "Kostenloses 30-Minuten-Gespräch buchen", "预约免费30分钟咨询"],
   "Pillars": ["分類", "Pilares", "Säulen", "分类"],
@@ -306,7 +304,6 @@ const translations: Record<string, Translation> = {
   // Portal home, works filters, e-mail subscription (2026-12-10)
   "What I made": ["作ったもの", "Lo que he hecho", "Was ich gebaut habe", "我做的东西"],
   "Apps and tools you can use today.": ["今すぐ使えるアプリとツールです。", "Apps y herramientas que puedes usar hoy.", "Apps und Werkzeuge, die du heute nutzen kannst.", "现在就能用的应用和工具。"],
-  "How I can help": ["詳しく見る", "Cómo puedo ayudar", "Wie ich helfen kann", "了解详情"],
   "More of TagWorks": ["TagWorksをもっと見る", "Más de TagWorks", "Mehr von TagWorks", "更多TagWorks内容"],
   "Writing": ["文章", "Escritos", "Texte", "文章"],
   "Filter works": ["作ったものを絞り込む", "Filtrar proyectos", "Projekte filtern", "筛选作品"],
@@ -351,8 +348,12 @@ const translations: Record<string, Translation> = {
   "TagWorks — latest writing and apps": ["TagWorks — 最新の記事とアプリ", "TagWorks — últimos artículos y apps", "TagWorks — neue Beiträge und Apps", "TagWorks — 最新文章与应用"],
   "TagWorks: latest writing and apps": ["TagWorks：最新の記事とアプリ", "TagWorks: últimos artículos y apps", "TagWorks: neue Beiträge und Apps", "TagWorks：最新文章与应用"],
   "New posts and apps from TagWorks Labs: tools that cut a little inefficiency, writing on making, thinking and enjoying, and help with integrations, automation and AI.": ["TagWorksの最新記事とラボの新しいアプリ。非効率を少しずつ減らすツール、作ること・考えること・楽しむことについての文章、そして連携・自動化・AI導入のお手伝い。", "Artículos y apps nuevos de TagWorks Labs: herramientas que quitan un poco de ineficiencia, textos sobre crear, pensar y disfrutar, y ayuda con integraciones, automatización e IA.", "Neue Beiträge und Apps aus den TagWorks Labs: Werkzeuge gegen ein Stück Ineffizienz, Texte übers Machen, Denken und Genießen und Hilfe bei Integrationen, Automatisierung und KI.", "TagWorks的最新文章和实验室的新应用：一点点减少低效的工具，关于制作、思考和爱好的文章，以及集成、自动化和AI落地方面的帮助。"],
-  "Latest from Labs": ["ラボの新しいアプリ", "Lo último de Labs", "Neu aus den Labs", "实验室最新应用"],
   "Apps and experiments you can use today.": ["今すぐ試せるアプリと実験です。", "Apps y experimentos que puedes usar hoy.", "Apps und Experimente, die du heute ausprobieren kannst.", "现在就能试用的应用和实验。"],
+
+  // "Work with me" → "Consulting", unified headers (2026-12-10)
+  "Consulting": ["コンサルティング", "Consultoría", "Beratung", "咨询"],
+  "About consulting": ["コンサルティングについて", "Sobre la consultoría", "Mehr zur Beratung", "了解咨询服务"],
+  "The newest posts on making, thinking and enjoying.": ["作ること・考えること・楽しむことについての最新記事です。", "Los artículos más recientes sobre crear, pensar y disfrutar.", "Die neuesten Beiträge übers Machen, Denken und Genießen.", "关于制作、思考和爱好的最新文章。"],
 
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],

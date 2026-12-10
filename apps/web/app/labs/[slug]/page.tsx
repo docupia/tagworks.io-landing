@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,11 +50,8 @@ export default async function WorkPage({ params }: Props) {
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
-          <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/labs">{tx("Labs", "랩스")}</Link> / <span>{work.name}</span>
-          </nav>
-          <h1>{work.name}</h1>
-          <p className={home.lead}>{tx(...work.summary)}</p>
+          <PageHeader locale={locale} crumbs={[{ label: tx("Labs", "랩스"), href: "/labs" }, { label: work.name }]}
+            title={work.name} lead={tx(...work.summary)} />
           <p className={styles.facts}>
             <span className={`${home.status}${work.status === "live" ? ` ${home.live}` : ""}`}>{workStatusLabel(locale, work.status)}</span>
             <span>{workKindLabel(locale, work.kind)}</span>

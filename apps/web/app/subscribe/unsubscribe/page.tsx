@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { text } from "@/lib/i18n";
@@ -20,8 +21,9 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${works.intro}`}>
-          <h1>{tx("Unsubscribe", "구독 취소")}</h1>
-          <p className={home.lead}>{tx("Press the button and no more emails will be sent to you.", "버튼을 누르면 더 이상 메일을 보내지 않아요.")}</p>
+          <PageHeader locale={locale} crumbs={[{ label: tx("Subscribe", "구독"), href: "/subscribe" }, { label: tx("Unsubscribe", "구독 취소") }]}
+            title={tx("Unsubscribe", "구독 취소")}
+            lead={tx("Press the button and no more emails will be sent to you.", "버튼을 누르면 더 이상 메일을 보내지 않아요.")} />
           <form action={unsubscribe} className={home.heroActions}>
             <input type="hidden" name="token" value={token} />
             <button className={home.primary} style={{ border: 0, cursor: "pointer", font: "inherit", fontWeight: 700 }}>{tx("Unsubscribe", "구독 취소하기")}</button>

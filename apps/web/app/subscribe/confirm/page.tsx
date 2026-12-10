@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { text } from "@/lib/i18n";
@@ -20,8 +21,9 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${works.intro}`}>
-          <h1>{tx("Confirm your subscription", "구독 확인")}</h1>
-          <p className={home.lead}>{tx("Press the button to start getting an email when new posts and works go up.", "버튼을 누르면 새 글과 작품 소식을 메일로 받기 시작해요.")}</p>
+          <PageHeader locale={locale} crumbs={[{ label: tx("Subscribe", "구독"), href: "/subscribe" }, { label: tx("Confirm your subscription", "구독 확인") }]}
+            title={tx("Confirm your subscription", "구독 확인")}
+            lead={tx("Press the button to start getting an email when new posts and works go up.", "버튼을 누르면 새 글과 작품 소식을 메일로 받기 시작해요.")} />
           <form action={confirmSubscription} className={home.heroActions}>
             <input type="hidden" name="token" value={token} />
             <button className={home.primary} style={{ border: 0, cursor: "pointer", font: "inherit", fontWeight: 700 }}>{tx("Confirm subscription", "구독 확인하기")}</button>

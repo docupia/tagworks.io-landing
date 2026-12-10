@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -66,19 +67,16 @@ export default async function BlogPostPage({ params }: Props) {
               {tx("Draft preview. Only you can see this page; it is not listed or indexed until you publish it.", "초안 미리보기예요. 공개하기 전까지 목록과 검색에 나오지 않고, 관리자만 볼 수 있어요.")}
             </p>
           ) : null}
-          <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/">{tx("Home", "홈")}</Link> / <Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link> / <span lang={lang}>{post.short}</span>
-          </nav>
-          <span className={styles.eyebrow}><span lang={lang}>{post.tag}</span> · {postKind(post) === "guide" ? tx("Guide", "가이드") : postPillars(post).map((pillar) => tx(...pillar.name)).join(" · ") || tx("Story", "이야기")}</span>
-          <div lang={lang}>
-            <h1>{post.h1}</h1>
-            <p className={styles.lead}>{post.lead}</p>
-          </div>
+          <PageHeader locale={locale} lang={lang}
+            crumbs={[{ label: tx("Blog", "블로그"), href: "/blog" }, { label: post.short, lang }]}
+            kicker={<><span lang={lang}>{post.tag}</span> · {postKind(post) === "guide" ? tx("Guide", "가이드") : postPillars(post).map((pillar) => tx(...pillar.name)).join(" · ") || tx("Story", "이야기")}</>}
+            title={post.h1} lead={post.lead}>
           <p className={styles.meta}>
             <time dateTime={post.updated}>{post.updated}</time> · {post.readMinutes} {tx("min read", "분 분량")}
             {lang === "en" && locale !== "en" ? <> · {tx("This guide is in English.", "이 가이드는 영어로 작성됐어요.")}</> : null}
             {lang === "ko" && locale !== "ko" ? <> · {tx("This post is in Korean.", "이 글은 한국어로 작성됐어요.")}</> : null}
           </p>
+          </PageHeader>
           <ul className={styles.postTags} aria-label={tx("Tags", "태그")}>
             {postTopicTags(post).map((tag) => (
               <li key={tag.key}>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import grid from "@/components/site/card-grid.module.css";
+import { SectionHeader } from "@/components/site/page-header";
 import { SubscribeForm } from "@/components/site/subscribe-form";
 import { NextWorkCard, WorkCard } from "@/components/site/work-card";
 import { pillarToken, PILLARS, postPillars } from "@/lib/blog-pillars";
@@ -65,10 +66,9 @@ export default async function BrandHomePage({ searchParams }: {
         <h1 className={styles.srOnly}>{tx("TagWorks: latest writing and apps", "TagWorks: 최신 글과 앱")}</h1>
         {latest.length ? (
           <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="latest-title">
-            <div className={styles.sectionHead}>
-              <h2 id="latest-title">{tx("Latest writing", "최신 글")}</h2>
-              <Link prefetch={false} className={styles.allPosts} href="/blog">{tx("All posts", "글 전체 보기")} →</Link>
-            </div>
+            <SectionHeader id="latest-title" title={tx("Blog", "블로그")}
+              lead={tx("The newest posts on making, thinking and enjoying.", "만들기·생각·취향에 관한 최신 글이에요.")}
+              more={{ href: "/blog", label: tx("All posts", "글 전체 보기") }} />
             {pillars.length ? (
               <nav className={styles.pillars} aria-label={tx("Pillars", "분류")}>
                 {pillars.map(({ pillar, count }) => (
@@ -97,13 +97,9 @@ export default async function BrandHomePage({ searchParams }: {
 
         {featured.length ? (
           <section id="labs" className={`${styles.inner} ${styles.section}`} aria-labelledby="labs-title">
-            <div className={styles.sectionHead}>
-              <div>
-                <h2 id="labs-title">{tx("Latest from Labs", "랩스 최신 앱")}</h2>
-                <p className={styles.sectionLead}>{tx("Apps and experiments you can use today.", "지금 써 볼 수 있는 앱과 실험이에요.")}</p>
-              </div>
-              <Link prefetch={false} className={styles.allPosts} href="/labs">{tx("All of Labs", "랩스 전체")} →</Link>
-            </div>
+            <SectionHeader id="labs-title" title={tx("Labs", "랩스")}
+              lead={tx("Apps and experiments you can use today.", "지금 써 볼 수 있는 앱과 실험이에요.")}
+              more={{ href: "/labs", label: tx("All of Labs", "랩스 전체") }} />
             <ul className={grid.grid}>
               {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} signedIn={Boolean(user)} /></li>)}
               <li><NextWorkCard locale={locale} /></li>
@@ -111,18 +107,13 @@ export default async function BrandHomePage({ searchParams }: {
           </section>
         ) : null}
 
-        <section className={`${styles.inner} ${styles.section}`} aria-labelledby="together-title">
-          <div className={styles.sectionHead}>
-            <div>
-              <h2 id="together-title">{tx("Work with me", "함께 일하기")}</h2>
-              <p className={styles.sectionLead}>
-                {tx(
-                  "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.",
-                  "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요.",
-                )}
-              </p>
-            </div>
-          </div>
+        <section className={`${styles.inner} ${styles.section}`} aria-labelledby="consulting-title">
+          <SectionHeader id="consulting-title" title={tx("Consulting", "컨설팅")}
+            lead={tx(
+              "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.",
+              "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요.",
+            )}
+            more={{ href: "/consulting", label: tx("About consulting", "컨설팅 자세히 보기") }} />
           <ul className={styles.services}>
             {CONSULTING_SERVICES.map((service) => (
               <li key={service.topic}>
@@ -143,13 +134,12 @@ export default async function BrandHomePage({ searchParams }: {
           ) : null}
           <div className={styles.heroActions}>
             <Link prefetch={false} className={styles.primary} href="/consulting#contact">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link>
-            <Link prefetch={false} className={styles.secondary} href="/consulting">{tx("How I can help", "자세히 보기")}</Link>
           </div>
         </section>
 
         <section id="subscribe" className={`${styles.inner} ${styles.section}`} aria-labelledby="subscribe-title">
-          <h2 id="subscribe-title">{tx("Get new posts by email", "새 글을 메일로 받기")}</h2>
-          <p className={styles.sectionLead}>{tx("An email when new posts and works go up. Not often, and never anything else.", "새 글과 작품이 올라올 때만 메일을 보내요. 자주 보내지 않고, 다른 내용은 보내지 않아요.")}</p>
+          <SectionHeader id="subscribe-title" title={tx("Get new posts by email", "새 글을 메일로 받기")}
+            lead={tx("An email when new posts and works go up. Not often, and never anything else.", "새 글과 작품이 올라올 때만 메일을 보내요. 자주 보내지 않고, 다른 내용은 보내지 않아요.")} />
           <div className={styles.subscribe}>
             <SubscribeForm locale={locale} source="home" email={user?.email} />
           </div>
@@ -172,7 +162,7 @@ export default async function BrandHomePage({ searchParams }: {
             </ul>
           </div>
           <div>
-            <h2>{tx("Work with me", "함께 일하기")}</h2>
+            <h2>{tx("Consulting", "컨설팅")}</h2>
             <ul>
               <li><Link prefetch={false} href="/consulting">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link></li>
               <li><a href="mailto:info@tagworks.io">info@tagworks.io</a></li>

@@ -14,14 +14,6 @@
   width: min(760px, calc(100% - 40px));
 }
 
-.blog .wrap h1,
-.blog .narrow h1 {
-  margin: 16px 0;
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
 
 .crumbs {
   padding-top: 32px;
@@ -58,7 +50,7 @@
 }
 
 .blog .meta {
-  margin: 0 0 8px;
+  margin: 16px 0 8px;
   color: var(--tw-muted);
   font-size: 0.875rem;
 }

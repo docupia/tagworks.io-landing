@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SubscribeForm } from "@/components/site/subscribe-form";
@@ -43,9 +44,9 @@ export default async function SubscribePage({ searchParams }: { searchParams: Se
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${works.intro}`}>
-          <p className={home.eyebrow}>{tx("Subscribe", "구독")}</p>
-          <h1>{tx("Get new posts by email", "새 글을 메일로 받기")}</h1>
-          <p className={home.lead}>{tx("An email when new posts and works go up. Not often, and never anything else.", "새 글과 작품이 올라올 때만 메일을 보내요. 자주 보내지 않고, 다른 내용은 보내지 않아요.")}</p>
+          <PageHeader locale={locale} crumbs={[{ label: tx("Subscribe", "구독") }]}
+            title={tx("Get new posts by email", "새 글을 메일로 받기")}
+            lead={tx("An email when new posts and works go up. Not often, and never anything else.", "새 글과 작품이 올라올 때만 메일을 보내요. 자주 보내지 않고, 다른 내용은 보내지 않아요.")} />
           {status ? <p className={works.notice} role="status">{status}</p> : null}
           {params.error && errors[params.error] ? <p className={works.alert} role="alert">{errors[params.error]}</p> : null}
           {params.confirmed || params.sent ? (

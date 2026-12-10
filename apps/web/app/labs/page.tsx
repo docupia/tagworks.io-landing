@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import grid from "@/components/site/card-grid.module.css";
@@ -57,14 +58,12 @@ export default async function WorksPage({ searchParams }: { searchParams: Search
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
-          <p className={home.eyebrow}>{tx("Labs", "랩스")}</p>
-          <h1>{tx("Apps and experiments", "앱과 실험")}</h1>
-          <p className={home.lead}>
-            {tx(
+          <PageHeader locale={locale} crumbs={[{ label: tx("Labs", "랩스") }]}
+            title={tx("Apps and experiments", "앱과 실험")}
+            lead={tx(
               "Apps, tools and experiments made to cut out a little inefficiency. I planned, built and run each one myself; open one to see why it was made and what it does.",
               "비효율을 조금씩 줄이려고 만든 앱과 도구, 실험이에요. 모두 기획부터 개발, 운영까지 직접 하고 있어요. 하나씩 열어 보면 왜 만들었는지, 무엇을 하는지 볼 수 있어요.",
-            )}
-          </p>
+            )} />
 
           <nav className={styles.filters} aria-label={tx("Filter Labs", "랩스 필터")}>
             <div className={styles.chipRow}>

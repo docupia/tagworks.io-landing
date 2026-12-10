@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n-server";
@@ -40,17 +41,12 @@ export default async function BlogIndexPage({ searchParams }: Props) {
     <div className={home.page}>
       <main id="main" className={styles.blog}>
         <div className={styles.wrap}>
-          <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/">{tx("Home", "홈")}</Link> / <span>{tx("Blog", "블로그")}</span>
-          </nav>
-          <span className={styles.eyebrow}>{tx("Blog", "블로그")}</span>
-          <h1>{tx("How things get made, and how to use them", "만드는 이야기와 쓰는 방법")}</h1>
-          <p className={styles.lead}>
-            {tx(
+          <PageHeader locale={locale} crumbs={[{ label: tx("Blog", "블로그") }]}
+            title={tx("How things get made, and how to use them", "만드는 이야기와 쓰는 방법")}
+            lead={tx(
               "Stories about the things I build, and practical guides for publishing AI-made pages with TagWorks Hosting.",
               "직접 만드는 것들의 이야기, 그리고 TagWorks Hosting으로 AI가 만든 페이지를 공개하는 실전 가이드예요.",
-            )}
-          </p>
+            )} />
           <section className={styles.filters} aria-label={tx("Filter posts", "글 필터")}>
             <div className={styles.chipRow}>
               <span className={styles.chipLabel}>{tx("Pillars", "분류")}</span>

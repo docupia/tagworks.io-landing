@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import { AuthSubmitButton } from "@/components/auth-submit-button";
 import {
@@ -22,7 +23,7 @@ type SearchParams = Promise<{ sent?: string; error?: string }>;
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const title = tx("Work with me", "함께 일하기");
+  const title = tx("Consulting", "컨설팅");
   const description = tx(
     "API, payment and booking integration, automating repetitive work, bringing in AI agents (MCP), and efficiency checks. Start with a free 30-minute call.",
     "API·결제·예약 연동, 반복 업무 자동화, AI 에이전트(MCP) 도입, 효율 진단. 무료 30분 상담부터 시작해요.",
@@ -69,17 +70,16 @@ export default async function ConsultingPage({ searchParams }: { searchParams: S
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${works.intro}`}>
-          <p className={home.eyebrow}>{tx("Work with me", "함께 일하기")}</p>
-          <h1>{tx("Let's fix the inefficiency in your work together.", "일 속의 비효율, 같이 고쳐요.")}</h1>
-          <p className={home.lead}>
-            {tx(
+          <PageHeader locale={locale} crumbs={[{ label: tx("Consulting", "컨설팅") }]}
+            title={tx("Let's fix the inefficiency in your work together.", "일 속의 비효율, 같이 고쳐요.")}
+            lead={tx(
               "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, tell me about it. You talk directly to the developer who does the work.",
               "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요. 실제로 작업하는 개발자와 직접 이야기해요.",
-            )}
-          </p>
-          <div className={home.heroActions}>
-            <a className={home.primary} href="#contact">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</a>
-          </div>
+            )}>
+            <div className={home.heroActions}>
+              <a className={home.primary} href="#contact">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</a>
+            </div>
+          </PageHeader>
         </section>
 
         <section className={home.section} aria-labelledby="services-title">

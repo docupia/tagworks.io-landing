@@ -210,7 +210,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <li><strong>만들기</strong>: 앱, 캐주얼 게임, 업무 효율화 도구와 그 제작기. API 연동 이야기와 AI와 일을 나눈 방법도요. <a href="/labs">랩스</a> · <a href="/blog?q=%23%EB%A7%8C%EB%93%A4%EA%B8%B0">#만들기</a></li>
 <li><strong>생각하기</strong>: 법과 철학, AI 시대의 책임·노동·저작권, 인류의 미래, 그리고 두루넷 시절부터 AI까지의 회사 생활 회고. #생각</li>
 <li><strong>즐기기</strong>: 야구 직관, 덤벨, 드라마·예능, 음악 기록. 이 기록은 TagWorks Notes로 써요. 그래서 취향 글이 곧 앱 시연이 돼요. #취향</li>
-<li><strong>일하기</strong>: API·결제·예약 연동, 반복 업무 자동화, AI 에이전트(MCP) 도입, 효율 진단. <a href="/consulting">함께 일하기</a> · #효율화</li>
+<li><strong>일하기</strong>: API·결제·예약 연동, 반복 업무 자동화, AI 에이전트(MCP) 도입, 효율 진단. <a href="/consulting">컨설팅</a> · #효율화</li>
 </ul>
 
 <h2>지금 진열대에 있는 것</h2>

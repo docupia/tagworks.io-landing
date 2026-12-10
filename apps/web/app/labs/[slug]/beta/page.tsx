@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,16 +63,13 @@ export default async function NotesBetaPage({ params, searchParams }: Props) {
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
-          <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/labs">{tx("Labs", "랩스")}</Link> / <Link prefetch={false} href="/labs/notes">TagWorks Notes</Link> / <span>{tx("Beta testers", "베타 테스터")}</span>
-          </nav>
-          <h1>{tx("Become a TagWorks Notes beta tester", "TagWorks Notes 베타 테스터 모집")}</h1>
-          <p className={home.lead}>
-            {tx(
+          <PageHeader locale={locale}
+            crumbs={[{ label: tx("Labs", "랩스"), href: "/labs" }, { label: "TagWorks Notes", href: "/labs/notes" }, { label: tx("Beta testers", "베타 테스터") }]}
+            title={tx("Become a TagWorks Notes beta tester", "TagWorks Notes 베타 테스터 모집")}
+            lead={tx(
               "I am looking for 15–20 people to use Notes in their day and tell me what gets in the way and what they wish it did.",
               "Notes를 평소처럼 써 보면서 불편한 점과 바라는 점을 알려 주실 분 15~20명을 모집해요.",
-            )}
-          </p>
+            )} />
 
           {query.saved ? <p className={styles.notice} role="status">{tx("Thanks! Your application is saved.", "고마워요! 신청을 저장했어요.")}</p> : null}
           {query.withdrawn ? <p className={styles.notice} role="status">{tx("Your application was withdrawn.", "신청을 취소했어요.")}</p> : null}

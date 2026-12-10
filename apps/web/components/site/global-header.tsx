@@ -19,7 +19,7 @@ export function GlobalHeader({ locale, signedIn }: { locale: Locale; signedIn: b
       <nav className={styles.nav} aria-label={tx("Main navigation", "주요 메뉴")}>
         <GlobalHeaderLink href="/labs" className={styles.link}>{tx("Labs", "랩스")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/blog" className={styles.link}>{tx("Blog", "블로그")}</GlobalHeaderLink>
-        <GlobalHeaderLink href="/consulting" className={styles.link}>{tx("Work with me", "함께 일하기")}</GlobalHeaderLink>
+        <GlobalHeaderLink href="/consulting" className={styles.link}>{tx("Consulting", "컨설팅")}</GlobalHeaderLink>
       </nav>
       <div className={styles.end}>
         <LanguageSwitcher locale={locale} variant="header" />
