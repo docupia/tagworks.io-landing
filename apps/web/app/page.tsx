@@ -105,7 +105,7 @@ export default async function BrandHomePage({ searchParams }: {
               <Link prefetch={false} className={styles.allPosts} href="/labs">{tx("All of Labs", "랩스 전체")} →</Link>
             </div>
             <ul className={grid.grid}>
-              {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} /></li>)}
+              {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} signedIn={Boolean(user)} /></li>)}
               <li><NextWorkCard locale={locale} /></li>
             </ul>
           </section>

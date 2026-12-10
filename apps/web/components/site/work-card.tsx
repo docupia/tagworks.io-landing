@@ -20,12 +20,17 @@ export function workKindLabel(locale: Locale, kind: WorkKind) {
   }[kind];
 }
 
-/** One card on /labs and the home page: picture (or drawn art), status, kind, summary, tags. */
-export function WorkCard({ work, locale, headingLevel = 3 }: { work: Work; locale: Locale; headingLevel?: 2 | 3 }) {
+/**
+ * One card on /labs and the home page: picture (or drawn art), status, kind, summary, tags.
+ * The title link stretches over the whole card; a work's `start` button sits on top of it,
+ * so the card can link to the work's page and straight to its first step at once.
+ */
+export function WorkCard({ work, locale, headingLevel = 3, signedIn = false }: { work: Work; locale: Locale; headingLevel?: 2 | 3; signedIn?: boolean }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const art = { "--art-from": work.art.from, "--art-to": work.art.to } as CSSProperties;
+  const start = work.start;
   return (
-    <Link prefetch={false} href={`/labs/${work.slug}`} className={styles.card}>
+    <article className={`${styles.card} ${styles.linked}`}>
       {work.image
         ? <img className={styles.thumb} src={work.image} alt="" loading="lazy" />
         : <span className={`${styles.thumb} ${styles.art}`} style={art} aria-hidden="true"><span>{work.art.mark}</span></span>}
@@ -34,12 +39,21 @@ export function WorkCard({ work, locale, headingLevel = 3 }: { work: Work; local
           <span className={styles.status} data-status={work.status}>{workStatusLabel(locale, work.status)}</span>
           <span>{workKindLabel(locale, work.kind)}</span>
         </span>
-        <Heading className={styles.title}>{work.name}</Heading>
+        <Heading className={styles.title}>
+          <Link prefetch={false} href={`/labs/${work.slug}`} className={styles.cardLink}>{work.name}</Link>
+        </Heading>
         <span className={styles.summary}>{text(locale, ...work.summary)}</span>
         <span className={styles.tags} lang="ko">{work.tags.map((tag) => <span key={tag}>#{tag}</span>)}</span>
-        <span className={styles.more}>{text(locale, "Read more", "자세히 보기")} →</span>
+        <span className={styles.actions}>
+          {start ? (
+            <Link prefetch={false} className={styles.start} href={signedIn ? start.signedInHref : start.href}>
+              {text(locale, ...(signedIn ? start.signedInLabel : start.label))}
+            </Link>
+          ) : null}
+          <span className={styles.more} aria-hidden="true">{text(locale, "Read more", "자세히 보기")} →</span>
+        </span>
       </span>
-    </Link>
+    </article>
   );
 }
 

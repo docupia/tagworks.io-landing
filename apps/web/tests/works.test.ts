@@ -23,13 +23,25 @@ test("works have unique slugs, start months and complete copy", () => {
 test("every work's copy is translated (it is shown through tx() from data, so the source scan can't see it)", () => {
   const missing: string[] = [];
   for (const work of WORKS) {
-    for (const [english] of [work.summary, work.why, work.open, ...work.features]) {
+    const startCopy = work.start ? [work.start.label, work.start.signedInLabel] : [];
+    for (const [english] of [work.summary, work.why, work.open, ...work.features, ...startCopy]) {
       for (const locale of ["ja", "es", "de", "zh"] as const) {
         if (translate(locale, english) === english) missing.push(`${locale}: ${english}`);
       }
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test("a work's start button goes straight to its first step", () => {
+  const hosting = WORKS.find((work) => work.slug === "hosting");
+  assert.equal(hosting?.start?.href, "/account/signup");
+  assert.equal(hosting?.start?.signedInHref, "/hosting/pages/new");
+  for (const work of WORKS) {
+    if (!work.start) continue;
+    assert.ok(work.start.href.startsWith("/") && work.start.signedInHref.startsWith("/"), work.slug);
+    assert.ok(work.start.label.every((copy) => copy.trim()) && work.start.signedInLabel.every((copy) => copy.trim()), work.slug);
+  }
 });
 
 test("sitemap.xml lists /labs and every work", () => {

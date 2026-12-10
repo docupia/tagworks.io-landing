@@ -44,6 +44,16 @@ export interface Work {
   open: Copy;
   /** Page where testers can apply, while a beta is recruiting. */
   recruiting?: string;
+  /** Direct call to action on the card, so visitors can start without reading the work's page first. */
+  start?: WorkStart;
+}
+
+/** A card button: one target for visitors, another for signed-in members. */
+export interface WorkStart {
+  label: Copy;
+  href: string;
+  signedInLabel: Copy;
+  signedInHref: string;
 }
 
 export const WORKS: Work[] = [
@@ -72,6 +82,12 @@ export const WORKS: Work[] = [
       ["Your first link is free. Paid plans start at $5 a month.", "첫 링크는 무료, 유료 플랜은 월 5달러부터예요."],
     ],
     open: ["Open TagWorks Hosting", "TagWorks Hosting 열기"],
+    start: {
+      label: ["Start hosting free", "호스팅 무료로 시작하기"],
+      href: "/account/signup",
+      signedInLabel: ["Upload HTML", "HTML 업로드"],
+      signedInHref: "/hosting/pages/new",
+    },
   },
   {
     slug: "notes",
