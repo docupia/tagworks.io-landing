@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { MemberShell } from "@/app/components/member-shell";
+import { HostingShell } from "../hosting-shell";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <MemberShell>{children}</MemberShell>;
+  return <HostingShell>{children}</HostingShell>;
 }
