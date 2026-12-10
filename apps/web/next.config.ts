@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
       { source: "/billing", destination: "/hosting/billing", permanent: true },
       { source: "/affiliates", destination: "/hosting/affiliates", permanent: true },
       { source: "/contact", destination: "/hosting/contact", permanent: true },
+      // Hosting's "My pages" is /hosting itself since 2026-12-10 (query such as ?notice= is kept).
+      { source: "/hosting/dashboard", destination: "/hosting", permanent: true },
       // "Works" became "Labs" (2026-12-10).
       { source: "/works", destination: "/labs", permanent: true },
       { source: "/works/:path*", destination: "/labs/:path*", permanent: true },

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { attachReferral } from "@/lib/affiliates";
-import { carriedDestination, googleFlowName, signupPathFor } from "@/lib/auth-destinations";
+import { carriedDestination, DEFAULT_DESTINATION, googleFlowName, signupPathFor } from "@/lib/auth-destinations";
 import { getSiteUrl } from "@/lib/env";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -67,7 +67,7 @@ export async function signIn(formData: FormData) {
   const email = field(formData, "email").toLowerCase();
   const password = field(formData, "password");
   const next = safeNext(formData);
-  const loginPath = next === "/hosting/dashboard" ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`;
+  const loginPath = next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`;
 
   if (!email || !password) {
     redirect(withMessage(loginPath, "error", tx("Enter your email and password.", "이메일과 비밀번호를 입력해 주세요.")));
@@ -133,7 +133,7 @@ export async function signUp(formData: FormData) {
 
   redirect(
     withMessage(
-      next === "/hosting/dashboard" ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`,
+      next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`,
       "message",
       tx("We sent a confirmation email. Open its link, then log in.", "확인 이메일을 보냈습니다. 이메일의 링크를 연 뒤 로그인해 주세요."),
     ),

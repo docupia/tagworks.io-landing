@@ -35,7 +35,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   return (
     <div className={dashboardStyles.shell}>
       <main className={`${dashboardStyles.main} ${styles.main}`}>
-        <Link className={dashboardStyles.back} href="/hosting/dashboard">← {tx("Back to my pages", "내 페이지로 돌아가기")}</Link>
+        <Link className={dashboardStyles.back} href="/hosting">← {tx("Back to my pages", "내 페이지로 돌아가기")}</Link>
         <p className={dashboardStyles.eyebrow}>{tx("Analytics", "분석")}</p>
         <h1 className={dashboardStyles.title}>{tx("Compare links", "링크 비교")}</h1>
         <p className={dashboardStyles.subtitle}>{tx("See every link's visits and clicks side by side.", "모든 링크의 방문과 클릭을 한눈에 비교하세요.")}</p>

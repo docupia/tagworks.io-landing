@@ -47,7 +47,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
         {params.sent ? (
           <>
             <p className={styles.notice} role="status">{tx("Thanks! We received your inquiry and will reply by email soon.", "문의를 받았어요. 곧 이메일로 답장드릴게요.")}</p>
-            <p className={styles.switch}><Link href={user ? "/hosting/dashboard" : "/"}>{user ? tx("Back to my pages", "내 페이지로 돌아가기") : tx("Back to home", "홈으로 돌아가기")}</Link></p>
+            <p className={styles.switch}><Link href={user ? "/hosting" : "/"}>{user ? tx("Back to my pages", "내 페이지로 돌아가기") : tx("Back to home", "홈으로 돌아가기")}</Link></p>
           </>
         ) : (
           <>

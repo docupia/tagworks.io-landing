@@ -764,3 +764,39 @@
   font: inherit;
   text-align: left;
 }
+
+/* /hosting app (inside components/app/app-frame.tsx) */
+.appMain {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 80px;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.inlineForm .field {
+  flex: 1 1 220px;
+}
+
+.settingsLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.settingsLinks a {
+  font-weight: 700;
+}

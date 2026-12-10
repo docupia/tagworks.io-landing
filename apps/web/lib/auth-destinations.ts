@@ -1,9 +1,9 @@
 // Where a visitor may land after logging in or signing up (/account/login,
 // /account/signup, Google sign-in and the e-mail confirmation link). Anything
-// else falls back to the hosting dashboard. Only these fixed paths are
+// else falls back to TagWorks Hosting (/hosting, the app). Only these fixed paths are
 // accepted, so a crafted ?next= can never send someone off-site.
 
-export const DEFAULT_DESTINATION = "/hosting/dashboard";
+export const DEFAULT_DESTINATION = "/hosting";
 
 /** Destinations a login or sign-up screen can carry through (with their Google flow names). */
 export const CARRIED_DESTINATIONS = {
@@ -19,7 +19,8 @@ type FlowName = (typeof CARRIED_DESTINATIONS)[CarriedDestination];
 
 /** Every path the auth callback may redirect to. */
 export const ALLOWED_DESTINATIONS: ReadonlySet<string> = new Set([
-  DEFAULT_DESTINATION, "/hosting/pages/new", ...Object.keys(CARRIED_DESTINATIONS),
+  // "/hosting/dashboard" stays allowed for links sent before 2026-12-10; it redirects to /hosting.
+  DEFAULT_DESTINATION, "/hosting/dashboard", "/hosting/pages/new", ...Object.keys(CARRIED_DESTINATIONS),
 ]);
 
 export function isCarriedDestination(value: unknown): value is CarriedDestination {

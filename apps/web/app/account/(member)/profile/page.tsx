@@ -31,7 +31,7 @@ export default async function ProfilePage({ searchParams }: {
     {params.saved ? <p role="status">{labels[5]}</p> : null}
     <form className={styles.form} action={savePublicUsername}>
       <label className={styles.field}>{labels[0]}
-        <input name="username" defaultValue={username} minLength={3} maxLength={30} pattern="[a-z][a-z0-9-]{2,29}" required />
+        <input name="username" defaultValue={username} minLength={3} maxLength={30} pattern="[a-z][a-z0-9\-]{2,29}" required />
       </label>
       <button className={styles.primaryButton}>{labels[2]}</button>
     </form>

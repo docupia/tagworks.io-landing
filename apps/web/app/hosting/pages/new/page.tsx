@@ -55,7 +55,7 @@ export default async function NewPage({ searchParams }: NewPageProps) {
     <div className={styles.shell}>
       <main className={styles.main}>
         <section className={styles.uploadCard}>
-          <Link className={styles.back} href="/hosting/dashboard">← {tx("Back to my pages", "내 페이지로 돌아가기")}</Link>
+          <Link className={styles.back} href="/hosting">← {tx("Back to my pages", "내 페이지로 돌아가기")}</Link>
           <p className={styles.eyebrow}>{editPage ? tx("Edit published page", "게시 페이지 수정") : tx("New page", "새 페이지")}</p>
           <h1 className={styles.title}>{editPage ? editPage.title : tx("Upload HTML", "HTML 업로드")}</h1>
           <p className={styles.subtitle}>
@@ -79,7 +79,7 @@ export default async function NewPage({ searchParams }: NewPageProps) {
                 ) : (
                   <Link className={styles.primaryButton} href="/hosting/billing">{tx("See plans", "플랜 보기")}</Link>
                 )}
-                <Link className={styles.secondaryButton} href="/hosting/dashboard">{tx("Manage my links", "내 링크 관리")}</Link>
+                <Link className={styles.secondaryButton} href="/hosting">{tx("Manage my links", "내 링크 관리")}</Link>
               </div>
             </section>
           ) : (

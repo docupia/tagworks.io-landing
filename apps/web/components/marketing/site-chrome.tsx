@@ -6,7 +6,7 @@ type Section = "affiliates" | "contact";
 
 /**
  * TagWorks Hosting's own menu bar, under the site-wide header on the public
- * hosting pages (/hosting, /hosting/affiliates, /hosting/contact).
+ * hosting page left outside the app (/hosting/contact).
  */
 export function HostingNav({ locale, signedIn, current }: { locale: Locale; signedIn: boolean; current?: Section }) {
   const tx = (english: string, korean: string) => text(locale, english, korean);
@@ -15,14 +15,14 @@ export function HostingNav({ locale, signedIn, current }: { locale: Locale; sign
     <div className={styles.bar}>
       <Link prefetch={false} className={styles.product} href="/hosting">TagWorks Hosting</Link>
       <nav className={styles.links} aria-label={tx("TagWorks Hosting menu", "TagWorks Hosting 메뉴")}>
-        <Link prefetch={false} href="/hosting#how">{tx("How it works", "작동 방식")}</Link>
-        <Link prefetch={false} href="/hosting#pricing">{tx("Pricing", "요금제")}</Link>
-        <Link prefetch={false} href="/hosting#api-mcp">API &amp; MCP</Link>
-        <Link prefetch={false} href="/hosting/affiliates" {...currentProps("affiliates")}>{tx("Affiliate", "어필리에이트")}</Link>
+        <Link prefetch={false} href="/labs/hosting#how">{tx("How it works", "작동 방식")}</Link>
+        <Link prefetch={false} href="/labs/hosting#pricing">{tx("Pricing", "요금제")}</Link>
+        <Link prefetch={false} href="/labs/hosting#api-mcp">API &amp; MCP</Link>
+        <Link prefetch={false} href="/labs/hosting#affiliates" {...currentProps("affiliates")}>{tx("Affiliate", "어필리에이트")}</Link>
         <Link prefetch={false} href="/hosting/contact" {...currentProps("contact")}>{tx("Contact", "문의")}</Link>
       </nav>
       {signedIn
-        ? <Link prefetch={false} className={styles.start} href="/hosting/dashboard">{tx("My pages", "내 페이지")}</Link>
+        ? <Link prefetch={false} className={styles.start} href="/hosting">{tx("My pages", "내 페이지")}</Link>
         : <Link prefetch={false} className={styles.start} href="/account/signup">{tx("Start free", "무료로 시작하기")}</Link>}
     </div>
   );

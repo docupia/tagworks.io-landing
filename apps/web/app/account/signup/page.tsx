@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { carriedDestination } from "@/lib/auth-destinations";
+import { carriedDestination, DEFAULT_DESTINATION } from "@/lib/auth-destinations";
 import { redirect } from "next/navigation";
 import { signUp, signInWithGoogle } from "@/app/auth-actions";
 import styles from "@/app/auth.module.css";
@@ -30,7 +30,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   if (data.user) redirect(next);
 
   const plan = next === "/hosting/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
-  const loginHref = next === "/hosting/dashboard" ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
+  const loginHref = next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
 
   return (
     <main className={styles.page}>

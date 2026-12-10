@@ -1,3 +1,5 @@
+import { HostingOverview } from "@/components/hosting/hosting-overview";
+import { getCurrentUser } from "@/lib/current-user";
 import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,6 +43,7 @@ export default async function WorkPage({ params }: Props) {
   if (!work) notFound();
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
+  const user = work.slug === "hosting" ? await getCurrentUser().catch(() => null) : null;
   const month = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(`${work.started}-01T00:00:00Z`));
   const posts = BLOG_POSTS.filter((post) => postWork(post) === work.slug)
@@ -69,6 +72,14 @@ export default async function WorkPage({ params }: Props) {
               <Link prefetch={false} className={home.secondary} href={work.recruiting}>{tx("Become a beta tester", "베타 테스터 신청")}</Link>
             ) : null}
           </div>
+          {work.slug === "hosting" ? (
+            <nav className={styles.jump} aria-label={tx("On this page", "이 페이지에서")}>
+              <a href="#how">{tx("How it works", "작동 방식")}</a>
+              <a href="#pricing">{tx("Pricing", "요금제")}</a>
+              <a href="#api-mcp">API &amp; MCP</a>
+              <a href="#affiliates">{tx("Affiliate", "어필리에이트")}</a>
+            </nav>
+          ) : null}
         </section>
 
         <section className={`${home.inner} ${home.section}`} aria-labelledby="why-title">
@@ -101,6 +112,8 @@ export default async function WorkPage({ params }: Props) {
           )}
           <Link prefetch={false} className={home.allPosts} href="/labs">← {tx("All of Labs", "랩스 전체")}</Link>
         </section>
+
+        {work.slug === "hosting" ? <HostingOverview locale={locale} signedIn={Boolean(user)} /> : null}
       </main>
     </div>
   );

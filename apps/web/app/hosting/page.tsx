@@ -1,193 +1,339 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/current-user";
-import { text } from "@/lib/i18n";
-import { getLocale } from "@/lib/i18n-server";
+import { AppFrame } from "@/components/app/app-frame";
+import bar from "@/components/app/app-bar.module.css";
+import { PageQrCode } from "@/app/components/page-qr-code";
+import { savePublicUsername } from "@/app/account/(member)/profile/actions";
+import { getReconciledAccountPlan } from "@/lib/account-plan";
 import { brandCopy } from "@/lib/brand-copy";
-import { HostingNav, PeerPushBadge } from "@/components/marketing/site-chrome";
-import { PricingSection } from "./pricing/section";
-import styles from "@/app/home.module.css";
+import { getDatabase } from "@/lib/database";
+import { getPublisherUrl, getSiteUrl } from "@/lib/env";
+import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { limitMessage } from "@/lib/limit-messages";
+import { refreshMonthlyUsage, usageNoticeLevel } from "@/lib/monthly-usage";
+import { statusLabel } from "@/lib/page-status";
+import { fill, SELF_SERVE_MAX_LINKS } from "@/lib/plans";
+import { publicationUrls } from "@/lib/publication-url";
+import { getPublicUsername } from "@/lib/public-username";
+import { canViewSiteVisits, type SiteVisitSummary } from "@/lib/site-visits";
+import { createClient } from "@/lib/supabase/server";
+import { setPageLive } from "./dashboard/actions";
+import { ApiKeysPanel, type KeyRow } from "./dashboard/api-keys/panel";
+import styles from "./dashboard/dashboard.module.css";
 
-const sampleSources = [
-  { english: "Instagram", korean: "인스타그램", visits: 142, clicks: 31 },
-  { english: "Blog", korean: "블로그", visits: 58, clicks: 9 },
-  { english: "Direct", korean: "직접 방문", visits: 20, clicks: 2 },
-];
+// TagWorks Hosting, the app (2026-12-10): same frame as /notes. The app bar has
+// "+ Upload HTML" where Notes has "+ New note", and a Settings gear for the public
+// username, API keys / MCP and the plan. What Hosting is, pricing, API & MCP and the
+// affiliate program are explained on /labs/hosting, readable before signing in.
 
-// Same title and description the hosting landing had when it was the site's home page.
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = brandCopy[await getLocale()];
+  const locale = await getLocale();
+  const brand = brandCopy[locale];
   return {
-    title: { absolute: `TagWorks — ${brand.title}` },
+    title: { absolute: `TagWorks Hosting — ${brand.title}` },
     description: brand.description,
     alternates: { canonical: "https://tagworks.io/hosting" },
   };
 }
 
-export default async function HostingPage({ searchParams }: {
-  searchParams: Promise<{ code?: string | string[] }>;
-}) {
-  const { code } = await searchParams;
-  // Supabase can return to the Site URL when it cannot use the requested callback.
+type PageRow = {
+  id: string;
+  unpublished_reason: string | null;
+  slug: string;
+  title: string;
+  description: string | null;
+  status: "draft" | "published" | "paused" | "deleted";
+  published_at: string | null;
+  created_at: string;
+};
+
+type PageAnalyticsSummary = {
+  page_id: string;
+  sessions: number;
+  click_sessions: number;
+  total_clicks: number;
+};
+
+const displayCount = (value: unknown, locale: Locale) => {
+  const count = Number(value);
+  return Number.isFinite(count) && count > 0 ? Math.floor(count).toLocaleString(LOCALE_TAGS[locale]) : "0";
+};
+
+type SearchParams = Promise<{ code?: string | string[]; notice?: string; settings?: string; username?: string }>;
+
+export default async function HostingApp({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const { code, notice } = params;
+  // Supabase can return to this address when it cannot use the requested callback.
   if (typeof code === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code)) {
     redirect(`/auth/callback?code=${encodeURIComponent(code)}`);
   }
   const locale = await getLocale();
-  const user = await getCurrentUser();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const maxVisits = Math.max(...sampleSources.map((row) => row.visits));
+  const labels = { settings: tx("Settings", "설정"), close: tx("Close", "닫기") };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  const faq: Array<[string, string]> = [
-    [tx("Do I need to know how to code?", "코딩을 몰라도 되나요?"), tx("No. Upload the file your AI made, or ask your AI to publish it for you.", "네. AI가 만든 파일을 올리거나, AI에게 대신 게시해 달라고 하면 돼요.")],
-    [tx("Does editing a page count against my plan?", "페이지를 수정하면 한도가 줄어드나요?"), tx("No. Edit as often as you like; your URL and QR code stay the same.", "아니요. 원하는 만큼 수정하세요. 주소와 QR 코드도 그대로예요.")],
-    [tx("Can I upload images?", "이미지도 올릴 수 있나요?"), tx("Yes. PNG, JPG, WebP and GIF. We resize and compress them automatically.", "네. PNG, JPG, WebP, GIF를 지원하고, 크기 조정과 압축은 자동으로 해요.")],
-    [tx("What if my page gets a lot of visitors?", "방문자가 아주 많으면 어떻게 되나요?"), tx("Your page stays online. If you pass your plan's monthly views, we'll suggest an upgrade or reach out.", "페이지는 계속 공개돼요. 플랜의 월 조회수를 넘으면 업그레이드를 제안하거나 연락드릴게요.")],
-  ];
-  const moreFaq: Array<[string, string]> = [
-    [tx("What counts as a link?", "링크는 어떻게 세나요?"), tx("A page that is live. Unpublish or delete one to free a slot.", "공개 중인 페이지 하나가 링크 하나예요. 비공개로 바꾸거나 삭제하면 자리가 돌아와요.")],
-    [tx("Can I upload any file?", "아무 파일이나 올릴 수 있나요?"), tx("One HTML file and the images it uses. Local CSS files are not uploaded, so keep styles inside the HTML or link them over HTTPS. Publishing from an AI tool through MCP or the API keeps everything in one file.", "HTML 파일 하나와 그 페이지가 쓰는 이미지를 올릴 수 있어요. 로컬 CSS 파일은 함께 올라가지 않으니 스타일은 HTML 안에 넣거나 HTTPS 주소로 연결해 주세요. AI 도구에서 MCP나 API로 게시하면 한 파일로 깔끔하게 올릴 수 있어요.")],
-    [tx("What happens to my old images when I edit?", "수정하면 예전 이미지는 어떻게 되나요?"), tx("When you publish an edit, the previous images are removed and replaced by the ones you upload with it. Upload every image the page uses each time.", "수정본을 게시하면 이전 이미지는 지워지고 함께 올린 이미지로 바뀌어요. 매번 페이지에 쓰는 이미지를 모두 올려 주세요.")],
-    [tx("Will my HTML look and behave the same?", "HTML 디자인이 그대로 공개되나요?"), tx("Your original HTML, head scripts, and external styles are preserved. It runs inside a sandboxed publishing environment, so browser-restricted capabilities may still be unavailable.", "원본 HTML과 헤더 스크립트, 외부 CSS를 유지합니다. 다만 격리된 공개 환경에서 실행되므로 브라우저가 제한하는 기능은 사용할 수 없습니다.")],
-    [tx("Can I cancel anytime?", "언제든 해지할 수 있나요?"), tx("Yes. You keep your plan until the end of the period you paid for.", "네. 결제한 기간이 끝날 때까지 플랜을 그대로 쓸 수 있어요.")],
-    [tx("Is my login information sent to the public page?", "로그인 정보가 공개 페이지로 전달되나요?"), tx("No. The dashboard and public page are served separately. The public page receives only the content and minimum public configuration it needs.", "아닙니다. 관리 화면과 공개 페이지는 분리해 제공하고, 공개 페이지에는 정제된 콘텐츠와 공개에 필요한 최소 정보만 전달합니다.")],
-  ];
+  if (!user) {
+    return (
+      <AppFrame title="Hosting" labels={labels} width={1120}
+        action={{ href: "/account/signup", label: tx("Upload HTML", "HTML 업로드") }}>
+        <main className={styles.appMain}>
+          <section className={styles.empty}>
+            <span className={styles.emptyIcon} aria-hidden="true">↗</span>
+            <h2>{tx("Turn AI-made pages into links.", "AI로 만든 페이지를 링크로.")}</h2>
+            <p>{tx("Log in to upload an HTML file and get a permanent link, a QR code and click tracking. Your first link is free.", "로그인하면 HTML 파일을 올리고 고정 링크, QR 코드, 클릭 분석을 바로 받을 수 있어요. 첫 링크는 무료예요.")}</p>
+            <div className={styles.emptyActions}>
+              <Link className={styles.primaryButton} href="/account/signup">{tx("Start free", "무료로 시작하기")}</Link>
+              <Link className={styles.secondaryButton} href="/account/login">{tx("Log in", "로그인")}</Link>
+            </div>
+            <p className={styles.statsCaption}>
+              <Link href="/labs/hosting">{tx("How it works, pricing, API & MCP", "작동 방식·요금제·API & MCP 안내")} →</Link>
+            </p>
+          </section>
+        </main>
+      </AppFrame>
+    );
+  }
+
+  const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "short", day: "numeric" });
+  // Applies any plan change first so the list shows what is live right now.
+  const account = await getReconciledAccountPlan(user.id);
+  const { limits } = account;
+  // Counting usage must never break the app.
+  const usage = await refreshMonthlyUsage(user.id, account, { ownerEmail: user.email, locale }).catch((error) => {
+    console.error("Could not refresh monthly usage.", error instanceof Error ? error.message : error);
+    return null;
+  });
+  const usageLevel = usage ? usageNoticeLevel(usage) : 0;
+  const views = new Intl.NumberFormat(LOCALE_TAGS[locale]);
+
+  const [pagesResult, summariesResult, keysResult] = await Promise.all([
+    supabase
+      .from("pages")
+      .select("id,slug,title,description,status,unpublished_reason,published_at,created_at")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false }),
+    supabase.rpc("get_owner_page_analytics_summary", { range_days: 7 }),
+    supabase.from("personal_api_keys").select("id,name,key_prefix,created_at,last_used_at,revoked_at").order("created_at", { ascending: false }),
+  ]);
+  const { data, error } = pagesResult;
+  const pages = (data ?? []) as PageRow[];
+  const summaryRows = summariesResult.error || !Array.isArray(summariesResult.data)
+    ? null
+    : (summariesResult.data as PageAnalyticsSummary[]);
+  const summaries = summaryRows
+    ? new Map(summaryRows.map((summary) => [summary.page_id, summary]))
+    : null;
+  const publisherUrl = getPublisherUrl();
+  const publicUsername = await getPublicUsername(user.id);
+  const siteVisits = canViewSiteVisits(user) ? await loadSiteVisits() : undefined;
+  const rangeLabel = (days: number) => days === 1 ? tx("Today", "오늘") : days === 7 ? tx("Last 7 days", "최근 7일") : tx("Last 30 days", "최근 30일");
+  const example = publicationUrls("my-page", publisherUrl, undefined, publicUsername || "username").pathUrl;
+  const usernameMessages: Record<string, [string, "status" | "alert"]> = {
+    saved: [tx("Saved.", "저장했어요."), "status"],
+    taken: [tx("This username is unavailable.", "사용할 수 없는 사용자명이에요."), "alert"],
+    invalid: [tx("Check the username format.", "사용자명 형식을 확인해 주세요."), "alert"],
+  };
+  const usernameMessage = params.username ? usernameMessages[params.username] : undefined;
+
+  const settings = (
+    <>
+      <section className={bar.card} id="username" aria-labelledby="username-title">
+        <h3 id="username-title">{tx("Public URL", "공개 주소")}</h3>
+        <p>{tx("Your username goes into every page's address:", "공개 사용자명이 모든 페이지 주소에 들어가요:")} <code>{example}</code></p>
+        {usernameMessage ? <p className={usernameMessage[1] === "alert" ? styles.error : styles.notice} role={usernameMessage[1]}>{usernameMessage[0]}</p> : null}
+        <form className={styles.inlineForm} action={savePublicUsername}>
+          <input type="hidden" name="from" value="hosting" />
+          <label className={styles.field}>{tx("Public username", "공개 사용자명")}
+            <input name="username" defaultValue={publicUsername} minLength={3} maxLength={30} pattern="[a-z][a-z0-9\-]{2,29}" required autoComplete="off" />
+          </label>
+          <button className={styles.primaryButton}>{tx("Save", "저장")}</button>
+        </form>
+        <p className={styles.statsCaption}>{tx("3–30 characters: lowercase letters, numbers and hyphens, starting with a letter. Previous names stay reserved to your account.", "영문 소문자로 시작하는 3~30자의 소문자·숫자·하이픈. 이전 이름은 내 계정에 계속 예약돼요.")}</p>
+      </section>
+      <section className={bar.card} aria-labelledby="api-title">
+        <h3 id="api-title">{tx("API keys & MCP", "API 키와 MCP")}</h3>
+        {keysResult.error
+          ? <p className={styles.error}>{tx("Could not load API keys. Please try again.", "API 키를 불러오지 못했습니다. 다시 시도해 주세요.")}</p>
+          : <ApiKeysPanel keys={(keysResult.data ?? []) as KeyRow[]} siteUrl={getSiteUrl()} locale={locale} />}
+      </section>
+      <section className={bar.card} aria-labelledby="plan-title">
+        <h3 id="plan-title">{tx("Plan", "플랜")}</h3>
+        <p>{account.superAdmin
+          ? fill(tx("{plan} · {live} links live", "{plan} · 공개 링크 {live}개"), { plan: limits.name, live: account.liveLinks })
+          : fill(tx("{plan} · {live} of {max} links live", "{plan} · 공개 링크 {max}개 중 {live}개"), { plan: limits.name, live: account.liveLinks, max: limits.maxLinks })}</p>
+        <p className={styles.settingsLinks}>
+          <Link href="/hosting/billing">{tx("Plans and billing", "플랜과 결제")}</Link>
+          <Link href="/hosting/dashboard/compare">{tx("Compare links", "링크 비교")}</Link>
+          <Link href="/hosting/dashboard/affiliates">{tx("Affiliate", "어필리에이트")}</Link>
+          <Link href="/labs/hosting">{tx("About Hosting", "Hosting 소개")}</Link>
+        </p>
+      </section>
+    </>
+  );
 
   return (
-    <div className={styles.page}>
-      <HostingNav locale={locale} signedIn={Boolean(user)} />
-
-      <main id="main">
-        <section className={`${styles.shell} ${styles.hero}`} id="top" aria-labelledby="hero-title">
-          <div className={styles.heroCopy}>
-            <span className={styles.badge}>{tx("Free forever for your first link", "첫 링크는 계속 무료")}</span>
-            <h1 id="hero-title">{tx("Turn AI-made pages into links. See who clicks.", "AI로 만든 페이지를 링크로. 누가 눌렀는지까지.")}</h1>
-            <p className={styles.lead}>{tx("Ask your AI to publish your page to TagWorks, or drop in the HTML file. Get a permanent link, a QR code and click tracking in seconds.", "AI에게 TagWorks로 게시해 달라고 하거나 HTML 파일을 올리세요. 고정 링크와 QR 코드, 클릭 분석이 바로 준비돼요.")}</p>
-            <div className={styles.ctaRow}>
-              <Link prefetch={false} className={styles.primary} href={user ? "/hosting/pages/new" : "/account/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
-              <a className={styles.secondary} href="#api-mcp">{tx("Connect your AI", "AI 연결하기")}</a>
-            </div>
-            <p className={styles.small}>{tx("No card needed · Unlimited edits · Images included", "카드 등록 없음 · 수정 무제한 · 이미지 포함")}</p>
-          </div>
-
-          <div className={styles.demo} aria-label={tx("Example: publishing a page with AI", "예시: AI로 페이지 게시하기")} role="img">
-            <p className={styles.bubbleUser}>{tx("Publish this class signup page to TagWorks.", "이 클래스 모집 페이지를 TagWorks에 게시해 줘.")}</p>
-            <p className={styles.bubbleAi}>
-              {tx("Done. Your page is live:", "완료했어요. 페이지가 공개됐어요:")}<br />
-              <strong>tagworks.io/p/spring-class</strong>
-            </p>
-            <div className={styles.statCard}>
-              <div className={styles.statHead}>
-                <span>{tx("Last 7 days · sample", "최근 7일 · 샘플")}</span>
-                <span>spring-class</span>
+    <AppFrame title="Hosting" labels={labels} width={1120} settings={settings} settingsOpen={params.settings === "1"}
+      action={{ href: "/hosting/pages/new", label: tx("Upload HTML", "HTML 업로드") }}>
+      <main className={styles.appMain}>
+        <section className={styles.planStrip} aria-label={tx("Plan usage", "플랜 사용량")}>
+          <div>
+            <strong>{account.superAdmin
+              ? fill(tx("{plan} · {live} links live", "{plan} · 공개 링크 {live}개"), { plan: limits.name, live: account.liveLinks })
+              : fill(tx("{plan} · {live} of {max} links live", "{plan} · 공개 링크 {max}개 중 {live}개"), { plan: limits.name, live: account.liveLinks, max: limits.maxLinks })}</strong>
+            {account.superAdmin ? null : (
+              <div className={styles.usageMeter} data-full={account.liveLinks >= limits.maxLinks ? "" : undefined} aria-hidden="true">
+                <i style={{ width: `${Math.min(100, (account.liveLinks / Math.max(1, limits.maxLinks)) * 100)}%` }} />
               </div>
-              <dl className={styles.stats}>
-                <div><dt>{tx("visits", "방문")}</dt><dd>220</dd></div>
-                <div><dt>{tx("clicked “Apply”", "‘신청하기’ 클릭")}</dt><dd>42</dd></div>
-                <div><dt>{tx("top source", "최다 유입")}</dt><dd>Instagram</dd></div>
-              </dl>
-            </div>
+            )}
+            <span>{tx("Edits are unlimited. Make a link private to free a slot.", "수정은 무제한이에요. 링크를 비공개로 바꾸면 자리가 돌아와요.")}</span>
           </div>
+          <Link href="/hosting/dashboard/compare">{tx("Compare links", "링크 비교")}</Link>
+          <Link href={limits.maxLinks >= SELF_SERVE_MAX_LINKS && account.liveLinks >= limits.maxLinks ? "/hosting/contact" : "/hosting/billing"}>
+            {limits.maxLinks >= SELF_SERVE_MAX_LINKS && account.liveLinks >= limits.maxLinks ? tx("Need more links?", "링크가 더 필요하세요?") : tx("View plan", "플랜 보기")}
+          </Link>
         </section>
 
-        <section className={styles.band} id="how" aria-labelledby="how-title">
-          <div className={styles.shell}>
-            <h2 id="how-title">{tx("Three steps. No hosting, no code.", "세 단계면 끝. 호스팅도 코드도 필요 없어요.")}</h2>
-            <ol className={styles.steps}>
-              <li>
-                <span className={styles.stepNo}>1</span>
-                <h3>{tx("Make it with AI", "AI로 만들기")}</h3>
-                <p>{tx("Any tool that writes HTML works: Claude, ChatGPT, Gemini, Cursor.", "HTML을 만드는 도구라면 무엇이든 좋아요. Claude, ChatGPT, Gemini, Cursor.")}</p>
-              </li>
-              <li>
-                <span className={styles.stepNo}>2</span>
-                <h3>{tx("Publish in one step", "한 번에 게시")}</h3>
-                <p>{tx("Ask your AI to publish it through TagWorks MCP, or drag and drop the file with its images.", "AI에게 TagWorks MCP로 게시해 달라고 하거나, 파일과 이미지를 끌어다 놓으세요.")} {tx("One HTML file plus images. Put local CSS inside the HTML.", "HTML 파일 하나와 이미지만 올릴 수 있어요. 따로 만든 CSS는 HTML 안에 넣어 주세요.")}</p>
-              </li>
-              <li>
-                <span className={styles.stepNo}>3</span>
-                <h3>{tx("Share and see who clicks", "공유하고 클릭 확인")}</h3>
-                <p>{tx("Post the link or QR code anywhere. See which source brings visitors and which buttons they click.", "링크나 QR 코드를 어디든 올리세요. 어느 채널에서 방문자가 오고 어떤 버튼을 누르는지 볼 수 있어요.")}</p>
-              </li>
-            </ol>
-          </div>
-        </section>
+        {usage && usageLevel ? (
+          <p className={styles.notice} role="status" data-level={usageLevel}>
+            {fill(usageLevel >= 100
+              ? tx("Your pages have {views} views this month, over the {limit} included in {plan}. They stay online. If this continues, consider a larger plan.", "이번 달 조회수가 {views}회로 {plan}에 포함된 {limit}회를 넘었어요. 페이지는 계속 공개돼요. 이런 흐름이 이어지면 더 큰 플랜을 고려해 주세요.")
+              : tx("Your pages have {views} views this month, {percent}% of the {limit} included in {plan}.", "이번 달 조회수가 {views}회로 {plan}에 포함된 {limit}회의 {percent}%예요."),
+              { views: views.format(usage.pageViews), limit: views.format(usage.limit), percent: usage.percent, plan: limits.name })}{" "}
+            <Link href={account.plan === "pro" || account.plan === "custom" ? "/hosting/contact" : "/hosting/billing"}>{account.plan === "pro" || account.plan === "custom" ? tx("Contact us", "문의하기") : tx("See plans", "플랜 보기")}</Link>
+          </p>
+        ) : null}
+        {notice === "link_limit" ? (
+          <p className={styles.notice} role="status">{limitMessage(locale, limits.maxLinks >= SELF_SERVE_MAX_LINKS ? "custom_needed" : "link_limit", { n: limits.maxLinks, plan: limits.name })}{" "}
+            <Link href={limits.maxLinks >= SELF_SERVE_MAX_LINKS ? "/hosting/contact" : "/hosting/billing"}>{limits.maxLinks >= SELF_SERVE_MAX_LINKS ? tx("Contact us", "문의하기") : tx("See plans", "플랜 보기")}</Link></p>
+        ) : notice === "unpublished" ? (
+          <p className={styles.notice} role="status">{tx("The link is now private. Its URL shows a closed notice until you publish it again.", "링크를 비공개로 바꿨어요. 다시 공개할 때까지 이 주소에는 닫힘 안내가 보여요.")}</p>
+        ) : notice === "published" ? (
+          <p className={styles.notice} role="status">{tx("The link is live again at the same URL.", "같은 주소로 다시 공개했어요.")}</p>
+        ) : null}
+        {pages.some((page) => page.status === "paused" && page.unpublished_reason === "downgrade") ? (
+          <p className={styles.notice} role="status">{fill(tx("Some links were made private because your plan allows {n} live links. They come back at the same URL when you upgrade.", "현재 플랜의 공개 링크 한도({n}개)를 넘는 링크는 비공개로 바뀌었어요. 업그레이드하면 같은 주소로 복구돼요."), { n: limits.maxLinks })}{" "}
+            <Link href="/hosting/billing">{tx("See plans", "플랜 보기")}</Link></p>
+        ) : null}
 
-        <section className={`${styles.shell} ${styles.split}`} aria-labelledby="insights-title">
-          <div className={styles.splitCopy}>
-            <h2 id="insights-title">{tx("Know which post actually works.", "어떤 게시물이 효과 있는지 알 수 있어요.")}</h2>
-            <p>{tx("Every link shows where visitors came from and which links they clicked next. Spend your time on the channel that brings sign-ups.", "링크마다 방문자가 어디서 왔고 다음에 무엇을 눌렀는지 보여 줘요. 신청이 들어오는 채널에 시간을 쓰세요.")}</p>
-          </div>
-          <div className={styles.sources}>
-            <div className={styles.sourcesHead}><span>{tx("Source", "유입 출처")}</span><span>{tx("Visits → clicks", "방문 → 클릭")}</span></div>
-            {sampleSources.map((row) => (
-              <div className={styles.sourceRow} key={row.english}>
-                <div className={styles.sourceLine}>
-                  <span>{tx(row.english, row.korean)}</span>
-                  <span>{row.visits} → <strong>{row.clicks}</strong></span>
-                </div>
-                <div className={styles.bar} aria-hidden="true"><i style={{ width: `${Math.round((row.visits / maxVisits) * 100)}%` }} /></div>
+        {siteVisits !== undefined ? (
+          <section className={styles.siteVisits} aria-labelledby="site-visits-title">
+            <h2 id="site-visits-title">{tx("tagworks.io unique visitors", "tagworks.io 순방문자")}</h2>
+            {siteVisits ? (
+              <div className={styles.siteVisitGrid}>
+                {siteVisits.map((row) => (
+                  <dl key={row.range_days}>
+                    <dt>{rangeLabel(Number(row.range_days))}</dt>
+                    <dd>{displayCount(row.visitors, locale)}</dd>
+                  </dl>
+                ))}
               </div>
-            ))}
-            <p className={styles.small}>{tx("Sample data", "샘플 데이터")}</p>
-          </div>
-        </section>
+            ) : (
+              <p className={styles.error}>{tx("We could not load visitor counts. Please try again shortly.", "방문자 수를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")}</p>
+            )}
+            <p className={styles.statsCaption}>{tx("Unique visitors, counted once per browser (Korea time). Only you can see this.", "브라우저 기준 순방문자 수입니다(한국 시간 기준). 이 정보는 나만 볼 수 있습니다.")}</p>
+          </section>
+        ) : null}
 
-        <div className={styles.band}>
-          <Suspense fallback={<section id="pricing" className={styles.shell} aria-busy="true"><h2>{tx("Pricing", "요금제")}</h2></section>}>
-            <PricingSection />
-          </Suspense>
-        </div>
-
-        <section className={`${styles.shell} ${styles.split}`} id="api-mcp" aria-labelledby="api-mcp-title">
-          <div className={styles.splitCopy}>
-            <h2 id="api-mcp-title">API &amp; MCP</h2>
-            <p>{tx("Publish HTML from your own scripts with the REST API, or from a compatible AI client with MCP. Both return a link you can share.", "REST API로 스크립트에서, MCP로 호환되는 AI 도구에서 HTML을 게시하고 공유 링크를 받을 수 있습니다.")}</p>
+        {error ? (
+          <p className={styles.error}>{tx("We could not load your pages. Please try again shortly.", "페이지 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")}</p>
+        ) : pages.length ? (
+          <div className={styles.grid}>
+            {pages.map((page) => {
+              const { publicUrl: href } = publicationUrls(page.slug, publisherUrl, process.env.TAGWORKS_PUBLISHING_DOMAIN, publicUsername);
+              const published = page.status === "published";
+              const summary = summaries?.get(page.id) ?? (summaries ? {
+                page_id: page.id,
+                sessions: 0,
+                click_sessions: 0,
+                total_clicks: 0,
+              } : null);
+              return (
+                <article className={styles.pageCard} key={page.id}>
+                  <div className={styles.pageDetails}>
+                    <div className={styles.meta}>
+                      <span className={styles.badge} data-status={page.status}>
+                        {statusLabel(page.status, locale, page.unpublished_reason)}
+                      </span>
+                      <span>{tx(`Created ${date.format(new Date(page.created_at))}`, `${date.format(new Date(page.created_at))} 생성`)}</span>
+                    </div>
+                    <h2 className={styles.pageTitle}>
+                      <Link href={`/hosting/pages/${page.id}/analytics`}>{page.title}</Link>
+                    </h2>
+                    {page.description ? <p className={styles.description}>{page.description}</p> : null}
+                    <dl className={styles.miniAnalytics} aria-label={tx("Analytics summary for the last 7 days", "최근 7일 분석 요약")}>
+                      <div><dt>{tx("Visit sessions", "방문 세션")}</dt><dd>{summary ? displayCount(summary.sessions, locale) : "—"}</dd></div>
+                      <div><dt>{tx("Outbound click sessions", "외부 클릭 세션")}</dt><dd>{summary ? displayCount(summary.click_sessions, locale) : "—"}</dd></div>
+                      <div><dt>{tx("Total outbound clicks", "전체 외부 클릭")}</dt><dd>{summary ? displayCount(summary.total_clicks, locale) : "—"}</dd></div>
+                    </dl>
+                    <p className={styles.statsCaption}>{tx("Last 7 days", "최근 7일")}</p>
+                  </div>
+                  <div className={styles.cardActions}>
+                    <Link className={styles.primaryButton} href={`/hosting/pages/${page.id}/analytics`}>
+                      {tx("View analytics", "분석 보기")}
+                    </Link>
+                    {published ? (
+                      <a className={styles.secondaryButton} href={href} target="_blank" rel="noreferrer">
+                        {tx("Open link", "링크 열기")}
+                      </a>
+                    ) : null}
+                    {!published && page.status === "paused" ? (
+                      <form action={setPageLive} className={styles.moreForm}>
+                        <input type="hidden" name="pageId" value={page.id} />
+                        <input type="hidden" name="live" value="1" />
+                        <button className={styles.secondaryButton} type="submit">{tx("Publish again", "다시 공개")}</button>
+                      </form>
+                    ) : null}
+                    <details className={styles.more}>
+                      <summary aria-label={tx("More actions", "더보기")}><span aria-hidden="true">⋯</span></summary>
+                      <div className={styles.morePanel}>
+                        <Link className={styles.moreItem} href={`/hosting/pages/new?edit=${page.id}`}>
+                          {tx("Edit page", "페이지 수정")}
+                        </Link>
+                        {published ? (
+                          <form action={setPageLive} className={styles.moreForm}>
+                            <input type="hidden" name="pageId" value={page.id} />
+                            <input type="hidden" name="live" value="0" />
+                            <button className={styles.moreItem} type="submit">{tx("Make private", "비공개로 전환")}</button>
+                          </form>
+                        ) : null}
+                        {published ? (
+                          <PageQrCode
+                            compact
+                            fileName={`tagworks-${page.slug}-qr.png`}
+                            title={page.title}
+                            url={href}
+                            locale={locale}
+                          />
+                        ) : null}
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-          <div className={styles.apiCard}>
-            <dl>
-              <dt>MCP · Streamable HTTP</dt>
-              <dd><code>https://tagworks.io/api/mcp</code></dd>
-              <dt>{tx("HTML publishing API", "HTML 게시 API")}</dt>
-              <dd><code>POST https://tagworks.io/api/v1/deploy</code></dd>
-            </dl>
-            <p>{tx("Both require a personal API key. Sign in to create one under Dashboard → API & MCP.", "두 기능 모두 개인 API 키가 필요합니다. 로그인 후 대시보드 → API & MCP에서 키를 발급할 수 있습니다.")}</p>
-            <div className={styles.apiLinks}>
-              <Link prefetch={false} className={styles.textLink} href="/account/login?next=%2Fhosting%2Fdashboard%2Fapi-keys">{tx("Log in to manage API keys", "로그인하여 API 키 관리")}</Link>
-              <Link prefetch={false} className={styles.textLink} href="/blog/publish-html-from-claude-code-and-cursor">{tx("See setup for Claude Code and Cursor", "Claude Code·Cursor 설정 방법 보기")}</Link>
-            </div>
-          </div>
-        </section>
-
-        <section className={`${styles.narrow} ${styles.faq}`} id="faq" aria-labelledby="faq-title">
-          <h2 id="faq-title">{tx("Questions", "자주 묻는 질문")}</h2>
-          <div className={styles.faqList}>
-            {faq.map(([question, answer]) => (
-              <div className={styles.faqItem} key={question}><h3>{question}</h3><p>{answer}</p></div>
-            ))}
-          </div>
-          <details className={styles.moreFaq}>
-            <summary>{tx("See all questions", "질문 더 보기")}</summary>
-            <div className={styles.faqList}>
-              {moreFaq.map(([question, answer]) => (
-                <div className={styles.faqItem} key={question}><h3>{question}</h3><p>{answer}</p></div>
-              ))}
-            </div>
-          </details>
-        </section>
-
-        <section className={styles.closing} aria-labelledby="closing-title">
-          <div className={styles.shell}>
-            <h2 id="closing-title">{tx("Your page is ready. Give it a link.", "만든 페이지, 이제 링크로 공유하세요.")}</h2>
-            <p>{tx("Free forever for your first link. No card needed.", "첫 링크는 계속 무료예요. 카드 등록도 필요 없어요.")}</p>
-            <Link prefetch={false} className={styles.closingButton} href={user ? "/hosting/pages/new" : "/account/signup"}>{user ? tx("Upload HTML", "HTML 업로드") : tx("Start free", "무료로 시작하기")}</Link>
-          </div>
-        </section>
-        <section className={styles.shell} style={{ padding: "32px 0 48px" }} aria-label="PeerPush">
-          <PeerPushBadge />
-        </section>
+        ) : (
+          <section className={styles.empty}>
+            <span className={styles.emptyIcon} aria-hidden="true">↗</span>
+            <h2>{tx("You haven't uploaded a page yet.", "아직 업로드한 페이지가 없어요.")}</h2>
+            <p>{tx("Upload your first HTML file to create a permanent link you can share.", "첫 HTML 파일을 올리면 공유 가능한 고정 링크가 바로 만들어집니다.")}</p>
+            <Link className={styles.primaryButton} href="/hosting/pages/new">{tx("Create first page", "첫 페이지 만들기")}</Link>
+          </section>
+        )}
       </main>
-    </div>
+    </AppFrame>
   );
+}
+
+async function loadSiteVisits(): Promise<SiteVisitSummary[] | null> {
+  try {
+    return await getDatabase()<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`;
+  } catch (error) {
+    console.error("Could not load site visits", error);
+    return null;
+  }
 }

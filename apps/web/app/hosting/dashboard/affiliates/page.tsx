@@ -27,7 +27,7 @@ export default async function AffiliatePage() {
   const own = accounts.find(row => row.owner_id === user.id);
   return (
     <main className={styles.main}>
-      <Link className={styles.back} href="/hosting/dashboard">← {text(locale, "Back to my pages", "내 페이지로 돌아가기")}</Link>
+      <Link className={styles.back} href="/hosting">← {text(locale, "Back to my pages", "내 페이지로 돌아가기")}</Link>
       <h1>{t("어필리에이트")}</h1>
       <p>{intro[3]} {intro[14]} {intro[12]} {intro[17]}</p>
       <form action={applyAffiliate} className={styles.form}>

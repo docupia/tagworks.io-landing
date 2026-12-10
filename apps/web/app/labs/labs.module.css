@@ -251,3 +251,26 @@
   margin: 24px 0 0;
   border-radius: var(--tw-radius);
 }
+
+/* /labs/hosting: jump links to the Hosting sections further down */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+}
+
+.jump a {
+  padding: 5px 12px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  color: var(--tw-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.jump a:hover {
+  border-color: var(--tw-accent-border);
+  color: var(--tw-accent-ink);
+}

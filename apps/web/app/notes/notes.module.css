@@ -5,38 +5,6 @@
   color: var(--tw-ink);
 }
 
-/* Notes' own toolbar (title, Notes/Agenda, New note), right under the site-wide header. */
-.header {
-  position: sticky;
-  top: var(--site-header-height);
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px max(16px, calc((100% - 760px) / 2));
-  border-bottom: 1px solid var(--tw-line);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.beta {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--tw-accent-soft);
-  color: var(--tw-accent-ink);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
 .tabs,
 .rangeTabs {
   display: inline-flex;
@@ -44,10 +12,6 @@
   padding: 4px;
   border-radius: 999px;
   background: var(--surface-muted);
-}
-
-.tabs {
-  margin-left: auto;
 }
 
 .tabs button,
@@ -68,41 +32,6 @@
   background: #fff;
   color: var(--tw-ink);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
-}
-
-.newNote {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--tw-accent);
-  color: #fff;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.newNote > span:first-child {
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.newNote:hover {
-  background: var(--tw-accent-dark);
-}
-
-.newNote[aria-expanded="true"] {
-  background: var(--tw-accent-dark);
-}
-
-.newNote:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .composerHead {
@@ -681,49 +610,6 @@ button.chipActive:hover {
   font-size: 1.15rem;
 }
 
-.settingsButton {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--tw-line-strong);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--tw-body);
-  cursor: pointer;
-}
-
-.settingsButton svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.settingsButton:hover,
-.settingsButton[aria-pressed="true"] {
-  border-color: var(--tw-ink);
-  color: var(--tw-ink);
-}
-
-/* Sync needs the user (logged out, another account, error). */
-.attention {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 9px;
-  height: 9px;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  background: #ef4444;
-}
-
 .emptyCard {
   display: grid;
   justify-items: center;
@@ -827,32 +713,8 @@ button.chipActive:hover {
 }
 
 @media (max-width: 560px) {
-  .header {
-    flex-wrap: wrap;
-  }
-
-  .title {
-    font-size: 1.05rem;
-  }
-
   .tabs button {
     padding: 6px 12px;
-  }
-
-  /* Narrow screens: the round "+" alone, so the header stays on one line. */
-  .newNoteLabel {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .newNote {
-    width: 36px;
-    justify-content: center;
-    padding: 0;
   }
 
   .time {
@@ -862,20 +724,17 @@ button.chipActive:hover {
 
 /* Small phones (≤ 360px): tighter header so the tabs and "+" stay on one line. */
 @media (max-width: 360px) {
-  .header {
-    gap: 8px;
-  }
-
-  .beta {
-    display: none;
-  }
-
   .tabs button {
     padding: 6px 10px;
   }
 }
 
-/* Very small phones: the title gives way so Notes/Agenda, + and Settings stay on one line. */
+/* Toolbar: components/app/app-bar.module.css. Notes only adds this:
+   on very small phones the title gives way so Notes/Agenda, + and Settings stay on one line. */
+.title {
+  min-width: 0;
+}
+
 @media (max-width: 380px) {
   .title {
     position: absolute;

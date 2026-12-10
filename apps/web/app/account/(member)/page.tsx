@@ -58,7 +58,7 @@ export default async function AccountPage() {
             </div>
             {hosting ? <p className={styles.meta}>{statusLine(hosting) ?? fill(tx("{count} live links", "공개 링크 {count}개"), { count: loaded?.account.liveLinks ?? 0 })}</p> : null}
             <div className={styles.links}>
-              <Link prefetch={false} href="/hosting/dashboard">{tx("My pages", "내 페이지")}</Link>
+              <Link prefetch={false} href="/hosting">{tx("My pages", "내 페이지")}</Link>
               <Link prefetch={false} href="/hosting/billing">{tx("Manage plan", "플랜 관리")}</Link>
             </div>
           </li>

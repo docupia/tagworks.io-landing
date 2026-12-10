@@ -373,6 +373,23 @@ const translations: Record<string, Translation> = {
   "Still being made. When it opens, you can use it right here at this address.": ["まだ制作中です。公開されたら、このアドレスですぐに使えます。", "Todavía se está construyendo. Cuando abra, podrás usarlo aquí mismo, en esta dirección.", "Noch in Arbeit. Sobald es startet, kannst du es direkt unter dieser Adresse nutzen.", "仍在制作中。上线后就能在这个地址直接使用。"],
   "Read the plan": ["企画の紹介を読む", "Leer el plan", "Den Plan lesen", "阅读策划介绍"],
 
+  // Hosting as an app; overview on /labs/hosting (2026-12-10)
+  "Turn AI-made pages into links.": ["AIで作ったページをリンクに。", "Convierte en enlaces las páginas hechas con IA.", "Mach aus KI-Seiten Links.", "把AI做的页面变成链接。"],
+  "Log in to upload an HTML file and get a permanent link, a QR code and click tracking. Your first link is free.": ["ログインするとHTMLファイルをアップロードして、固定リンク・QRコード・クリック分析をすぐに使えます。最初のリンクは無料です。", "Inicia sesión para subir un archivo HTML y obtener un enlace permanente, un código QR y seguimiento de clics. Tu primer enlace es gratis.", "Melde dich an, um eine HTML-Datei hochzuladen und einen festen Link, einen QR-Code und Klick-Tracking zu bekommen. Dein erster Link ist kostenlos.", "登录后即可上传HTML文件，获得固定链接、二维码和点击统计。第一个链接免费。"],
+  "How it works, pricing, API & MCP": ["仕組み・料金・API & MCP", "Cómo funciona, precios, API y MCP", "So funktioniert es, Preise, API & MCP", "使用方式、价格、API 与 MCP"],
+  "This username is unavailable.": ["このユーザー名は使えません。", "Este nombre de usuario no está disponible.", "Dieser Benutzername ist nicht verfügbar.", "此用户名不可用。"],
+  "Check the username format.": ["ユーザー名の形式を確認してください。", "Revisa el formato del nombre de usuario.", "Prüfe das Format des Benutzernamens.", "请检查用户名格式。"],
+  "Public URL": ["公開アドレス", "URL pública", "Öffentliche Adresse", "公开地址"],
+  "Your username goes into every page's address:": ["公開ユーザー名はすべてのページのアドレスに入ります：", "Tu nombre de usuario aparece en la dirección de cada página:", "Dein Benutzername steht in der Adresse jeder Seite:", "公开用户名会出现在每个页面的地址中："],
+  "3–30 characters: lowercase letters, numbers and hyphens, starting with a letter. Previous names stay reserved to your account.": ["英小文字で始まる3〜30文字。小文字・数字・ハイフンを使えます。以前の名前はあなたのアカウントに予約されたままです。", "3–30 caracteres: minúsculas, números y guiones, empezando por una letra. Los nombres anteriores siguen reservados para tu cuenta.", "3–30 Zeichen: Kleinbuchstaben, Zahlen und Bindestriche, beginnend mit einem Buchstaben. Frühere Namen bleiben für dein Konto reserviert.", "3–30个字符：小写字母、数字和连字符，须以字母开头。以前的用户名仍为你的账号保留。"],
+  "API keys & MCP": ["APIキーとMCP", "Claves API y MCP", "API-Schlüssel & MCP", "API 密钥与 MCP"],
+  "Plan": ["プラン", "Plan", "Tarif", "套餐"],
+  "Plans and billing": ["プランとお支払い", "Planes y facturación", "Tarife und Abrechnung", "套餐与付款"],
+  "About Hosting": ["Hostingについて", "Sobre Hosting", "Über Hosting", "关于 Hosting"],
+  "On this page": ["このページの内容", "En esta página", "Auf dieser Seite", "本页内容"],
+  "Both require a personal API key. Create one in the Hosting app under Settings (the gear).": ["どちらも個人用APIキーが必要です。Hostingアプリの設定（歯車）で発行できます。", "Ambos necesitan una clave API personal. Créala en la app Hosting, en Ajustes (el engranaje).", "Beides braucht einen persönlichen API-Schlüssel. Erstelle ihn in der Hosting-App unter Einstellungen (Zahnrad).", "两者都需要个人 API 密钥。可在 Hosting 应用的设置（齿轮）中创建。"],
+  "Open Hosting to manage API keys": ["Hostingを開いてAPIキーを管理", "Abrir Hosting para gestionar las claves API", "Hosting öffnen und API-Schlüssel verwalten", "打开 Hosting 管理 API 密钥"],
+
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

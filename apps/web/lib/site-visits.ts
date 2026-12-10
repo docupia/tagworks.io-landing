@@ -11,6 +11,8 @@ export type SiteVisitSummary = { range_days: number; visitors: number };
 export function isCountedSitePath(pathname: string) {
   // /account itself is the signed-in overview; /account/login and /account/signup stay public.
   if (pathname === "/account" || pathname === "/account/") return false;
+  // /hosting is the signed-in Hosting app (the public overview is /labs/hosting).
+  if (pathname === "/hosting" || pathname === "/hosting/") return false;
   return !MEMBER_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 

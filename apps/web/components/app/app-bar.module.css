@@ -1,0 +1,216 @@
+/*
+ * The bar every TagWorks app puts right under the site-wide header (Notes, Hosting):
+ * title, the app's main action ("+ New note", "+ Upload HTML") and a Settings gear.
+ * --app-width sets how wide the app's content is; the bar lines up with it.
+ */
+.app {
+  --app-width: 760px;
+  min-height: calc(100dvh - var(--site-header-height));
+  background: var(--tw-soft);
+  color: var(--tw-ink);
+}
+
+.bar {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px max(16px, calc((100% - var(--app-width, 760px)) / 2));
+  border-bottom: 1px solid var(--tw-line);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* The app's main action. A <button> in Notes, a link in Hosting. */
+.primary {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tw-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary > span:first-child {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.primary:hover,
+.primary[aria-expanded="true"] {
+  background: var(--tw-accent-dark);
+  color: #fff;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.settingsButton {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-body);
+  cursor: pointer;
+}
+
+.settingsButton svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settingsButton:hover,
+.settingsButton[aria-pressed="true"] {
+  border-color: var(--tw-ink);
+  color: var(--tw-ink);
+}
+
+/* Something in Settings needs the user (e.g. sync signed out). */
+.attention {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #ef4444;
+}
+
+/* Settings panel shown in place of the app's content. */
+.settings {
+  display: grid;
+  gap: 16px;
+  width: min(var(--app-width, 760px), calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 64px;
+}
+
+.settingsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settingsTitle {
+  margin: 0;
+  color: var(--tw-ink);
+  font-size: 1.15rem;
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tw-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--surface-muted);
+  color: var(--tw-ink);
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+  color: var(--tw-text);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.card h3 {
+  margin: 0;
+  color: var(--tw-ink);
+  font-size: 1rem;
+}
+
+.card p {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 1.05rem;
+  }
+
+  /* Narrow screens: the round "+" alone, so the bar stays on one line. */
+  .primaryLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .primary {
+    width: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .bar {
+    gap: 8px;
+  }
+
+  .badge {
+    display: none;
+  }
+}

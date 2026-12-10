@@ -46,15 +46,15 @@ test("login destinations: only fixed paths, and Google flows map both ways", asy
   const { carriedDestination, destinationForFlow, googleFlowName, isSignupFlow, ALLOWED_DESTINATIONS, signupPathFor } = await import("../lib/auth-destinations");
   assert.equal(carriedDestination("/account"), "/account");
   assert.equal(carriedDestination("/hosting/billing"), "/hosting/billing");
-  assert.equal(carriedDestination("https://evil.example"), "/hosting/dashboard");
-  assert.equal(carriedDestination("//evil.example"), "/hosting/dashboard");
-  assert.equal(carriedDestination(undefined), "/hosting/dashboard");
+  assert.equal(carriedDestination("https://evil.example"), "/hosting");
+  assert.equal(carriedDestination("//evil.example"), "/hosting");
+  assert.equal(carriedDestination(undefined), "/hosting");
   // The flow names the existing Google sign-ins already use stay the same.
   assert.equal(googleFlowName("/hosting/billing", false), "billing");
   assert.equal(googleFlowName("/hosting/billing", true), "signup-billing");
   assert.equal(googleFlowName("/hosting/dashboard/affiliates", true), "signup-affiliates");
-  assert.equal(googleFlowName("/hosting/dashboard", false), "login");
-  assert.equal(googleFlowName("/hosting/dashboard", true), "signup");
+  assert.equal(googleFlowName("/hosting", false), "login");
+  assert.equal(googleFlowName("/hosting", true), "signup");
   assert.equal(googleFlowName("/account", false), "account");
   for (const next of ["/hosting/billing", "/hosting/dashboard/affiliates", "/account", "/notes", "/labs/notes/beta"]) {
     assert.equal(destinationForFlow(googleFlowName(next, false)), next);
@@ -70,5 +70,5 @@ test("login destinations: only fixed paths, and Google flows map both ways", asy
   assert.equal(signupPathFor("/hosting/billing", "pro"), "/account/signup?next=/hosting/billing&plan=pro");
   assert.equal(signupPathFor("/hosting/dashboard/affiliates"), "/account/signup?next=%2Fhosting%2Fdashboard%2Faffiliates");
   assert.equal(signupPathFor("/notes"), "/account/signup?next=%2Fnotes");
-  assert.equal(signupPathFor("/hosting/dashboard"), "/account/signup");
+  assert.equal(signupPathFor("/hosting"), "/account/signup");
 });

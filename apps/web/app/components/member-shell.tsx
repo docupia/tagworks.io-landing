@@ -17,11 +17,11 @@ export async function MemberShell({ children }: { children: ReactNode }) {
 
   return <div className={styles.shell}>
     <div className={styles.topbar}>
-      <Link className={styles.product} href="/hosting/dashboard">TagWorks Hosting</Link>
+      <Link className={styles.product} href="/hosting">TagWorks Hosting</Link>
       <MemberNav
         label={tx("TagWorks Hosting menu", "TagWorks Hosting 메뉴")}
         items={[
-          { href: "/hosting/dashboard", label: tx("My pages", "내 페이지"), icon: "pages" },
+          { href: "/hosting", label: tx("My pages", "내 페이지"), icon: "pages" },
           { href: "/hosting/dashboard/api-keys", label: "API & MCP", icon: "api" },
           { href: "/hosting/billing", label: tx("Plans", "플랜"), icon: "plans" },
           { href: "/hosting/dashboard/affiliates", label: tx("Affiliate", "어필리에이트"), icon: "affiliate" },

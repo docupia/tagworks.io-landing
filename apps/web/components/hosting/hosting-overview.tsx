@@ -1,0 +1,133 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { AffiliateSection } from "@/app/hosting/affiliates/section";
+import { PricingSection } from "@/app/hosting/pricing/section";
+import { PeerPushBadge } from "@/components/marketing/site-chrome";
+import { text, type Locale } from "@/lib/i18n";
+import styles from "@/app/home.module.css";
+import overview from "./hosting-overview.module.css";
+
+const sampleSources = [
+  { english: "Instagram", korean: "인스타그램", visits: 142, clicks: 31 },
+  { english: "Blog", korean: "블로그", visits: 58, clicks: 9 },
+  { english: "Direct", korean: "직접 방문", visits: 20, clicks: 2 },
+];
+
+/**
+ * What TagWorks Hosting is, for /labs/hosting (readable without signing in): how it works,
+ * analytics, pricing, API & MCP, questions and the affiliate program. Until 2026-12-10 this
+ * was the /hosting landing page; /hosting is now the app itself.
+ */
+export async function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn: boolean }) {
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const maxVisits = Math.max(...sampleSources.map((row) => row.visits));
+  const faq: Array<[string, string]> = [
+    [tx("Do I need to know how to code?", "코딩을 몰라도 되나요?"), tx("No. Upload the file your AI made, or ask your AI to publish it for you.", "네. AI가 만든 파일을 올리거나, AI에게 대신 게시해 달라고 하면 돼요.")],
+    [tx("Does editing a page count against my plan?", "페이지를 수정하면 한도가 줄어드나요?"), tx("No. Edit as often as you like; your URL and QR code stay the same.", "아니요. 원하는 만큼 수정하세요. 주소와 QR 코드도 그대로예요.")],
+    [tx("Can I upload images?", "이미지도 올릴 수 있나요?"), tx("Yes. PNG, JPG, WebP and GIF. We resize and compress them automatically.", "네. PNG, JPG, WebP, GIF를 지원하고, 크기 조정과 압축은 자동으로 해요.")],
+    [tx("What if my page gets a lot of visitors?", "방문자가 아주 많으면 어떻게 되나요?"), tx("Your page stays online. If you pass your plan's monthly views, we'll suggest an upgrade or reach out.", "페이지는 계속 공개돼요. 플랜의 월 조회수를 넘으면 업그레이드를 제안하거나 연락드릴게요.")],
+  ];
+  const moreFaq: Array<[string, string]> = [
+    [tx("What counts as a link?", "링크는 어떻게 세나요?"), tx("A page that is live. Unpublish or delete one to free a slot.", "공개 중인 페이지 하나가 링크 하나예요. 비공개로 바꾸거나 삭제하면 자리가 돌아와요.")],
+    [tx("Can I upload any file?", "아무 파일이나 올릴 수 있나요?"), tx("One HTML file and the images it uses. Local CSS files are not uploaded, so keep styles inside the HTML or link them over HTTPS. Publishing from an AI tool through MCP or the API keeps everything in one file.", "HTML 파일 하나와 그 페이지가 쓰는 이미지를 올릴 수 있어요. 로컬 CSS 파일은 함께 올라가지 않으니 스타일은 HTML 안에 넣거나 HTTPS 주소로 연결해 주세요. AI 도구에서 MCP나 API로 게시하면 한 파일로 깔끔하게 올릴 수 있어요.")],
+    [tx("What happens to my old images when I edit?", "수정하면 예전 이미지는 어떻게 되나요?"), tx("When you publish an edit, the previous images are removed and replaced by the ones you upload with it. Upload every image the page uses each time.", "수정본을 게시하면 이전 이미지는 지워지고 함께 올린 이미지로 바뀌어요. 매번 페이지에 쓰는 이미지를 모두 올려 주세요.")],
+    [tx("Will my HTML look and behave the same?", "HTML 디자인이 그대로 공개되나요?"), tx("Your original HTML, head scripts, and external styles are preserved. It runs inside a sandboxed publishing environment, so browser-restricted capabilities may still be unavailable.", "원본 HTML과 헤더 스크립트, 외부 CSS를 유지합니다. 다만 격리된 공개 환경에서 실행되므로 브라우저가 제한하는 기능은 사용할 수 없습니다.")],
+    [tx("Can I cancel anytime?", "언제든 해지할 수 있나요?"), tx("Yes. You keep your plan until the end of the period you paid for.", "네. 결제한 기간이 끝날 때까지 플랜을 그대로 쓸 수 있어요.")],
+    [tx("Is my login information sent to the public page?", "로그인 정보가 공개 페이지로 전달되나요?"), tx("No. The dashboard and public page are served separately. The public page receives only the content and minimum public configuration it needs.", "아닙니다. 관리 화면과 공개 페이지는 분리해 제공하고, 공개 페이지에는 정제된 콘텐츠와 공개에 필요한 최소 정보만 전달합니다.")],
+  ];
+
+  return (
+    <div className={`${styles.page} ${overview.overview}`}>
+        <section className={styles.band} id="how" aria-labelledby="how-title">
+          <div className={overview.shell}>
+            <h2 id="how-title">{tx("Three steps. No hosting, no code.", "세 단계면 끝. 호스팅도 코드도 필요 없어요.")}</h2>
+            <ol className={styles.steps}>
+              <li>
+                <span className={styles.stepNo}>1</span>
+                <h3>{tx("Make it with AI", "AI로 만들기")}</h3>
+                <p>{tx("Any tool that writes HTML works: Claude, ChatGPT, Gemini, Cursor.", "HTML을 만드는 도구라면 무엇이든 좋아요. Claude, ChatGPT, Gemini, Cursor.")}</p>
+              </li>
+              <li>
+                <span className={styles.stepNo}>2</span>
+                <h3>{tx("Publish in one step", "한 번에 게시")}</h3>
+                <p>{tx("Ask your AI to publish it through TagWorks MCP, or drag and drop the file with its images.", "AI에게 TagWorks MCP로 게시해 달라고 하거나, 파일과 이미지를 끌어다 놓으세요.")} {tx("One HTML file plus images. Put local CSS inside the HTML.", "HTML 파일 하나와 이미지만 올릴 수 있어요. 따로 만든 CSS는 HTML 안에 넣어 주세요.")}</p>
+              </li>
+              <li>
+                <span className={styles.stepNo}>3</span>
+                <h3>{tx("Share and see who clicks", "공유하고 클릭 확인")}</h3>
+                <p>{tx("Post the link or QR code anywhere. See which source brings visitors and which buttons they click.", "링크나 QR 코드를 어디든 올리세요. 어느 채널에서 방문자가 오고 어떤 버튼을 누르는지 볼 수 있어요.")}</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section className={`${overview.shell} ${styles.split}`} aria-labelledby="insights-title">
+          <div className={styles.splitCopy}>
+            <h2 id="insights-title">{tx("Know which post actually works.", "어떤 게시물이 효과 있는지 알 수 있어요.")}</h2>
+            <p>{tx("Every link shows where visitors came from and which links they clicked next. Spend your time on the channel that brings sign-ups.", "링크마다 방문자가 어디서 왔고 다음에 무엇을 눌렀는지 보여 줘요. 신청이 들어오는 채널에 시간을 쓰세요.")}</p>
+          </div>
+          <div className={styles.sources}>
+            <div className={styles.sourcesHead}><span>{tx("Source", "유입 출처")}</span><span>{tx("Visits → clicks", "방문 → 클릭")}</span></div>
+            {sampleSources.map((row) => (
+              <div className={styles.sourceRow} key={row.english}>
+                <div className={styles.sourceLine}>
+                  <span>{tx(row.english, row.korean)}</span>
+                  <span>{row.visits} → <strong>{row.clicks}</strong></span>
+                </div>
+                <div className={styles.bar} aria-hidden="true"><i style={{ width: `${Math.round((row.visits / maxVisits) * 100)}%` }} /></div>
+              </div>
+            ))}
+            <p className={styles.small}>{tx("Sample data", "샘플 데이터")}</p>
+          </div>
+        </section>
+
+        <div className={styles.band}>
+          <Suspense fallback={<section id="pricing" className={styles.shell} aria-busy="true"><h2>{tx("Pricing", "요금제")}</h2></section>}>
+            <PricingSection />
+          </Suspense>
+        </div>
+
+        <section className={`${overview.shell} ${styles.split}`} id="api-mcp" aria-labelledby="api-mcp-title">
+          <div className={styles.splitCopy}>
+            <h2 id="api-mcp-title">API &amp; MCP</h2>
+            <p>{tx("Publish HTML from your own scripts with the REST API, or from a compatible AI client with MCP. Both return a link you can share.", "REST API로 스크립트에서, MCP로 호환되는 AI 도구에서 HTML을 게시하고 공유 링크를 받을 수 있습니다.")}</p>
+          </div>
+          <div className={styles.apiCard}>
+            <dl>
+              <dt>MCP · Streamable HTTP</dt>
+              <dd><code>https://tagworks.io/api/mcp</code></dd>
+              <dt>{tx("HTML publishing API", "HTML 게시 API")}</dt>
+              <dd><code>POST https://tagworks.io/api/v1/deploy</code></dd>
+            </dl>
+            <p>{tx("Both require a personal API key. Create one in the Hosting app under Settings (the gear).", "두 기능 모두 개인 API 키가 필요해요. Hosting 앱의 설정(톱니바퀴)에서 키를 발급할 수 있어요.")}</p>
+            <div className={styles.apiLinks}>
+              <Link prefetch={false} className={styles.textLink} href="/hosting">{tx("Open Hosting to manage API keys", "Hosting 열고 API 키 관리")}</Link>
+              <Link prefetch={false} className={styles.textLink} href="/blog/publish-html-from-claude-code-and-cursor">{tx("See setup for Claude Code and Cursor", "Claude Code·Cursor 설정 방법 보기")}</Link>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${overview.shell} ${styles.faq}`} id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">{tx("Questions", "자주 묻는 질문")}</h2>
+          <div className={styles.faqList}>
+            {faq.map(([question, answer]) => (
+              <div className={styles.faqItem} key={question}><h3>{question}</h3><p>{answer}</p></div>
+            ))}
+          </div>
+          <details className={styles.moreFaq}>
+            <summary>{tx("See all questions", "질문 더 보기")}</summary>
+            <div className={styles.faqList}>
+              {moreFaq.map(([question, answer]) => (
+                <div className={styles.faqItem} key={question}><h3>{question}</h3><p>{answer}</p></div>
+              ))}
+            </div>
+          </details>
+        </section>
+
+      <AffiliateSection signedIn={signedIn} />
+      <section className={overview.shell} style={{ padding: "32px 0 48px" }} aria-label="PeerPush">
+        <PeerPushBadge />
+      </section>
+    </div>
+  );
+}

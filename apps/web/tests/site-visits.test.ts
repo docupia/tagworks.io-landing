@@ -4,7 +4,7 @@ import { canViewSiteVisits, isCountedSitePath, validVisitorId } from "../lib/sit
 
 test("only public site paths are counted", () => {
   for (const path of ["/", "/hosting/pricing", "/hosting/affiliates", "/account/login", "/account/signup"]) assert.equal(isCountedSitePath(path), true, path);
-  for (const path of ["/hosting/dashboard", "/account", "/account/profile", "/hosting/pages/new", "/hosting/billing", "/api/site-visits", "/auth/callback"]) assert.equal(isCountedSitePath(path), false, path);
+  for (const path of ["/hosting", "/hosting/dashboard", "/account", "/account/profile", "/hosting/pages/new", "/hosting/billing", "/api/site-visits", "/auth/callback"]) assert.equal(isCountedSitePath(path), false, path);
   assert.equal(isCountedSitePath("/pagesx"), true);
 });
 

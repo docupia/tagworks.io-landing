@@ -22,6 +22,8 @@ import {
   unsubscribe,
 } from "@/lib/notes/push-client";
 import { isReminderLead, REMINDER_LEAD_MINUTES, REMINDER_LEAD_OPTIONS, type ReminderLead } from "@/lib/notes/reminders";
+import { GearIcon } from "@/components/app/app-frame";
+import bar from "@/components/app/app-bar.module.css";
 import styles from "./notes.module.css";
 
 type View = "notes" | "agenda";
@@ -760,24 +762,21 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   return (
     <div className={styles.app}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>{tx("Notes", "노트")} <span className={styles.beta}>{tx("Beta", "베타")}</span></h1>
+      <div className={bar.bar}>
+        <h1 className={`${bar.title} ${styles.title}`}>{tx("Notes", "노트")} <span className={bar.badge}>{tx("Beta", "베타")}</span></h1>
         <nav className={styles.tabs} aria-label={tx("View", "보기")}>
           <button type="button" aria-pressed={view === "notes" && !settingsOpen} onClick={() => { setView("notes"); setSettingsOpen(false); }}>{tx("Notes", "메모")}</button>
           <button type="button" aria-pressed={view === "agenda" && !settingsOpen} onClick={() => { setView("agenda"); setSettingsOpen(false); }}>{tx("Agenda", "일정")}</button>
         </nav>
-        <button type="button" className={styles.newNote} onClick={openComposer} disabled={status !== "ready"}
+        <button type="button" className={bar.primary} onClick={openComposer} disabled={status !== "ready"}
           aria-controls="note-composer" aria-expanded={composerOpen} aria-label={tx("New note", "새 메모")}>
-          <span aria-hidden="true">+</span><span className={styles.newNoteLabel}>{tx("New note", "새 메모")}</span>
+          <span aria-hidden="true">+</span><span className={bar.primaryLabel}>{tx("New note", "새 메모")}</span>
         </button>
-        <button type="button" className={styles.settingsButton} aria-pressed={settingsOpen} aria-controls="note-settings"
+        <button type="button" className={bar.settingsButton} aria-pressed={settingsOpen} aria-controls="note-settings"
           onClick={() => { setSettingsOpen((open) => !open); if (!settingsOpen) closeComposer(); }}
           aria-label={syncNeedsAttention ? tx("Settings (sync needs attention)", "설정 (동기화 확인 필요)") : tx("Settings", "설정")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-          </svg>
-          {syncNeedsAttention ? <span className={styles.attention} aria-hidden="true" /> : null}
+          <GearIcon />
+          {syncNeedsAttention ? <span className={bar.attention} aria-hidden="true" /> : null}
         </button>
       </div>
 
