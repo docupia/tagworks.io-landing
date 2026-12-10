@@ -341,6 +341,18 @@ const translations: Record<string, Translation> = {
   "Download confirmed subscribers (CSV)": ["購読者をダウンロード（CSV）", "Descargar suscriptores confirmados (CSV)", "Bestätigte Abonnenten herunterladen (CSV)", "下载已确认订阅者（CSV）"],
   "Sending is manual for now. Put each row's unsubscribe_url in the email you send.": ["送信は今のところ手動です。送るメールには各行のunsubscribe_url（購読解除リンク）を必ず入れてください。", "Por ahora el envío es manual. Incluye el unsubscribe_url de cada fila en el correo que envíes.", "Der Versand ist vorerst manuell. Füge in jede E-Mail die unsubscribe_url der jeweiligen Zeile ein.", "目前需要手动发送。每封邮件请附上对应行的 unsubscribe_url（退订链接）。"],
 
+  // Works → Labs, home without self-introduction (2026-12-10)
+  "Labs": ["ラボ", "Labs", "Labs", "实验室"],
+  "All of Labs": ["ラボをすべて見る", "Todo Labs", "Alle Labs", "全部实验室作品"],
+  "Labs — apps and experiments | TagWorks": ["ラボ | TagWorks", "Labs — apps y experimentos | TagWorks", "Labs — Apps und Experimente | TagWorks", "实验室 | TagWorks"],
+  "Apps and experiments": ["アプリと実験", "Apps y experimentos", "Apps und Experimente", "应用与实验"],
+  "Filter Labs": ["ラボを絞り込む", "Filtrar Labs", "Labs filtern", "筛选实验室"],
+  "TagWorks — latest writing and apps": ["TagWorks — 最新の記事とアプリ", "TagWorks — últimos artículos y apps", "TagWorks — neue Beiträge und Apps", "TagWorks — 最新文章与应用"],
+  "TagWorks: latest writing and apps": ["TagWorks：最新の記事とアプリ", "TagWorks: últimos artículos y apps", "TagWorks: neue Beiträge und Apps", "TagWorks：最新文章与应用"],
+  "New posts and apps from TagWorks Labs: tools that cut a little inefficiency, writing on making, thinking and enjoying, and help with integrations, automation and AI.": ["TagWorksの最新記事とラボの新しいアプリ。非効率を少しずつ減らすツール、作ること・考えること・楽しむことについての文章、そして連携・自動化・AI導入のお手伝い。", "Artículos y apps nuevos de TagWorks Labs: herramientas que quitan un poco de ineficiencia, textos sobre crear, pensar y disfrutar, y ayuda con integraciones, automatización e IA.", "Neue Beiträge und Apps aus den TagWorks Labs: Werkzeuge gegen ein Stück Ineffizienz, Texte übers Machen, Denken und Genießen und Hilfe bei Integrationen, Automatisierung und KI.", "TagWorks的最新文章和实验室的新应用：一点点减少低效的工具，关于制作、思考和爱好的文章，以及集成、自动化和AI落地方面的帮助。"],
+  "Latest from Labs": ["ラボの新しいアプリ", "Lo último de Labs", "Neu aus den Labs", "实验室最新应用"],
+  "Apps and experiments you can use today.": ["今すぐ試せるアプリと実験です。", "Apps y experimentos que puedes usar hoy.", "Apps und Experimente, die du heute ausprobieren kannst.", "现在就能试用的应用和实验。"],
+
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

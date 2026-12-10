@@ -842,7 +842,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           {installPrompt ? <button type="button" className={styles.secondary} onClick={install}>{tx("Install app", "앱으로 설치")}</button> : null}
         </div>
         <p>
-          <Link prefetch={false} href="/works/notes/beta">{tx("Become a beta tester: one year free once paid features arrive", "베타 테스터 신청하기: 나중에 유료 기능 1년 무료")}</Link>
+          <Link prefetch={false} href="/labs/notes/beta">{tx("Become a beta tester: one year free once paid features arrive", "베타 테스터 신청하기: 나중에 유료 기능 1년 무료")}</Link>
         </p>
         {iosHint ? <p>{tx("On iPhone, tap Share → Add to Home Screen to use Notes like an app.", "iPhone에서는 공유 → 홈 화면에 추가를 누르면 앱처럼 쓸 수 있어요.")}</p> : null}
           </section>

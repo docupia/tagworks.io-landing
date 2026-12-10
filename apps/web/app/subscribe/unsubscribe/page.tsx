@@ -4,7 +4,7 @@ import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { isToken, SUBSCRIBE_PATH } from "@/lib/newsletter";
 import home from "../../brand-home.module.css";
-import works from "../../works/works.module.css";
+import works from "../../labs/labs.module.css";
 import { unsubscribe } from "../actions";
 
 export const metadata: Metadata = { title: "TagWorks", robots: { index: false } };

@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 import { workKindLabel, workStatusLabel } from "@/components/site/work-card";
 import { getWork, WORKS } from "@/lib/works";
 import home from "../../brand-home.module.css";
-import styles from "../works.module.css";
+import styles from "../labs.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!work) return {};
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const url = `https://tagworks.io/works/${work.slug}`;
+  const url = `https://tagworks.io/labs/${work.slug}`;
   const title = `${work.name} | TagWorks`;
   const description = tx(...work.summary);
   return {
@@ -50,7 +50,7 @@ export default async function WorkPage({ params }: Props) {
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/works">{tx("Works", "만든 것")}</Link> / <span>{work.name}</span>
+            <Link prefetch={false} href="/labs">{tx("Labs", "랩스")}</Link> / <span>{work.name}</span>
           </nav>
           <h1>{work.name}</h1>
           <p className={home.lead}>{tx(...work.summary)}</p>
@@ -60,7 +60,7 @@ export default async function WorkPage({ params }: Props) {
             <span>{fill(tx("Started {date}", "{date} 시작"), { date: month })}</span>
           </p>
           <ul className={styles.tagList} lang="ko">
-            {work.tags.map((tag) => <li key={tag}><Link prefetch={false} href={`/works?tag=${encodeURIComponent(tag)}`}>#{tag}</Link></li>)}
+            {work.tags.map((tag) => <li key={tag}><Link prefetch={false} href={`/labs?tag=${encodeURIComponent(tag)}`}>#{tag}</Link></li>)}
           </ul>
           {work.image
             ? <img className={styles.detailImage} src={work.image} alt="" />
@@ -101,7 +101,7 @@ export default async function WorkPage({ params }: Props) {
           ) : (
             <p className={styles.empty}>{tx("No posts yet. They will show up here.", "아직 글이 없어요. 글이 올라오면 여기에 모여요.")}</p>
           )}
-          <Link prefetch={false} className={home.allPosts} href="/works">← {tx("All works", "만든 것 전체")}</Link>
+          <Link prefetch={false} className={home.allPosts} href="/labs">← {tx("All of Labs", "랩스 전체")}</Link>
         </section>
       </main>
     </div>

@@ -383,3 +383,17 @@
 .links a:hover {
   color: var(--tw-accent-dark);
 }
+
+.first {
+  border-top: 0;
+  padding-top: 40px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

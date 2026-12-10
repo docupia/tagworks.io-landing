@@ -7,14 +7,14 @@ import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { filterWorks, isWorkKind, sortWorks, WORK_KINDS, WORKS, workTags } from "@/lib/works";
 import home from "../brand-home.module.css";
-import styles from "./works.module.css";
+import styles from "./labs.module.css";
 
 type SearchParams = Promise<{ kind?: string | string[]; tag?: string | string[] }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const title = tx("Works — what I have made | TagWorks", "만든 것 | TagWorks");
+  const title = tx("Labs — apps and experiments | TagWorks", "랩스 | TagWorks");
   const description = tx(
     "Apps and tools I have built and run: TagWorks Hosting and TagWorks Notes, with why each was made.",
     "직접 만들어 운영하는 앱과 도구. TagWorks Hosting과 TagWorks Notes, 그리고 각각을 만든 이유.",
@@ -23,8 +23,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: "https://tagworks.io/works" },
-    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/works", title, description },
+    alternates: { canonical: "https://tagworks.io/labs" },
+    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/labs", title, description },
     // Filtered views are the same list again.
     ...(params.kind || params.tag ? { robots: { index: false, follow: true } } : {}),
   };
@@ -37,7 +37,7 @@ function worksHref(kind: string | undefined, tag: string | undefined) {
   if (kind) query.set("kind", kind);
   if (tag) query.set("tag", tag);
   const qs = query.toString();
-  return qs ? `/works?${qs}` : "/works";
+  return qs ? `/labs?${qs}` : "/labs";
 }
 
 export default async function WorksPage({ searchParams }: { searchParams: SearchParams }) {
@@ -57,8 +57,8 @@ export default async function WorksPage({ searchParams }: { searchParams: Search
     <div className={home.page}>
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
-          <p className={home.eyebrow}>{tx("Works", "만든 것")}</p>
-          <h1>{tx("What I have made so far", "지금까지 만든 것")}</h1>
+          <p className={home.eyebrow}>{tx("Labs", "랩스")}</p>
+          <h1>{tx("Apps and experiments", "앱과 실험")}</h1>
           <p className={home.lead}>
             {tx(
               "Apps, tools and experiments made to cut out a little inefficiency. I planned, built and run each one myself; open one to see why it was made and what it does.",
@@ -66,7 +66,7 @@ export default async function WorksPage({ searchParams }: { searchParams: Search
             )}
           </p>
 
-          <nav className={styles.filters} aria-label={tx("Filter works", "만든 것 필터")}>
+          <nav className={styles.filters} aria-label={tx("Filter Labs", "랩스 필터")}>
             <div className={styles.chipRow}>
               <Link prefetch={false} className={chip(!kind)} aria-current={!kind ? "true" : undefined} href={worksHref(undefined, tag)}>
                 {tx("All", "전체")} <span className={styles.chipCount}>{all.length}</span>
@@ -94,7 +94,7 @@ export default async function WorksPage({ searchParams }: { searchParams: Search
           {filtered && !shown.length ? (
             <p className={styles.empty}>
               {tx("Nothing matches this filter yet.", "이 조건에 맞는 것이 아직 없어요.")}{" "}
-              <Link prefetch={false} href="/works">{tx("Show all", "전체 보기")}</Link>
+              <Link prefetch={false} href="/labs">{tx("Show all", "전체 보기")}</Link>
             </p>
           ) : null}
           <ul className={grid.grid}>

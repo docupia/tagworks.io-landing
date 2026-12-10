@@ -11,22 +11,22 @@ import { CONSULTING_CASES, CONSULTING_SERVICES } from "@/lib/consulting";
 import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
-import { sortWorks } from "@/lib/works";
+import { WORKS } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
-// TagWorks personal brand home, laid out as a portal (brand decision 2026-12-10):
-// who makes this → featured works → latest writing → working together →
-// [what I'm into lately: after public notes, step 9b] → e-mail subscription →
-// links. A section with nothing to show is left out. The HTML hosting service
+// TagWorks home, laid out as a portal: latest writing → newest apps from Labs →
+// working together → [what I'm into lately: after public notes, step 9b] →
+// e-mail subscription → links. No self-introduction here (2026-12-10: that
+// goes in a blog post). A section with nothing to show is left out. The HTML hosting service
 // lives at /hosting. Copy lives here; works, posts and services come from lib/.
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const title = tx("TagWorks — a developer of 25 years who can't stand inefficiency", "TagWorks — 비효율을 보면 못 참는 25년차 개발자");
+  const title = tx("TagWorks — latest writing and apps", "TagWorks — 최신 글과 앱");
   const description = tx(
-    "A developer of 25 years who can't stand inefficiency. I studied law, and this is where I work out better ways with AI. Apps and tools I build, writing on making, thinking and enjoying, and help with integrations, automation and AI.",
-    "비효율을 보면 못 참는 25년차 개발자. 법학을 공부했고, AI와 함께 더 나은 방법을 만들어 보는 곳. 직접 만든 앱과 도구, 만들기·생각·취향에 관한 글, 그리고 연동·자동화·AI 도입을 함께하는 일.",
+    "New posts and apps from TagWorks Labs: tools that cut a little inefficiency, writing on making, thinking and enjoying, and help with integrations, automation and AI.",
+    "TagWorks의 최신 글과 랩스의 새 앱. 비효율을 조금씩 줄이는 도구, 만들기·생각·취향에 관한 글, 그리고 연동·자동화·AI 도입을 함께하는 일.",
   );
   return {
     title: { absolute: title },
@@ -49,8 +49,8 @@ export default async function BrandHomePage({ searchParams }: {
   const pick = (pair: [string, string]) => text(locale, pair[0], pair[1]);
   const user = await getCurrentUser().catch(() => null);
 
-  // Pinned works always, then the newest, up to six cards with the "next" card.
-  const featured = sortWorks().slice(0, 5);
+  // Newest apps first (start month), up to five plus the "next" card.
+  const featured = [...WORKS].sort((a, b) => (a.started < b.started ? 1 : a.started > b.started ? -1 : 0)).slice(0, 5);
   const latest = [...BLOG_POSTS]
     .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0))
     .slice(0, 6);
@@ -62,35 +62,9 @@ export default async function BrandHomePage({ searchParams }: {
   return (
     <div className={styles.page}>
       <main id="main">
-        <section className={`${styles.inner} ${styles.hero}`}>
-          <p className={styles.eyebrow}>TagWorks</p>
-          <h1>{tx("A developer of 25 years who can't stand inefficiency. I studied law, and this is where I work out better ways with AI.", "비효율을 보면 못 참는 25년차 개발자. 법학을 공부했고, AI와 함께 더 나은 방법을 만들어 보는 곳.")}</h1>
-          <p className={styles.lead}>{tx("I've spent 25 years fixing inefficiency. Now I do it with AI.", "25년 동안 비효율을 고쳐 왔습니다. 지금은 AI와 함께.")}</p>
-          <div className={styles.heroActions}>
-            <Link prefetch={false} className={styles.primary} href="/works">{tx("See what I made", "만든 것 보기")}</Link>
-            <Link prefetch={false} className={styles.secondary} href="/blog">{tx("Read the blog", "글 읽기")}</Link>
-            <Link prefetch={false} className={styles.secondary} href="/consulting">{tx("Work with me", "함께 일하기")}</Link>
-          </div>
-        </section>
-
-        {featured.length ? (
-          <section id="works" className={`${styles.inner} ${styles.section}`} aria-labelledby="works-title">
-            <div className={styles.sectionHead}>
-              <div>
-                <h2 id="works-title">{tx("What I made", "만든 것")}</h2>
-                <p className={styles.sectionLead}>{tx("Apps and tools you can use today.", "지금 쓸 수 있는 앱과 도구예요.")}</p>
-              </div>
-              <Link prefetch={false} className={styles.allPosts} href="/works">{tx("All works", "만든 것 전체")} →</Link>
-            </div>
-            <ul className={grid.grid}>
-              {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} /></li>)}
-              <li><NextWorkCard locale={locale} /></li>
-            </ul>
-          </section>
-        ) : null}
-
+        <h1 className={styles.srOnly}>{tx("TagWorks: latest writing and apps", "TagWorks: 최신 글과 앱")}</h1>
         {latest.length ? (
-          <section className={`${styles.inner} ${styles.section}`} aria-labelledby="latest-title">
+          <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="latest-title">
             <div className={styles.sectionHead}>
               <h2 id="latest-title">{tx("Latest writing", "최신 글")}</h2>
               <Link prefetch={false} className={styles.allPosts} href="/blog">{tx("All posts", "글 전체 보기")} →</Link>
@@ -117,6 +91,22 @@ export default async function BrandHomePage({ searchParams }: {
                   </Link>
                 </li>
               ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {featured.length ? (
+          <section id="labs" className={`${styles.inner} ${styles.section}`} aria-labelledby="labs-title">
+            <div className={styles.sectionHead}>
+              <div>
+                <h2 id="labs-title">{tx("Latest from Labs", "랩스 최신 앱")}</h2>
+                <p className={styles.sectionLead}>{tx("Apps and experiments you can use today.", "지금 써 볼 수 있는 앱과 실험이에요.")}</p>
+              </div>
+              <Link prefetch={false} className={styles.allPosts} href="/labs">{tx("All of Labs", "랩스 전체")} →</Link>
+            </div>
+            <ul className={grid.grid}>
+              {featured.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} /></li>)}
+              <li><NextWorkCard locale={locale} /></li>
             </ul>
           </section>
         ) : null}
@@ -167,11 +157,11 @@ export default async function BrandHomePage({ searchParams }: {
 
         <nav className={`${styles.inner} ${styles.links}`} aria-label={tx("More of TagWorks", "TagWorks 둘러보기")}>
           <div>
-            <h2>{tx("Works", "만든 것")}</h2>
+            <h2>{tx("Labs", "랩스")}</h2>
             <ul>
               <li><Link prefetch={false} href="/hosting">TagWorks Hosting</Link></li>
               <li><Link prefetch={false} href="/notes">TagWorks Notes</Link></li>
-              <li><Link prefetch={false} href="/works">{tx("All works", "만든 것 전체")}</Link></li>
+              <li><Link prefetch={false} href="/labs">{tx("All of Labs", "랩스 전체")}</Link></li>
             </ul>
           </div>
           <div>

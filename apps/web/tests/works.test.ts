@@ -32,9 +32,9 @@ test("every work's copy is translated (it is shown through tx() from data, so th
   assert.deepEqual(missing, []);
 });
 
-test("sitemap.xml lists /works and every work", () => {
-  assert.ok(sitemap.includes("<loc>https://tagworks.io/works</loc>"));
-  for (const work of WORKS) assert.ok(sitemap.includes(`<loc>https://tagworks.io/works/${work.slug}</loc>`), work.slug);
+test("sitemap.xml lists /labs and every work", () => {
+  assert.ok(sitemap.includes("<loc>https://tagworks.io/labs</loc>"));
+  for (const work of WORKS) assert.ok(sitemap.includes(`<loc>https://tagworks.io/labs/${work.slug}</loc>`), work.slug);
 });
 
 test("works have a known status and kind, tags, and drawable art", () => {

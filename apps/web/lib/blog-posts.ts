@@ -23,7 +23,7 @@ export type BlogPost = {
   kind?: "guide" | "story" | "essay";
   /** Language of the post (default "en"). */
   lang?: "en" | "ko";
-  /** The work this post is about (default "hosting" for guides). Shown on /works/[slug]. */
+  /** The work this post is about (default "hosting" for guides). Shown on /labs/[slug]. */
   work?: WorkSlug;
   draft?: boolean;
   /** Label shown on cards and above the title. */
@@ -193,7 +193,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p>✍️ <strong>(직접 채우기)</strong> 비효율을 고쳤을 때 짜릿했던 장면 하나. 예: 사람이 손으로 하던 일을 시스템끼리 주고받게 바꾼 일.</p>
 <p>그래서 효율성은 이 사이트의 여러 관심사 중 하나가 아니라, 모든 것을 꿰는 축이에요.</p>
 <ul>
-<li><a href="/works/notes">TagWorks Notes</a>는 흩어진 정보를 찾는 시간을 줄이는 도구예요.</li>
+<li><a href="/labs/notes">TagWorks Notes</a>는 흩어진 정보를 찾는 시간을 줄이는 도구예요.</li>
 <li>REST API 연동은 사람이 손으로 하던 일을 시스템끼리 주고받게 만드는 일이에요.</li>
 <li>AI는 지금 가장 큰 효율화 수단이라고 생각해요. 잘 쓰는 방법을 직접 보여 드리려고 해요.</li>
 <li>야구나 덤벨 기록 같은 취향도 결국 “더 쉽게, 더 빨리 보고 싶다”는 같은 마음이에요.</li>
@@ -207,14 +207,14 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <h2>여기에 올라올 네 가지</h2>
 <p>이 사이트는 네 기둥으로 이뤄져요. 즐기고 생각하는 이야기가 사람을 머물게 하고, 만든 것이 실력을 보여 주고, 그게 함께 일하는 데로 이어지는 흐름이에요.</p>
 <ul>
-<li><strong>만들기</strong>: 앱, 캐주얼 게임, 업무 효율화 도구와 그 제작기. API 연동 이야기와 AI와 일을 나눈 방법도요. <a href="/works">만든 것</a> · <a href="/blog?q=%23%EB%A7%8C%EB%93%A4%EA%B8%B0">#만들기</a></li>
+<li><strong>만들기</strong>: 앱, 캐주얼 게임, 업무 효율화 도구와 그 제작기. API 연동 이야기와 AI와 일을 나눈 방법도요. <a href="/labs">랩스</a> · <a href="/blog?q=%23%EB%A7%8C%EB%93%A4%EA%B8%B0">#만들기</a></li>
 <li><strong>생각하기</strong>: 법과 철학, AI 시대의 책임·노동·저작권, 인류의 미래, 그리고 두루넷 시절부터 AI까지의 회사 생활 회고. #생각</li>
 <li><strong>즐기기</strong>: 야구 직관, 덤벨, 드라마·예능, 음악 기록. 이 기록은 TagWorks Notes로 써요. 그래서 취향 글이 곧 앱 시연이 돼요. #취향</li>
 <li><strong>일하기</strong>: API·결제·예약 연동, 반복 업무 자동화, AI 에이전트(MCP) 도입, 효율 진단. <a href="/consulting">함께 일하기</a> · #효율화</li>
 </ul>
 
 <h2>지금 진열대에 있는 것</h2>
-<p><a href="/works/hosting">TagWorks Hosting</a>은 AI로 만든 HTML 페이지를 고정 링크로 공개하고, 방문자가 어디서 와서 무엇을 눌렀는지 보여 줘요. <a href="/works/notes">TagWorks Notes</a>는 태그가 스스로 종류를 알아보는 메모 앱이에요. 지금 베타이고, <a href="/works/notes/beta">베타 테스터</a>를 모집하고 있어요.</p>
+<p><a href="/labs/hosting">TagWorks Hosting</a>은 AI로 만든 HTML 페이지를 고정 링크로 공개하고, 방문자가 어디서 와서 무엇을 눌렀는지 보여 줘요. <a href="/labs/notes">TagWorks Notes</a>는 태그가 스스로 종류를 알아보는 메모 앱이에요. 지금 베타이고, <a href="/labs/notes/beta">베타 테스터</a>를 모집하고 있어요.</p>
 <p>✍️ <strong>(직접 채우기)</strong> 마무리 한마디. 예: 앞으로 어떤 글과 작품을 올릴지, 어떻게 지켜봐 주면 좋을지.</p>`,
   },
   {
@@ -239,7 +239,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
     readMinutes: 6,
     faq: [],
     body: `<p>✍️ <strong>(직접 채우기)</strong> 이 앱을 만들게 된 계기를 두세 문장으로 적어 주세요. 예: 메모, 일정, 가계부를 따로 쓰면서 불편했던 순간, 메모에 적어 둔 약속을 놓친 일 등.</p>
-<p>그래서 <a href="/works/notes">TagWorks Notes</a>를 만들었어요. 메모를 적고 태그를 붙이면, 태그가 스스로 자기가 무엇인지 알아봐요. “내일 3시”는 날짜가 되고, “12,000원”은 금액이 되고, “@민수”는 사람, “장소: 강남역”은 장소가 됩니다.</p>
+<p>그래서 <a href="/labs/notes">TagWorks Notes</a>를 만들었어요. 메모를 적고 태그를 붙이면, 태그가 스스로 자기가 무엇인지 알아봐요. “내일 3시”는 날짜가 되고, “12,000원”은 금액이 되고, “@민수”는 사람, “장소: 강남역”은 장소가 됩니다.</p>
 
 <h2>태그가 종류를 알아보게 하기</h2>
 <p>처음 정한 원칙은 하나였어요. <strong>적는 사람이 종류를 고르지 않는다.</strong> 일정 앱, 가계부 앱, 메모 앱을 오가지 않고 한 곳에 적되, 나중에 일정으로도, 합계로도 볼 수 있게 하는 거예요.</p>

@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import home from "../brand-home.module.css";
-import works from "../works/works.module.css";
+import works from "../labs/labs.module.css";
 
 type SearchParams = Promise<{ sent?: string; confirmed?: string; unsubscribed?: string; error?: string }>;
 

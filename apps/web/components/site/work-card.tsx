@@ -20,12 +20,12 @@ export function workKindLabel(locale: Locale, kind: WorkKind) {
   }[kind];
 }
 
-/** One card on /works and the home page: picture (or drawn art), status, kind, summary, tags. */
+/** One card on /labs and the home page: picture (or drawn art), status, kind, summary, tags. */
 export function WorkCard({ work, locale, headingLevel = 3 }: { work: Work; locale: Locale; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const art = { "--art-from": work.art.from, "--art-to": work.art.to } as CSSProperties;
   return (
-    <Link prefetch={false} href={`/works/${work.slug}`} className={styles.card}>
+    <Link prefetch={false} href={`/labs/${work.slug}`} className={styles.card}>
       {work.image
         ? <img className={styles.thumb} src={work.image} alt="" loading="lazy" />
         : <span className={`${styles.thumb} ${styles.art}`} style={art} aria-hidden="true"><span>{work.art.mark}</span></span>}

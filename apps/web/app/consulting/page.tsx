@@ -13,7 +13,7 @@ import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
 import home from "../brand-home.module.css";
-import works from "../works/works.module.css";
+import works from "../labs/labs.module.css";
 import styles from "./consulting.module.css";
 import { submitConsultingInquiry } from "./actions";
 

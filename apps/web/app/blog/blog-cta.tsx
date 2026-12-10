@@ -24,7 +24,7 @@ export function WorkCta({ locale, work }: { locale: Locale; work: Work }) {
       <h2>{work.name}</h2>
       <p>{tx(...work.summary)}</p>
       <Link prefetch={false} className={styles.ctaButton} href={work.href}>{tx(...work.open)}</Link>{" "}
-      <Link prefetch={false} className={styles.ctaLink} href={`/works/${work.slug}`}>{tx("About this work", "이 작품 소개")} →</Link>
+      <Link prefetch={false} className={styles.ctaLink} href={`/labs/${work.slug}`}>{tx("About this work", "이 작품 소개")} →</Link>
     </section>
   );
 }

@@ -2,7 +2,7 @@
 // Every post carries at least one pillar tag (tests/blog.test.ts checks this).
 // Flow of the site: enjoying and thinking (why people stay) → making (showing the work) → working (working together).
 //
-//   making    #만들기  #제작기 #API #AI와일하기         → also /works
+//   making    #만들기  #제작기 #API #AI와일하기         → also /labs
 //   thinking  #생각    #법과철학 #미래 #회고
 //   enjoying  #취향    #야구 #덤벨 #음악 #드라마 #예능  → recorded with TagWorks Notes
 //   working   #효율화  #사례                           → also /consulting

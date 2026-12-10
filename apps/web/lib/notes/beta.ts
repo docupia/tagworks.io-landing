@@ -3,7 +3,7 @@
 
 import { LOCALES, type Locale } from "@/lib/i18n";
 
-export const BETA_PATH = "/works/notes/beta";
+export const BETA_PATH = "/labs/notes/beta";
 export const BETA_DEVICES = ["iphone", "android", "mac", "windows", "other"] as const;
 export type BetaDevice = (typeof BETA_DEVICES)[number];
 export const BETA_STATUSES = ["applied", "selected", "declined", "withdrawn"] as const;

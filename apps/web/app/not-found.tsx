@@ -19,7 +19,7 @@ export default async function NotFound() {
         </p>
         <div className={home.heroActions}>
           <Link prefetch={false} className={home.primary} href="/">{tx("TagWorks home", "TagWorks 홈")}</Link>
-          <Link prefetch={false} className={home.secondary} href="/works">{tx("Works", "만든 것")}</Link>
+          <Link prefetch={false} className={home.secondary} href="/labs">{tx("Labs", "랩스")}</Link>
           <Link prefetch={false} className={home.secondary} href="/blog">{tx("Blog", "블로그")}</Link>
         </div>
       </main>

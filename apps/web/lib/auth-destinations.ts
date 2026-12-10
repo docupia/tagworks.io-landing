@@ -11,7 +11,7 @@ export const CARRIED_DESTINATIONS = {
   "/hosting/dashboard/affiliates": "affiliates",
   "/account": "account",
   "/notes": "notes",
-  "/works/notes/beta": "notes-beta",
+  "/labs/notes/beta": "notes-beta",
 } as const;
 
 export type CarriedDestination = keyof typeof CARRIED_DESTINATIONS;

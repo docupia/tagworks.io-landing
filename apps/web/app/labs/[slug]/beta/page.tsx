@@ -8,7 +8,7 @@ import { BETA_DEVICES, BETA_PATH, BETA_USE_CASE_MAX, type BetaDevice } from "@/l
 import { getBetaApplication } from "@/lib/notes/beta-server";
 import { fill } from "@/lib/plans";
 import home from "../../../brand-home.module.css";
-import styles from "../../works.module.css";
+import styles from "../../labs.module.css";
 import { applyForNotesBeta, withdrawFromNotesBeta } from "./actions";
 
 type Props = {
@@ -63,7 +63,7 @@ export default async function NotesBetaPage({ params, searchParams }: Props) {
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <nav className={styles.crumbs} aria-label={tx("Breadcrumb", "이동 경로")}>
-            <Link prefetch={false} href="/works">{tx("Works", "만든 것")}</Link> / <Link prefetch={false} href="/works/notes">TagWorks Notes</Link> / <span>{tx("Beta testers", "베타 테스터")}</span>
+            <Link prefetch={false} href="/labs">{tx("Labs", "랩스")}</Link> / <Link prefetch={false} href="/labs/notes">TagWorks Notes</Link> / <span>{tx("Beta testers", "베타 테스터")}</span>
           </nav>
           <h1>{tx("Become a TagWorks Notes beta tester", "TagWorks Notes 베타 테스터 모집")}</h1>
           <p className={home.lead}>

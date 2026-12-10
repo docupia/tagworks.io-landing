@@ -7,25 +7,25 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://tagworks.io/works</loc>
+    <loc>https://tagworks.io/labs</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tagworks.io/works/hosting</loc>
+    <loc>https://tagworks.io/labs/hosting</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tagworks.io/works/notes</loc>
+    <loc>https://tagworks.io/labs/notes</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tagworks.io/works/notes/beta</loc>
+    <loc>https://tagworks.io/labs/notes/beta</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

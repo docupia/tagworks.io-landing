@@ -17,7 +17,7 @@ export function GlobalHeader({ locale, signedIn }: { locale: Locale; signedIn: b
         <span className={styles.wordmark}>TagWorks</span>
       </Link>
       <nav className={styles.nav} aria-label={tx("Main navigation", "주요 메뉴")}>
-        <GlobalHeaderLink href="/works" className={styles.link}>{tx("Works", "만든 것")}</GlobalHeaderLink>
+        <GlobalHeaderLink href="/labs" className={styles.link}>{tx("Labs", "랩스")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/blog" className={styles.link}>{tx("Blog", "블로그")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/consulting" className={styles.link}>{tx("Work with me", "함께 일하기")}</GlobalHeaderLink>
       </nav>

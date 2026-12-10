@@ -1,6 +1,6 @@
-// What's on the shelf: the works shown at /works and /works/[slug] (and on the home page).
+// What's on the shelf: the works shown at /labs and /labs/[slug] (and on the home page).
 // Copy is [English, Korean]; other languages come from lib/translations.ts like every tx() string.
-// When you add a work, add /works/<slug> to app/sitemap.xml (tests/works.test.ts checks this).
+// When you add a work, add /labs/<slug> to app/sitemap.xml (tests/works.test.ts checks this).
 // Works stay in code, not the database (brand decision 2026-12-10); the fields match what a
 // future works table would hold, so moving them later is a copy.
 
@@ -31,7 +31,7 @@ export interface Work {
   kind: WorkKind;
   /** Topic tags, matched by the same tag engine as blog tags (e.g. "만들기", "AI와일하기"). */
   tags: string[];
-  /** Pinned works come first on /works and always show on the home page. */
+  /** Pinned works come first on /labs and always show on the home page. */
   pinned?: boolean;
   /** Picture under /public (16:9). Without one, `art` is drawn. */
   image?: string;
@@ -98,7 +98,7 @@ export const WORKS: Work[] = [
       ["Turn on account sync to use the same notes on your other devices.", "계정 동기화를 켜면 다른 기기에서도 같은 메모를 써요."],
     ],
     open: ["Open TagWorks Notes", "TagWorks Notes 열기"],
-    recruiting: "/works/notes/beta",
+    recruiting: "/labs/notes/beta",
   },
 ];
 
@@ -130,7 +130,7 @@ export function workTags(works: Work[] = WORKS): { key: string; label: string; c
   return [...byKey.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
-/** /works filter: by kind and/or one tag (matched by tag key). */
+/** /labs filter: by kind and/or one tag (matched by tag key). */
 export function filterWorks(works: Work[], filter: { kind?: string; tag?: string }): Work[] {
   const tag = filter.tag ? tagKey(filter.tag) : null;
   return works.filter((work) =>
