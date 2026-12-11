@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppFrame } from "@/components/app/app-frame";
 import bar from "@/components/app/app-bar.module.css";
-import { PageQrCode } from "@/app/components/page-qr-code";
+import { PageQrThumb } from "@/app/components/page-qr-code";
+import { CopyLinkButton } from "@/components/hosting/copy-link-button";
 import { savePublicUsername } from "@/app/account/(member)/profile/actions";
 import { getReconciledAccountPlan } from "@/lib/account-plan";
 import { brandCopy } from "@/lib/brand-copy";
@@ -231,6 +232,17 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
               } : null);
               return (
                 <article className={styles.pageCard} key={page.id}>
+                  {/* QR → link → analytics: the QR is the cover, the link and the numbers follow. */}
+                  <div className={styles.qrThumb}>
+                    {published ? (
+                      <PageQrThumb fileName={`tagworks-${page.slug}-qr.png`} title={page.title} url={href} locale={locale} />
+                    ) : (
+                      <div className={styles.qrThumbImage} data-state="private">
+                        <span>{tx("Private", "비공개")}</span>
+                      </div>
+                    )}
+                    <span className={styles.flowLabel}><b>1</b>QR</span>
+                  </div>
                   <div className={styles.pageDetails}>
                     <div className={styles.meta}>
                       <span className={styles.badge} data-status={page.status}>
@@ -242,22 +254,33 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
                       <Link href={`/hosting/pages/${page.id}/analytics`}>{page.title}</Link>
                     </h2>
                     {page.description ? <p className={styles.description}>{page.description}</p> : null}
-                    <dl className={styles.miniAnalytics} aria-label={tx("Analytics summary for the last 7 days", "최근 7일 분석 요약")}>
-                      <div><dt>{tx("Visit sessions", "방문 세션")}</dt><dd>{summary ? displayCount(summary.sessions, locale) : "—"}</dd></div>
-                      <div><dt>{tx("Outbound click sessions", "외부 클릭 세션")}</dt><dd>{summary ? displayCount(summary.click_sessions, locale) : "—"}</dd></div>
-                      <div><dt>{tx("Total outbound clicks", "전체 외부 클릭")}</dt><dd>{summary ? displayCount(summary.total_clicks, locale) : "—"}</dd></div>
-                    </dl>
-                    <p className={styles.statsCaption}>{tx("Last 7 days", "최근 7일")}</p>
+                  </div>
+                  <div className={styles.flow}>
+                    <div className={styles.flowStep} data-step="link">
+                      <span className={styles.flowLabel}><b>2</b>{tx("Link", "링크")}</span>
+                      {published ? (
+                        <>
+                          <a className={styles.flowLink} href={href} target="_blank" rel="noreferrer">{href.replace(/^https?:\/\//, "")}</a>
+                          <CopyLinkButton url={href} label={tx("Copy", "복사")} copiedLabel={tx("Copied", "복사됨")} />
+                        </>
+                      ) : (
+                        <span className={styles.flowMuted}>{tx("Closed until you publish it again", "다시 공개할 때까지 닫혀 있어요")}</span>
+                      )}
+                    </div>
+                    <div className={styles.flowStep}>
+                      <span className={styles.flowLabel}><b>3</b>{tx("Analytics", "분석")}</span>
+                      <dl className={styles.miniAnalytics} aria-label={tx("Analytics summary for the last 7 days", "최근 7일 분석 요약")}>
+                        <div><dt>{tx("Visits", "방문")}</dt><dd>{summary ? displayCount(summary.sessions, locale) : "—"}</dd></div>
+                        <div><dt>{tx("Click sessions", "클릭 세션")}</dt><dd>{summary ? displayCount(summary.click_sessions, locale) : "—"}</dd></div>
+                        <div><dt>{tx("Clicks", "클릭")}</dt><dd>{summary ? displayCount(summary.total_clicks, locale) : "—"}</dd></div>
+                      </dl>
+                      <span className={styles.statsCaption}>{tx("Last 7 days", "최근 7일")}</span>
+                    </div>
                   </div>
                   <div className={styles.cardActions}>
                     <Link className={styles.primaryButton} href={`/hosting/pages/${page.id}/analytics`}>
                       {tx("View analytics", "분석 보기")}
                     </Link>
-                    {published ? (
-                      <a className={styles.secondaryButton} href={href} target="_blank" rel="noreferrer">
-                        {tx("Open link", "링크 열기")}
-                      </a>
-                    ) : null}
                     {!published && page.status === "paused" ? (
                       <form action={setPageLive} className={styles.moreForm}>
                         <input type="hidden" name="pageId" value={page.id} />
@@ -277,15 +300,6 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
                             <input type="hidden" name="live" value="0" />
                             <button className={styles.moreItem} type="submit">{tx("Make private", "비공개로 전환")}</button>
                           </form>
-                        ) : null}
-                        {published ? (
-                          <PageQrCode
-                            compact
-                            fileName={`tagworks-${page.slug}-qr.png`}
-                            title={page.title}
-                            url={href}
-                            locale={locale}
-                          />
                         ) : null}
                       </div>
                     </details>

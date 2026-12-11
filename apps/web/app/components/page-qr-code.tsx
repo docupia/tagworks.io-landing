@@ -14,11 +14,10 @@ type PageQrCodeProps = {
   locale: Locale;
 };
 
-export function PageQrCode({ compact = false, fileName, title, url, locale }: PageQrCodeProps) {
-  const tx = (english: string, korean: string) => text(locale, english, korean);
+/** Draws the QR code for a URL as a PNG data URL (empty while drawing). */
+function useQrDataUrl(url: string) {
   const [dataUrl, setDataUrl] = useState("");
   const [failed, setFailed] = useState(false);
-  const size = compact ? 104 : 168;
 
   useEffect(() => {
     let active = true;
@@ -42,6 +41,14 @@ export function PageQrCode({ compact = false, fileName, title, url, locale }: Pa
       active = false;
     };
   }, [url]);
+
+  return { dataUrl, failed };
+}
+
+export function PageQrCode({ compact = false, fileName, title, url, locale }: PageQrCodeProps) {
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const { dataUrl, failed } = useQrDataUrl(url);
+  const size = compact ? 104 : 168;
 
   return (
     <div className={`${styles.qrBox} ${compact ? styles.qrCompact : ""}`}>
@@ -72,5 +79,30 @@ export function PageQrCode({ compact = false, fileName, title, url, locale }: Pa
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * The QR code as a page's cover image in the Hosting list: the first step of
+ * QR → link → analytics. Clicking it downloads the PNG for print.
+ */
+export function PageQrThumb({ fileName, title, url, locale }: Omit<PageQrCodeProps, "compact">) {
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const { dataUrl, failed } = useQrDataUrl(url);
+  if (!dataUrl) {
+    return (
+      <div className={styles.qrThumbImage} data-state={failed ? "error" : "loading"}
+        aria-label={failed ? tx("Could not create the QR code.", "QR 코드를 만들지 못했습니다.") : tx("Creating QR code", "QR 코드 생성 중")}>
+        <span>{failed ? tx("QR error", "QR 오류") : "QR"}</span>
+      </div>
+    );
+  }
+  return (
+    <a className={styles.qrThumbImage} href={dataUrl} download={fileName}
+      title={tx("Download the QR code (PNG)", "QR 코드 PNG 다운로드")}>
+      <Image src={dataUrl} width={120} height={120} unoptimized
+        alt={tx(`QR code for ${title}`, `${title} 페이지로 연결되는 QR 코드`)} />
+      <span className={styles.qrThumbHint} aria-hidden="true">↓ PNG</span>
+    </a>
   );
 }

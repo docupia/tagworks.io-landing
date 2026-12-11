@@ -422,6 +422,12 @@ const translations: Record<string, Translation> = {
   "Beta applications": ["ベータ申し込み待ち", "Solicitudes beta", "Beta-Anfragen", "待处理的测试申请"],
   "New consulting and Custom plan inquiries, beta applications waiting, and confirmed subscribers.": ["新しい相談・Customプランの問い合わせ、待機中のベータ申し込み、購読中の人数です。", "Nuevas consultas de asesoría y de plan Custom, solicitudes beta pendientes y suscriptores confirmados.", "Neue Beratungs- und Custom-Anfragen, wartende Beta-Anfragen und bestätigte Abonnenten.", "新的咨询和 Custom 套餐询问、待处理的测试申请，以及已确认的订阅者。"],
 
+  // Hosting list: QR → link → analytics cards (2026-12)
+  "Download the QR code (PNG)": ["QRコードをダウンロード (PNG)", "Descargar el código QR (PNG)", "QR-Code herunterladen (PNG)", "下载二维码 (PNG)"],
+  "Copy": ["コピー", "Copiar", "Kopieren", "复制"],
+  "Closed until you publish it again": ["再公開するまで閉じています", "Cerrado hasta que lo vuelvas a publicar", "Geschlossen, bis du sie wieder veröffentlichst", "重新公开前保持关闭"],
+  "Visits": ["訪問", "Visitas", "Besuche", "访问"],
+  "Clicks": ["クリック", "Clics", "Klicks", "点击"],
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

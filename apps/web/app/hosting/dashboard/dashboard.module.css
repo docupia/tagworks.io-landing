@@ -83,11 +83,136 @@
 
 .pageCard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "qr details actions" "qr flow actions";
+  gap: 0 20px;
   align-items: center;
-  padding: 20px 24px;
+  padding: 18px 22px 18px 18px;
 }
+
+.pageCard > .pageDetails { grid-area: details; align-self: end; }
+.pageCard > .flow { grid-area: flow; align-self: start; }
+.pageCard > .cardActions { grid-area: actions; }
+
+/* Hosting list: the QR code is each page's cover image (QR → link → analytics). */
+.qrThumb {
+  display: grid;
+  grid-area: qr;
+  justify-items: center;
+  gap: 8px;
+  align-self: start;
+}
+
+.qrThumbImage {
+  position: relative;
+  display: grid;
+  width: 120px;
+  height: 120px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--subtle);
+  background: #fffdf7;
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.qrThumbImage img { display: block; width: 100%; height: 100%; }
+.qrThumbImage[data-state="private"] {
+  background: repeating-linear-gradient(135deg, var(--surface-muted) 0 8px, var(--surface) 8px 16px);
+}
+
+.qrThumbHint {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--surface);
+  background: var(--olive);
+  font-size: 0.66rem;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+a.qrThumbImage:hover .qrThumbHint,
+a.qrThumbImage:focus-visible .qrThumbHint { opacity: 1; }
+
+.flow {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.flowStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.flowLabel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 999px;
+  color: var(--olive);
+  background: var(--sage-soft, var(--surface-muted));
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.flowLabel b {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--surface);
+  background: var(--olive);
+  font-size: 0.6rem;
+}
+
+.flowStep[data-step="link"] { flex-wrap: nowrap; }
+
+.flowLink {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.flowLink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.flowMuted { color: var(--muted); font-size: 0.82rem; }
+
+.linkCopy {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--khaki-strong);
+  border-radius: 999px;
+  color: var(--olive);
+  background: var(--surface);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+.linkCopy:hover { background: var(--surface-muted); }
+
+.flowStep .miniAnalytics { margin: 0; gap: 4px 16px; }
+.flowStep .statsCaption { margin: 0; }
 
 .pageDetails {
   min-width: 0;
@@ -517,10 +642,15 @@
   .subtitle { margin-top: 6px; font-size: 0.9rem; }
 
   .pageCard {
-    grid-template-columns: 1fr;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-areas: "qr details" "flow flow" "actions actions";
     gap: 14px;
     padding: 16px;
   }
+
+  .pageCard > .pageDetails { align-self: start; }
+  .qrThumbImage { width: 88px; height: 88px; }
+  .flowStep .miniAnalytics { flex: 1 1 100%; }
 
   .miniAnalytics {
     display: grid;
