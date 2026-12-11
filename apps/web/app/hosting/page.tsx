@@ -79,7 +79,8 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
   if (!user) {
     return (
       <AppFrame title="Hosting" labels={labels} width={1120}
-        action={{ href: "/account/signup", label: tx("Upload HTML", "HTML 업로드") }}>
+        // Signed out, the button leads to sign-up, so it says so before the click.
+        action={{ href: "/account/signup", label: tx("Sign up to upload HTML", "가입하고 HTML 올리기") }}>
         <main className={styles.appMain}>
           <section className={styles.empty}>
             <span className={styles.emptyIcon} aria-hidden="true">↗</span>

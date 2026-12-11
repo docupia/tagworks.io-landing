@@ -827,6 +827,7 @@ const translations: Record<string, Translation> = {
   "50 uploads every billing month": ["請求月ごとに50件", "50 cargas cada mes de facturación", "50 Uploads je Abrechnungsmonat", "每个计费月 50 次上传"],
   "Automatic monthly renewal": ["毎月自動更新", "Renovación mensual automática", "Automatische monatliche Verlängerung", "每月自动续订"],
   "Upload HTML": ["HTMLをアップロード", "Subir HTML", "HTML hochladen", "上传 HTML"],
+  "Sign up to upload HTML": ["登録してHTMLをアップロード", "Regístrate para subir HTML", "Registrieren und HTML hochladen", "注册后上传 HTML"],
   "Subscribe with PayPal": ["PayPalで購読", "Suscribirse con PayPal", "Mit PayPal abonnieren", "使用 PayPal 订阅"],
   "300 uploads with no expiration": ["期限なしの300件", "300 cargas sin caducidad", "300 Uploads ohne Ablaufdatum", "300 次永久有效的上传"],
   "Stacks with your existing balance": ["現在の残数に加算", "Se suma a tu saldo actual", "Wird zum vorhandenen Guthaben addiert", "可叠加到现有余额"],
