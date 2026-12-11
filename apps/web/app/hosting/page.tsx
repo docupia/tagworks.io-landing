@@ -7,7 +7,6 @@ import { PageQrCode } from "@/app/components/page-qr-code";
 import { savePublicUsername } from "@/app/account/(member)/profile/actions";
 import { getReconciledAccountPlan } from "@/lib/account-plan";
 import { brandCopy } from "@/lib/brand-copy";
-import { getDatabase } from "@/lib/database";
 import { getPublisherUrl, getSiteUrl } from "@/lib/env";
 import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -17,7 +16,6 @@ import { statusLabel } from "@/lib/page-status";
 import { fill, SELF_SERVE_MAX_LINKS } from "@/lib/plans";
 import { publicationUrls } from "@/lib/publication-url";
 import { getPublicUsername } from "@/lib/public-username";
-import { canViewSiteVisits, type SiteVisitSummary } from "@/lib/site-visits";
 import { createClient } from "@/lib/supabase/server";
 import { setPageLive } from "./dashboard/actions";
 import { ApiKeysPanel, type KeyRow } from "./dashboard/api-keys/panel";
@@ -130,8 +128,6 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
     : null;
   const publisherUrl = getPublisherUrl();
   const publicUsername = await getPublicUsername(user.id);
-  const siteVisits = canViewSiteVisits(user) ? await loadSiteVisits() : undefined;
-  const rangeLabel = (days: number) => days === 1 ? tx("Today", "오늘") : days === 7 ? tx("Last 7 days", "최근 7일") : tx("Last 30 days", "최근 30일");
   const example = publicationUrls("my-page", publisherUrl, undefined, publicUsername || "username").pathUrl;
   const usernameMessages: Record<string, [string, "status" | "alert"]> = {
     saved: [tx("Saved.", "저장했어요."), "status"],
@@ -218,25 +214,6 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
         {pages.some((page) => page.status === "paused" && page.unpublished_reason === "downgrade") ? (
           <p className={styles.notice} role="status">{fill(tx("Some links were made private because your plan allows {n} live links. They come back at the same URL when you upgrade.", "현재 플랜의 공개 링크 한도({n}개)를 넘는 링크는 비공개로 바뀌었어요. 업그레이드하면 같은 주소로 복구돼요."), { n: limits.maxLinks })}{" "}
             <Link href="/hosting/billing">{tx("See plans", "플랜 보기")}</Link></p>
-        ) : null}
-
-        {siteVisits !== undefined ? (
-          <section className={styles.siteVisits} aria-labelledby="site-visits-title">
-            <h2 id="site-visits-title">{tx("tagworks.io unique visitors", "tagworks.io 순방문자")}</h2>
-            {siteVisits ? (
-              <div className={styles.siteVisitGrid}>
-                {siteVisits.map((row) => (
-                  <dl key={row.range_days}>
-                    <dt>{rangeLabel(Number(row.range_days))}</dt>
-                    <dd>{displayCount(row.visitors, locale)}</dd>
-                  </dl>
-                ))}
-              </div>
-            ) : (
-              <p className={styles.error}>{tx("We could not load visitor counts. Please try again shortly.", "방문자 수를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")}</p>
-            )}
-            <p className={styles.statsCaption}>{tx("Unique visitors, counted once per browser (Korea time). Only you can see this.", "브라우저 기준 순방문자 수입니다(한국 시간 기준). 이 정보는 나만 볼 수 있습니다.")}</p>
-          </section>
         ) : null}
 
         {error ? (
@@ -328,13 +305,4 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
       </main>
     </AppFrame>
   );
-}
-
-async function loadSiteVisits(): Promise<SiteVisitSummary[] | null> {
-  try {
-    return await getDatabase()<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`;
-  } catch (error) {
-    console.error("Could not load site visits", error);
-    return null;
-  }
 }

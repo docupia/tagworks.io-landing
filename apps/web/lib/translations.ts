@@ -411,6 +411,17 @@ const translations: Record<string, Translation> = {
   "Unfold the menu": ["メニューを広げる", "Desplegar el menú", "Menü ausklappen", "展开菜单"],
   "Browse Labs": ["ラボを見る", "Explorar Labs", "Labs ansehen", "浏览实验室"],
 
+  // Admin menu (2026-12-12)
+  "Overview": ["概要", "Resumen", "Übersicht", "概览"],
+  "Custom plans": ["Customプラン", "Planes Custom", "Custom-Tarife", "Custom 套餐"],
+  "Notes beta": ["Notesベータ", "Beta de Notes", "Notes-Beta", "Notes 测试"],
+  "Subscribers": ["メール購読者", "Suscriptores", "Abonnenten", "订阅者"],
+  "Admin menu": ["管理メニュー", "Menú de administración", "Admin-Menü", "管理菜单"],
+  "Unique visitors, counted once per browser (Korea time). Signed-in app screens are not counted.": ["ブラウザ単位のユニーク訪問者数です（韓国時間）。ログイン後のアプリ画面は数えません。", "Visitantes únicos, uno por navegador (hora de Corea). No cuentan las pantallas de las apps con sesión iniciada.", "Eindeutige Besucher, einmal pro Browser (koreanische Zeit). App-Bildschirme nach der Anmeldung zählen nicht.", "按浏览器统计的独立访客（韩国时间）。登录后的应用界面不计入。"],
+  "Waiting for you": ["確認待ち", "Pendiente", "Wartet auf dich", "待处理"],
+  "Beta applications": ["ベータ申し込み待ち", "Solicitudes beta", "Beta-Anfragen", "待处理的测试申请"],
+  "New consulting and Custom plan inquiries, beta applications waiting, and confirmed subscribers.": ["新しい相談・Customプランの問い合わせ、待機中のベータ申し込み、購読中の人数です。", "Nuevas consultas de asesoría y de plan Custom, solicitudes beta pendientes y suscriptores confirmados.", "Neue Beratungs- und Custom-Anfragen, wartende Beta-Anfragen und bestätigte Abonnenten.", "新的咨询和 Custom 套餐询问、待处理的测试申请，以及已确认的订阅者。"],
+
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

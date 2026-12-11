@@ -136,7 +136,7 @@ export function consultingAdminEmail(input: ConsultingInquiryInput, ownerId: str
       "",
       input.message,
       "",
-      `${siteUrl}/admin#consulting`,
+      `${siteUrl}/admin?tab=consulting`,
     ].join("\n"),
   };
 }

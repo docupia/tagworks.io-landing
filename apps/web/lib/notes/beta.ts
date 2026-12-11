@@ -47,7 +47,7 @@ export function betaAdminEmail(input: BetaApplicationInput, email: string, siteU
       "How they want to use Notes:",
       input.useCase,
       "",
-      `Review: ${siteUrl}/admin#notes-beta`,
+      `Review: ${siteUrl}/admin?tab=beta`,
     ].join("\n"),
   };
 }

@@ -37,5 +37,5 @@ test("the admin email carries the application and replies to the applicant", () 
   assert.equal(message.replyTo, "a@example.com");
   assert.match(message.text, /Devices: android/);
   assert.match(message.text, /가계부/);
-  assert.match(message.text, /https:\/\/tagworks\.io\/admin#notes-beta/);
+  assert.match(message.text, /https:\/\/tagworks\.io\/admin\?tab=beta/);
 });

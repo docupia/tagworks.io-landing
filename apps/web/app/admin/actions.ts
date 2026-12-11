@@ -15,12 +15,12 @@ export async function updateInquiry(data: FormData) {
   if (!admin) notFound();
   const id = String(data.get("id") ?? "");
   const status = String(data.get("status") ?? "");
-  if (!UUID.test(id) || !(INQUIRY_STATUSES as readonly string[]).includes(status)) redirect("/admin?error=invalid");
+  if (!UUID.test(id) || !(INQUIRY_STATUSES as readonly string[]).includes(status)) redirect("/admin?tab=plans&error=invalid");
   const note = String(data.get("note") ?? "").slice(0, 2000);
   const sql = getDatabase();
   await sql`select public.admin_update_inquiry(${admin.id}::uuid, ${id}::uuid, ${status}, ${note})`;
   revalidatePath("/admin");
-  redirect("/admin?saved=inquiry");
+  redirect("/admin?tab=plans&saved=inquiry");
 }
 
 export async function setCustomPlan(data: FormData) {
@@ -28,7 +28,7 @@ export async function setCustomPlan(data: FormData) {
   if (!admin) notFound();
   const ownerId = String(data.get("owner_id") ?? "");
   const email = String(data.get("email") ?? "");
-  const back = `/admin?email=${encodeURIComponent(email)}`;
+  const back = `/admin?tab=plans&email=${encodeURIComponent(email)}`;
   if (!UUID.test(ownerId)) redirect(`${back}&error=invalid`);
   const parsed = parseCustomPlanForm(data);
   if (!parsed.ok) redirect(`${back}&error=invalid`);
@@ -62,11 +62,11 @@ export async function decideNotesBeta(data: FormData) {
   if (!admin) notFound();
   const ownerId = String(data.get("owner_id") ?? "");
   const status = String(data.get("status") ?? "");
-  if (!UUID.test(ownerId) || !(ADMIN_BETA_STATUSES as readonly string[]).includes(status)) redirect("/admin?error=invalid#notes-beta");
+  if (!UUID.test(ownerId) || !(ADMIN_BETA_STATUSES as readonly string[]).includes(status)) redirect("/admin?tab=beta&error=invalid");
   const note = String(data.get("note") ?? "").slice(0, 2000);
   await getDatabase()`select public.admin_decide_notes_beta(${admin.id}::uuid, ${ownerId}::uuid, ${status}, ${note})`;
   revalidatePath("/admin");
-  redirect("/admin?saved=beta#notes-beta");
+  redirect("/admin?tab=beta&saved=beta");
 }
 
 /** /consulting inquiries: move along new → replied → call → proposal → won/closed. */
@@ -75,9 +75,9 @@ export async function updateConsultingInquiry(data: FormData) {
   if (!admin) notFound();
   const id = String(data.get("id") ?? "");
   const status = String(data.get("status") ?? "");
-  if (!UUID.test(id) || !(CONSULTING_STATUSES as readonly string[]).includes(status)) redirect("/admin?error=invalid#consulting");
+  if (!UUID.test(id) || !(CONSULTING_STATUSES as readonly string[]).includes(status)) redirect("/admin?tab=consulting&error=invalid");
   const note = String(data.get("note") ?? "").slice(0, 2000);
   await getDatabase()`select public.admin_update_consulting_inquiry(${admin.id}::uuid, ${id}::uuid, ${status}, ${note})`;
   revalidatePath("/admin");
-  redirect("/admin?saved=consulting#consulting");
+  redirect("/admin?tab=consulting&saved=consulting");
 }

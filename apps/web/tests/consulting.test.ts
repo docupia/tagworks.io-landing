@@ -81,5 +81,5 @@ test("admin email is plain text with a reply-to", () => {
   assert.equal(mail.replyTo, "hong@example.com");
   assert.match(mail.subject, /Consulting: API, payment and booking integration — Hong Gildong/);
   assert.match(mail.text, /Account: not signed in/);
-  assert.match(mail.text, /https:\/\/tagworks\.io\/admin#consulting$/);
+  assert.match(mail.text, /https:\/\/tagworks\.io\/admin\?tab=consulting$/);
 });
