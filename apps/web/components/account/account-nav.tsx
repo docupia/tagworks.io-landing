@@ -9,7 +9,7 @@ import styles from "./account-shell.module.css";
 export type NavApp = { slug: string; name: string; href: string; badge?: string; from: string; to: string; mark: string };
 type Labels = {
   myApps: string; space: string; collapse: string; expand: string; settings: string;
-  account: string; purchases: string; admin: string; logout: string; browse: string;
+  account: string; purchases: string; admin: string; logout: string; browse: string; login: string;
 };
 
 const STORAGE_KEY = "tagworks-account-nav";
@@ -18,8 +18,9 @@ const STORAGE_KEY = "tagworks-account-nav";
  * Left side of the signed-in space (/account, /admin): my apps (Labs apps that are live
  * or in beta), a fold/unfold toggle, and Settings (account, purchases, admin, log out).
  * Desktop folds to an icon rail; phones fold to one line. The choice is remembered.
+ * Used around every app, so it stays light: no data beyond the app list.
  */
-export function AccountNav({ apps, labels, isAdmin }: { apps: NavApp[]; labels: Labels; isAdmin: boolean }) {
+export function AccountNav({ apps, labels, isAdmin, signedIn }: { apps: NavApp[]; labels: Labels; isAdmin: boolean; signedIn: boolean }) {
   const pathname = usePathname() ?? "";
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(
@@ -82,30 +83,40 @@ export function AccountNav({ apps, labels, isAdmin }: { apps: NavApp[]; labels: 
           </li>
         </ul>
 
-        <div className={styles.settings} ref={menuRef}>
-          {menuOpen ? (
-            <ul className={styles.menu} id="account-settings-menu">
-              {settingsLinks.map((link) => (
-                <li key={link.href}>
-                  <Link prefetch={false} href={link.href} aria-current={current(link.href)} title={link.label}>
-                    <span className={styles.menuDot} aria-hidden="true" />
-                    <span className={styles.text}>{link.label}</span>
-                  </Link>
+        {signedIn ? (
+          <div className={styles.settings} ref={menuRef}>
+            {menuOpen ? (
+              <ul className={styles.menu} id="account-settings-menu">
+                {settingsLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link prefetch={false} href={link.href} aria-current={current(link.href)} title={link.label}>
+                      <span className={styles.menuDot} aria-hidden="true" />
+                      <span className={styles.text}>{link.label}</span>
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <form action="/auth/signout" method="post">
+                    <button title={labels.logout}><span className={styles.menuDot} aria-hidden="true" /><span className={styles.text}>{labels.logout}</span></button>
+                  </form>
                 </li>
-              ))}
-              <li>
-                <form action="/auth/signout" method="post">
-                  <button title={labels.logout}><span className={styles.menuDot} aria-hidden="true" /><span className={styles.text}>{labels.logout}</span></button>
-                </form>
-              </li>
-            </ul>
-          ) : null}
-          <button type="button" className={styles.settingsButton} aria-expanded={menuOpen} aria-controls="account-settings-menu"
-            onClick={() => setMenuOpen((value) => !value)} title={labels.settings}>
-            <GearIcon />
-            <span className={styles.text}>{labels.settings}</span>
-          </button>
-        </div>
+              </ul>
+            ) : null}
+            <button type="button" className={styles.settingsButton} aria-expanded={menuOpen} aria-controls="account-settings-menu"
+              onClick={() => setMenuOpen((value) => !value)} title={labels.settings}>
+              <GearIcon />
+              <span className={styles.text}>{labels.settings}</span>
+            </button>
+          </div>
+        ) : (
+          <div className={styles.settings}>
+            <Link prefetch={false} className={styles.settingsButton} title={labels.login}
+              href={`/account/login?next=${encodeURIComponent(pathname.startsWith("/notes") ? "/notes" : "/account")}`}>
+              <span className={styles.loginIcon} aria-hidden="true">→</span>
+              <span className={styles.text}>{labels.login}</span>
+            </Link>
+          </div>
+        )}
       </div>
     </nav>
   );

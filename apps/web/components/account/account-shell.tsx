@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getSuperAdmin } from "@/lib/admin";
+import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { projectsInOrder } from "@/lib/works";
@@ -22,17 +23,19 @@ export function myApps(): NavApp[] {
 }
 
 /**
- * The signed-in space (/account/*, /admin): my apps on the left, the page on the right.
- * Callers check sign-in themselves (the layouts redirect first).
+ * The space every app sits in (/account/*, /admin, /notes, /hosting/*): my apps on
+ * the left, the page on the right. Signed out (Notes works without an account), the
+ * menu still lists the apps and offers Log in where Settings would be.
  */
 export async function AccountShell({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
-  const isAdmin = Boolean(await getSuperAdmin().catch(() => null));
+  const user = await getCurrentUser().catch(() => null);
+  const isAdmin = user ? Boolean(await getSuperAdmin().catch(() => null)) : false;
   const apps = myApps().map((app) => ({ ...app, badge: app.badge ? tx("Beta", "베타") : undefined }));
   return (
     <div className={styles.shell}>
-      <AccountNav apps={apps} isAdmin={isAdmin} labels={{
+      <AccountNav apps={apps} isAdmin={isAdmin} signedIn={Boolean(user)} labels={{
         myApps: tx("My apps", "내 앱"),
         space: tx("My space", "내 공간"),
         collapse: tx("Fold the menu", "메뉴 접기"),
@@ -43,6 +46,7 @@ export async function AccountShell({ children }: { children: ReactNode }) {
         admin: tx("Admin", "관리자"),
         logout: tx("Log out", "로그아웃"),
         browse: tx("Browse Labs", "랩스 둘러보기"),
+        login: tx("Log in", "로그인"),
       }} />
       <div className={styles.content}>{children}</div>
     </div>

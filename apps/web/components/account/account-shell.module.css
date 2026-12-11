@@ -278,3 +278,12 @@
     transform: rotate(90deg);
   }
 }
+
+.loginIcon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  font-size: 1.1rem;
+}
