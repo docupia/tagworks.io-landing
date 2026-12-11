@@ -397,6 +397,17 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 /** Published posts: what lists, the sitemap and related links show. */
 export const BLOG_POSTS: BlogPost[] = ALL_BLOG_POSTS.filter((post) => !post.draft);
 
+/**
+ * Lists show the newest first: by publish date, and for the same date the post
+ * added later to ALL_BLOG_POSTS first.
+ */
+export function newestFirst(posts: readonly BlogPost[]): BlogPost[] {
+  const order = new Map(ALL_BLOG_POSTS.map((post, index) => [post.slug, index]));
+  return [...posts].sort((a, b) =>
+    (a.published < b.published ? 1 : a.published > b.published ? -1 : 0)
+    || (order.get(b.slug) ?? 0) - (order.get(a.slug) ?? 0));
+}
+
 export const postKind = (post: BlogPost) => post.kind ?? "guide";
 export const postLang = (post: BlogPost) => post.lang ?? "en";
 export const postWork = (post: BlogPost): WorkSlug | undefined => post.work ?? (postKind(post) === "guide" ? "hosting" : undefined);

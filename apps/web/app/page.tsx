@@ -11,7 +11,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
-import { projectsInOrder } from "@/lib/works";
+import { projectsInOrder, sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
 // TagWorks home, by project (2026-12-10): one block per project (what it is, how to
@@ -48,9 +48,12 @@ export default async function BrandHomePage({ searchParams }: {
   const pick = (pair: [string, string]) => text(locale, pair[0], pair[1]);
   const user = await getCurrentUser().catch(() => null);
 
-  // One block per project, in the order they were started, each with one blog post.
-  const projects = projectsInOrder().map((work) => ({
+  // One block per project, each with one blog post.
+  // Newest project first; the number stays the order they were started in.
+  const started = projectsInOrder();
+  const projects = sortWorks().map((work) => ({
     work,
+    number: started.indexOf(work) + 1,
     post: work.homePost ? BLOG_POSTS.find((post) => post.slug === work.homePost) : undefined,
   }));
   const cases = CONSULTING_CASES.slice(0, 2);
@@ -64,7 +67,7 @@ export default async function BrandHomePage({ searchParams }: {
             lead={tx("What I'm building and running now, one project at a time.", "지금 만들고 운영하는 것들이에요. 프로젝트마다 바로 써 보고, 관련 글도 읽어 보세요.")}
             more={{ href: "/labs", label: tx("All of Labs", "랩스 전체") }} />
           <ol className={styles.projects}>
-            {projects.map(({ work, post }, index) => {
+            {projects.map(({ work, post, number }) => {
               const start = work.start;
               const primary = start
                 ? { href: user ? start.signedInHref : start.href, label: pick(user ? start.signedInLabel : start.label) }
@@ -77,7 +80,7 @@ export default async function BrandHomePage({ searchParams }: {
                   </Link>
                   <div className={styles.projectBody}>
                     <p className={styles.projectMeta}>
-                      <span className={styles.projectNumber}>{fill(tx("Project {n}", "프로젝트 {n}"), { n: index + 1 })}</span>
+                      <span className={styles.projectNumber}>{fill(tx("Project {n}", "프로젝트 {n}"), { n: number })}</span>
                       <span className={`${styles.status}${work.status === "live" ? ` ${styles.live}` : ""}`}>{workStatusLabel(locale, work.status)}</span>
                       <span>{workKindLabel(locale, work.kind)}</span>
                     </p>

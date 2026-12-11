@@ -152,10 +152,15 @@ export function getWork(slug: string): Work | undefined {
   return WORKS.find((work) => work.slug === slug);
 }
 
-/** Pinned first, then the newest start month first. */
+/**
+ * Lists show the newest first: by start month, and for the same month the work
+ * added later to WORKS first. (`pinned` no longer changes the order.)
+ */
 export function sortWorks(works: Work[] = WORKS): Work[] {
+  const order = new Map(WORKS.map((work, index) => [work.slug, index]));
   return [...works].sort((a, b) =>
-    Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || (a.started < b.started ? 1 : a.started > b.started ? -1 : 0));
+    (a.started < b.started ? 1 : a.started > b.started ? -1 : 0)
+    || (order.get(b.slug) ?? 0) - (order.get(a.slug) ?? 0));
 }
 
 export function isWorkKind(value: unknown): value is WorkKind {

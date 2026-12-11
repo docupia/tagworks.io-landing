@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale } from "@/lib/i18n-server";
 import { text } from "@/lib/i18n";
-import { BLOG_POSTS, postKind, postLang } from "@/lib/blog-posts";
+import { BLOG_POSTS, newestFirst, postKind, postLang } from "@/lib/blog-posts";
 import { PILLAR_TAG_KEYS, PILLARS, pillarToken, postPillars } from "@/lib/blog-pillars";
 import { BLOG_INDEX, blogIndexJsonLd, blogUrl, jsonLd } from "@/lib/blog";
 import {
@@ -33,7 +33,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function BlogIndexPage({ searchParams }: Props) {
   const query = normalizeBlogQuery((await searchParams).q);
-  const posts = query ? filterBlogPosts(query) : BLOG_POSTS;
+  const posts = newestFirst(query ? filterBlogPosts(query) : BLOG_POSTS);
   const chip = (active: boolean) => (active ? `${styles.chip} ${styles.chipActive}` : styles.chip);
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);

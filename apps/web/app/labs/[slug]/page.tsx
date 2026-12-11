@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BLOG_POSTS, postLang, postWork } from "@/lib/blog-posts";
+import { BLOG_POSTS, newestFirst, postLang, postWork } from "@/lib/blog-posts";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
@@ -46,8 +46,7 @@ export default async function WorkPage({ params }: Props) {
   const user = work.slug === "hosting" ? await getCurrentUser().catch(() => null) : null;
   const month = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(`${work.started}-01T00:00:00Z`));
-  const posts = BLOG_POSTS.filter((post) => postWork(post) === work.slug)
-    .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
+  const posts = newestFirst(BLOG_POSTS.filter((post) => postWork(post) === work.slug));
 
   return (
     <div className={home.page}>

@@ -61,13 +61,13 @@ test("works have a known status and kind, tags, and drawable art", () => {
   }
 });
 
-test("pinned works come first, then the newest", () => {
+test("works are listed newest first; the same month goes by the order added", () => {
   const sorted = sortWorks([
-    { ...WORKS[0], slug: "hosting", pinned: false, started: "2026-01" },
-    { ...WORKS[0], slug: "notes", pinned: false, started: "2026-06" },
-    { ...WORKS[0], slug: "hosting", pinned: true, started: "2025-01", name: "pinned" },
+    { ...WORKS[0], slug: "hosting", pinned: true, started: "2025-01" },
+    { ...WORKS[0], slug: "notes", started: "2026-06" },
   ]);
-  assert.deepEqual(sorted.map((work) => work.name === "pinned" ? "pinned" : work.started), ["pinned", "2026-06", "2026-01"]);
+  assert.deepEqual(sorted.map((work) => work.slug), ["notes", "hosting"]);
+  assert.deepEqual(sortWorks().map((work) => work.slug), ["bambooecho", "notes", "hosting"]);
 });
 
 test("works filter by kind and by tag (tag spelling doesn't matter)", () => {

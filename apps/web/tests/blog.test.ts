@@ -155,3 +155,12 @@ test("BlogPosting JSON-LD lists the topic tags as keywords", () => {
   const posting = (blogPostJsonLd(BLOG_POSTS[0]) as { "@type": string; keywords?: string }[]).find((item) => item["@type"] === "BlogPosting");
   assert.equal(posting?.keywords, BLOG_POSTS[0].tags.join(", "));
 });
+
+test("blog lists are newest first, later-added first on the same day", async () => {
+  const { newestFirst } = await import("../lib/blog-posts");
+  const list = newestFirst(BLOG_POSTS);
+  for (let index = 1; index < list.length; index += 1) assert.ok(list[index - 1].published >= list[index].published);
+  const sameDay = list.filter((post) => post.published === "2026-11-27").map((post) => post.slug);
+  const added = BLOG_POSTS.filter((post) => post.published === "2026-11-27").map((post) => post.slug).reverse();
+  assert.deepEqual(sameDay, added);
+});
