@@ -256,7 +256,6 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
     <div className={dashboardStyles.shell}>
 
       <main className={`${dashboardStyles.main} ${styles.main}`}>
-        <Link className={`${dashboardStyles.back} ${styles.back}`} href="/hosting">← {tx("Back to my pages", "내 페이지로 돌아가기")}</Link>
 
         <section className={styles.hero} aria-labelledby="analytics-title">
           <div>

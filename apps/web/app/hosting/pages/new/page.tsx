@@ -53,19 +53,19 @@ export default async function NewPage({ searchParams }: NewPageProps) {
 
   return (
     <div className={styles.shell}>
-      <main className={styles.main}>
+      {/* The app bar already says where you are (Hosting) and leads back to the list,
+          so the form starts right away and the submit button stays in view. */}
+      <main className={`${styles.main} ${styles.uploadMain}`}>
         <section className={styles.uploadCard}>
-          <Link className={styles.back} href="/hosting">← {tx("Back to my pages", "내 페이지로 돌아가기")}</Link>
-          <p className={styles.eyebrow}>{editPage ? tx("Edit published page", "게시 페이지 수정") : tx("New page", "새 페이지")}</p>
-          <h1 className={styles.title}>{editPage ? editPage.title : tx("Upload HTML", "HTML 업로드")}</h1>
-          <p className={styles.subtitle}>
-            {tx("Your original is stored privately and served from an isolated public URL.", "원본은 비공개로 보관하고, 별도 주소의 격리된 환경에서 공개합니다.")}
-          </p>
-
+          <h1 className={styles.visuallyHidden}>{editPage ? tx("Edit page", "페이지 수정") : tx("Upload HTML", "HTML 업로드")}</h1>
           <div className={styles.quotaBanner}>
             <div>
-              <strong>{limits.name}</strong>
-              <span>{editPage ? tx("Edits are unlimited · the URL and QR code stay the same", "수정은 무제한 · URL과 QR은 그대로") : usage}</span>
+              {editPage ? (
+                <strong>{fill(tx("Editing: {title}", "수정 중: {title}"), { title: editPage.title })}</strong>
+              ) : (
+                <strong>{limits.name}</strong>
+              )}
+              <span>{editPage ? `${limits.name} · ${usage}` : usage}</span>
             </div>
             <Link href="/hosting/billing">{tx("View plan", "플랜 보기")}</Link>
           </div>

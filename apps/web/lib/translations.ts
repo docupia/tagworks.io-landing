@@ -428,6 +428,7 @@ const translations: Record<string, Translation> = {
   "Closed until you publish it again": ["再公開するまで閉じています", "Cerrado hasta que lo vuelvas a publicar", "Geschlossen, bis du sie wieder veröffentlichst", "重新公开前保持关闭"],
   "Visits": ["訪問", "Visitas", "Besuche", "访问"],
   "Clicks": ["クリック", "Clics", "Klicks", "点击"],
+  "Editing: {title}": ["編集中: {title}", "Editando: {title}", "Bearbeiten: {title}", "正在编辑：{title}"],
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

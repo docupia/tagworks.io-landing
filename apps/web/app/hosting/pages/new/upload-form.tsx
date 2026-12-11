@@ -317,7 +317,7 @@ export function UploadForm({ locale, limits, disabled = false, revisionPageId }:
       {!revisionPageId ? (
         <>
           <label className={styles.field}>
-            {tx("Management title", "관리용 제목")} <span className={styles.hint}>{tx("Filled from the document title", "원본 문서 제목을 자동 입력")}</span>
+            {tx("Management title", "관리용 제목")}
             <input
               name="title"
               required
@@ -330,7 +330,7 @@ export function UploadForm({ locale, limits, disabled = false, revisionPageId }:
           </label>
           <label className={styles.field}>
             {tx("Description", "설명")} <span className={styles.hint}>{tx("Optional · up to 300 characters", "선택 · 최대 300자")}</span>
-            <textarea name="description" rows={3} maxLength={300} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={tx("Briefly describe what this page is for.", "페이지 용도를 짧게 적어 주세요.")} />
+            <textarea name="description" rows={2} maxLength={300} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={tx("Briefly describe what this page is for.", "페이지 용도를 짧게 적어 주세요.")} />
           </label>
         </>
       ) : null}
