@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
-import { MemberShell } from "@/app/components/member-shell";
+import { notFound } from "next/navigation";
+import { AccountShell } from "@/components/account/account-shell";
+import { getSuperAdmin } from "@/lib/admin";
 
-export default function Layout({ children }: { children: ReactNode }) {
-  return <MemberShell>{children}</MemberShell>;
+// Admin lives in the signed-in space, under Settings in the left menu.
+export default async function Layout({ children }: { children: ReactNode }) {
+  if (!(await getSuperAdmin().catch(() => null))) notFound();
+  return <AccountShell>{children}</AccountShell>;
 }

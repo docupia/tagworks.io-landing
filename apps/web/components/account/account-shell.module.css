@@ -1,0 +1,280 @@
+/* The signed-in space: a foldable app menu on the left, the page on the right. */
+.shell {
+  --nav-width: 232px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: calc(100dvh - var(--site-header-height));
+  background: var(--tw-soft);
+  color: var(--tw-ink);
+}
+
+.nav {
+  position: sticky;
+  top: var(--site-header-height);
+  display: flex;
+  flex-direction: column;
+  width: var(--nav-width);
+  height: calc(100dvh - var(--site-header-height));
+  border-right: 1px solid var(--tw-line);
+  background: #fff;
+  transition: width 0.15s ease;
+}
+
+.nav[data-collapsed="true"] {
+  width: 68px;
+}
+
+.nav[data-collapsed="true"] .text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.navHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px 10px;
+}
+
+.nav[data-collapsed="true"] .navHead {
+  flex-direction: column;
+}
+
+.space,
+.appLink,
+.menu a,
+.menu button,
+.settingsButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  color: var(--tw-body);
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.space {
+  flex: 1;
+  min-width: 0;
+}
+
+.space:hover,
+.appLink:hover,
+.menu a:hover,
+.menu button:hover,
+.settingsButton:hover {
+  background: var(--tw-soft);
+  color: var(--tw-ink);
+}
+
+.space[aria-current="page"],
+.appLink[aria-current="page"],
+.menu a[aria-current="page"] {
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent-ink);
+}
+
+.spaceIcon,
+.appIcon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 9px;
+  font-weight: 800;
+}
+
+.spaceIcon {
+  background: var(--tw-ink);
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.appIcon {
+  background: linear-gradient(135deg, var(--from, #e5e7eb), var(--to, #e5e7eb));
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  letter-spacing: -0.04em;
+}
+
+.browse .appIcon {
+  border: 1px dashed var(--tw-line-strong);
+  background: #fff;
+  color: var(--tw-muted);
+  font-size: 1rem;
+}
+
+.toggle {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--tw-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tw-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  border-color: var(--tw-line-strong);
+  color: var(--tw-ink);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 12px 14px;
+}
+
+.groupLabel {
+  margin: 10px 8px 6px;
+  color: var(--tw-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.apps,
+.menu {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appLink .text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.appLink .badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.settings {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--tw-line);
+}
+
+.settingsButton {
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.settingsButton svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settingsButton[aria-expanded="true"] {
+  color: var(--tw-ink);
+}
+
+.menu button {
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.menuDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 13px;
+  border-radius: 999px;
+  background: var(--tw-line-strong);
+}
+
+.menu a[aria-current="page"] .menuDot {
+  background: var(--tw-accent);
+}
+
+.content {
+  min-width: 0;
+}
+
+/* Phones and small tablets: the menu sits above the page and folds to one line. */
+@media (max-width: 800px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .nav,
+  .nav[data-collapsed="true"] {
+    position: static;
+    width: auto;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--tw-line);
+  }
+
+  .nav[data-collapsed="true"] .navHead {
+    flex-direction: row;
+  }
+
+  .nav[data-collapsed="true"] .text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .nav[data-collapsed="true"] .body {
+    display: none;
+  }
+
+  .navHead {
+    padding: 10px 16px;
+  }
+
+  .body {
+    padding: 0 16px 12px;
+  }
+
+  .toggle span {
+    display: inline-block;
+    transform: rotate(90deg);
+  }
+}

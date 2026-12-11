@@ -5,10 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getDatabase } from "@/lib/database";
 import { PUBLIC_USERNAME_PATTERN } from "@/lib/public-username";
 
-// The form lives on /account/profile and in TagWorks Hosting's settings panel (/hosting).
-function back(data: FormData, query: string): never {
-  if (data.get("from") === "hosting") redirect(`/hosting?settings=1&username=${query.replace(/^(error|saved)=/, "")}#username`);
-  redirect(`/account/profile?${query}`);
+// The form lives in TagWorks Hosting's settings panel (/hosting).
+function back(_data: FormData, query: string): never {
+  redirect(`/hosting?settings=1&username=${query.replace(/^(error|saved)=/, "")}#username`);
 }
 
 export async function savePublicUsername(data: FormData) {

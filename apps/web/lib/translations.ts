@@ -390,6 +390,27 @@ const translations: Record<string, Translation> = {
   "Both require a personal API key. Create one in the Hosting app under Settings (the gear).": ["どちらも個人用APIキーが必要です。Hostingアプリの設定（歯車）で発行できます。", "Ambos necesitan una clave API personal. Créala en la app Hosting, en Ajustes (el engranaje).", "Beides braucht einen persönlichen API-Schlüssel. Erstelle ihn in der Hosting-App unter Einstellungen (Zahnrad).", "两者都需要个人 API 密钥。可在 Hosting 应用的设置（齿轮）中创建。"],
   "Open Hosting to manage API keys": ["Hostingを開いてAPIキーを管理", "Abrir Hosting para gestionar las claves API", "Hosting öffnen und API-Schlüssel verwalten", "打开 Hosting 管理 API 密钥"],
 
+  // Signed-in space: app menu on the left, Settings (2026-12-12)
+  "My space": ["マイスペース", "Mi espacio", "Mein Bereich", "我的空间"],
+  "My apps": ["マイアプリ", "Mis apps", "Meine Apps", "我的应用"],
+  "Open Hosting": ["Hostingを開く", "Abrir Hosting", "Hosting öffnen", "打开 Hosting"],
+  "Purchases": ["購入管理", "Compras", "Käufe", "购买管理"],
+  "No renewal: this plan has no end date.": ["更新なし：期限のないプランです。", "Sin renovación: este plan no tiene fecha de fin.", "Keine Verlängerung: Dieser Tarif hat kein Enddatum.", "无需续费：此套餐没有到期日。"],
+  "Payments are handled by PayPal.": ["お支払いはPayPalで処理されます。", "Los pagos los gestiona PayPal.", "Zahlungen werden über PayPal abgewickelt.", "付款由 PayPal 处理。"],
+  "Change plan or cancel": ["プラン変更・解約", "Cambiar de plan o cancelar", "Tarif ändern oder kündigen", "更改或取消套餐"],
+  "Compare plans": ["プランを比較", "Comparar planes", "Tarife vergleichen", "比较套餐"],
+  "Notes has no paid plan yet. When paid features arrive, beta testers get a year free.": ["Notesにはまだ有料プランがありません。有料機能ができたら、ベータテスターは1年間無料です。", "Notes aún no tiene plan de pago. Cuando lleguen las funciones de pago, los beta testers tendrán un año gratis.", "Notes hat noch keinen bezahlten Tarif. Wenn bezahlte Funktionen kommen, bekommen Beta-Tester ein Jahr kostenlos.", "Notes 还没有付费套餐。推出付费功能后，测试用户可免费使用一年。"],
+  "Email and password": ["メールとパスワード", "Correo y contraseña", "E-Mail und Passwort", "邮箱和密码"],
+  "Sign-in": ["ログイン方法", "Inicio de sesión", "Anmeldung", "登录方式"],
+  "Member since": ["登録日", "Miembro desde", "Mitglied seit", "注册日期"],
+  "Language": ["言語", "Idioma", "Sprache", "语言"],
+  "(change it from the language menu at the top)": ["（上の言語メニューで変更できます）", "(cámbialo desde el menú de idioma de arriba)", "(oben im Sprachmenü änderbar)", "（可在上方的语言菜单中更改）"],
+  "Log out or delete": ["ログアウト・退会", "Cerrar sesión o eliminar", "Abmelden oder löschen", "退出或注销"],
+  "To delete your account and everything in it, email": ["アカウントとすべてのデータを削除するには、メールでご連絡ください：", "Para eliminar tu cuenta y todo su contenido, escribe a", "Um dein Konto und alle Daten zu löschen, schreib an", "如需删除账号及其全部数据，请发邮件至"],
+  "Fold the menu": ["メニューを折りたたむ", "Plegar el menú", "Menü einklappen", "收起菜单"],
+  "Unfold the menu": ["メニューを広げる", "Desplegar el menú", "Menü ausklappen", "展开菜单"],
+  "Browse Labs": ["ラボを見る", "Explorar Labs", "Labs ansehen", "浏览实验室"],
+
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],
