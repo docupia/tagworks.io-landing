@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/current-user";
 import { LOCALE_LABELS, LOCALE_TAGS, text } from "@/lib/i18n";
@@ -11,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Settings → Account: who is signed in, how, and how to leave.
 export default async function AccountSettingsPage() {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  if (!user) redirect("/account/login?next=%2Faccount%2Fsettings");
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "long" });

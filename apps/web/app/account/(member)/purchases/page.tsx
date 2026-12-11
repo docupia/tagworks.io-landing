@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/current-user";
@@ -15,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Settings → Purchases: each app's plan and where to change it.
 export default async function PurchasesPage() {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  if (!user) redirect("/account/login?next=%2Faccount%2Fpurchases");
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "long" });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { getCurrentUser } from "@/lib/current-user";
 import { effectivePlan, loadEntitlements } from "@/lib/entitlements";
@@ -20,7 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
 // The home of the signed-in space: one card per app in use. Account and purchases
 // are under Settings in the left menu; the public username is a Hosting setting.
 export default async function AccountPage() {
-  const user = (await getCurrentUser())!; // the layout already sent signed-out visitors to /account/login
+  // The layout sends signed-out visitors to log in, but it renders alongside this
+  // page, so check here too rather than fail on a missing user.
+  const user = await getCurrentUser();
+  if (!user) redirect("/account/login?next=%2Faccount");
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "long" });

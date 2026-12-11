@@ -1,13 +1,17 @@
+import { cache } from "react";
 import { getAccountPlan } from "@/lib/account-plan";
 import { getCurrentUser } from "@/lib/current-user";
 
-/** Returns the signed-in super administrator, or null for everyone else. */
-export async function getSuperAdmin() {
+/**
+ * Returns the signed-in super administrator, or null for everyone else. Cached for
+ * the render: the app menu and the admin layout both ask on the same request.
+ */
+export const getSuperAdmin = cache(async () => {
   const user = await getCurrentUser();
   if (!user) return null;
   const account = await getAccountPlan(user.id);
   return account.superAdmin ? user : null;
-}
+});
 
 export const INQUIRY_STATUSES = ["new", "contacted", "won", "closed"] as const;
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
