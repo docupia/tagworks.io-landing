@@ -66,6 +66,8 @@ type ConsultingRow = {
   created_at: Date;
 };
 
+type AdminCounts = { new_consulting: number; new_inquiries: number; beta_applied: number; confirmed_subscribers: number };
+
 type NewsletterSummary = { confirmed: number; pending: number; unsubscribed: number; confirmed_last_30_days: number };
 
 type CustomAccountRow = Pick<AccountRow, "owner_id" | "email" | "plan_overrides" | "custom_price_usd" | "contract_note" | "live_links">;
@@ -93,21 +95,24 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const sql = getDatabase();
 
   const lookupEmail = params.email?.trim().slice(0, 254) ?? "";
-  const [inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits] = await Promise.all([
-    sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`,
-    sql<CustomAccountRow[]>`select * from public.admin_list_custom_accounts(${admin.id}::uuid)`,
-    lookupEmail
-      ? sql<AccountRow[]>`select * from public.admin_find_account(${admin.id}::uuid, ${lookupEmail})`
-      : Promise.resolve([] as AccountRow[]),
-    // Before the beta migration is applied this read fails; the rest of the page still works.
-    sql<BetaRow[]>`select * from public.admin_list_notes_beta(${admin.id}::uuid, 500)`.catch(() => null),
-    sql<ConsultingRow[]>`select * from public.admin_list_consulting_inquiries(${admin.id}::uuid, 200)`.catch(() => null),
-    sql<NewsletterSummary[]>`select * from public.admin_newsletter_summary(${admin.id}::uuid)`.then((rows) => rows[0] ?? null).catch(() => null),
+  // Only the open tab's lists are read (2026-12-12): reading every list on every visit
+  // went past the 20s query limit. The menu badges and the overview use admin_counts.
+  const load = <T,>(when: boolean, query: () => PromiseLike<T>): Promise<T | null> =>
+    when ? Promise.resolve(query()).catch(() => null) : Promise.resolve(null);
+  const [counts, inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits] = await Promise.all([
+    // Before migration 202612120002 is applied this fails; badges are then left out.
+    sql<AdminCounts[]>`select * from public.admin_counts(${admin.id}::uuid)`.then((rows) => rows[0] ?? null).catch(() => null),
+    load(tab === "plans", () => sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`),
+    load(tab === "plans", () => sql<CustomAccountRow[]>`select * from public.admin_list_custom_accounts(${admin.id}::uuid)`),
+    load(tab === "plans" && Boolean(lookupEmail), () => sql<AccountRow[]>`select * from public.admin_find_account(${admin.id}::uuid, ${lookupEmail})`),
+    load(tab === "beta", () => sql<BetaRow[]>`select * from public.admin_list_notes_beta(${admin.id}::uuid, 500)`),
+    load(tab === "consulting", () => sql<ConsultingRow[]>`select * from public.admin_list_consulting_inquiries(${admin.id}::uuid, 200)`),
+    load(tab === "newsletter", () => sql<NewsletterSummary[]>`select * from public.admin_newsletter_summary(${admin.id}::uuid)`.then((rows) => rows[0] ?? null)),
     // tagworks.io unique visitors (moved here from the Hosting app on 2026-12-12).
-    sql<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`.catch(() => null),
+    load(tab === "overview", () => sql<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`),
   ]);
   const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
-  const account = found[0];
+  const account = found?.[0];
   const accountPlan = account ? await getAccountPlan(account.owner_id) : null;
   const overrides = account ? parsePlanOverrides(account.plan_overrides) : {};
 
@@ -149,8 +154,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     newsletter: tx("Subscribers", "메일 구독자"),
   };
   const rangeLabel = (days: number) => days === 1 ? tx("Today", "오늘") : days === 7 ? tx("Last 7 days", "최근 7일") : tx("Last 30 days", "최근 30일");
-  const newConsulting = (consultingRows ?? []).filter((row) => row.status === "new").length;
-  const newInquiries = inquiries.filter((row) => row.status === "new").length;
+  // Badge numbers: from the open tab's list when it is loaded (always current), else from admin_counts.
+  const newConsulting = consultingRows ? consultingRows.filter((row) => row.status === "new").length : counts?.new_consulting ?? 0;
+  const newInquiries = inquiries ? inquiries.filter((row) => row.status === "new").length : counts?.new_inquiries ?? 0;
+  const betaApplied = betaRows ? betaCount("applied") : counts?.beta_applied ?? 0;
 
   return (
     <div className={bar.app} style={{ "--app-width": "960px" } as React.CSSProperties}>
@@ -162,7 +169,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
               {tabLabels[item]}
               {item === "consulting" && newConsulting ? <span className={styles.count}>{newConsulting}</span> : null}
               {item === "plans" && newInquiries ? <span className={styles.count}>{newInquiries}</span> : null}
-              {item === "beta" && betaCount("applied") ? <span className={styles.count}>{betaCount("applied")}</span> : null}
+              {item === "beta" && betaApplied ? <span className={styles.count}>{betaApplied}</span> : null}
             </Link>
           ))}
         </nav>
@@ -190,10 +197,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             <section className={styles.panel} aria-labelledby="todo-title">
               <h2 id="todo-title">{tx("Waiting for you", "확인할 것")}</h2>
               <div className={styles.stats}>
-                <Link prefetch={false} href="/admin?tab=consulting"><dl><dt>{tabLabels.consulting}</dt><dd>{consultingRows ? number.format(newConsulting) : "—"}</dd></dl></Link>
-                <Link prefetch={false} href="/admin?tab=plans"><dl><dt>{tx("Custom plan inquiries", "Custom 플랜 문의")}</dt><dd>{number.format(newInquiries)}</dd></dl></Link>
-                <Link prefetch={false} href="/admin?tab=beta"><dl><dt>{tx("Beta applications", "베타 신청 대기")}</dt><dd>{betaRows ? number.format(betaCount("applied")) : "—"}</dd></dl></Link>
-                <Link prefetch={false} href="/admin?tab=newsletter"><dl><dt>{tx("Subscribers", "메일 구독자")}</dt><dd>{newsletter ? number.format(newsletter.confirmed) : "—"}</dd></dl></Link>
+                <Link prefetch={false} href="/admin?tab=consulting"><dl><dt>{tabLabels.consulting}</dt><dd>{counts ? number.format(counts.new_consulting) : "—"}</dd></dl></Link>
+                <Link prefetch={false} href="/admin?tab=plans"><dl><dt>{tx("Custom plan inquiries", "Custom 플랜 문의")}</dt><dd>{counts ? number.format(counts.new_inquiries) : "—"}</dd></dl></Link>
+                <Link prefetch={false} href="/admin?tab=beta"><dl><dt>{tx("Beta applications", "베타 신청 대기")}</dt><dd>{counts ? number.format(counts.beta_applied) : "—"}</dd></dl></Link>
+                <Link prefetch={false} href="/admin?tab=newsletter"><dl><dt>{tx("Subscribers", "메일 구독자")}</dt><dd>{counts ? number.format(counts.confirmed_subscribers) : "—"}</dd></dl></Link>
               </div>
               <p className={styles.muted}>{tx("New consulting and Custom plan inquiries, beta applications waiting, and confirmed subscribers.", "새 상담 문의, 새 Custom 플랜 문의, 대기 중인 베타 신청, 구독 중인 사람 수예요.")}</p>
             </section>
@@ -289,7 +296,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             </section>
       <section className={styles.panel} aria-labelledby="inquiries-title">
               <h2 id="inquiries-title">{tx("Custom plan inquiries", "Custom 플랜 문의")}</h2>
-              {inquiries.length === 0 ? <p className={styles.muted}>{tx("No inquiries yet.", "아직 문의가 없어요.")}</p> : (
+              {inquiries === null ? <p className={styles.error} role="alert">{tx("Could not load this list. Please reload.", "목록을 불러오지 못했어요. 새로고침해 주세요.")}</p> : inquiries.length === 0 ? <p className={styles.muted}>{tx("No inquiries yet.", "아직 문의가 없어요.")}</p> : (
                 <ul className={styles.list}>
                   {inquiries.map((inquiry) => (
                     <li key={inquiry.id} className={styles.card} data-status={inquiry.status}>
@@ -319,7 +326,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             </section>
       <section className={styles.panel} aria-labelledby="custom-title">
               <h2 id="custom-title">{tx("Custom accounts", "Custom 계정")}</h2>
-              {customAccounts.length === 0 ? <p className={styles.muted}>{tx("No custom accounts yet.", "아직 Custom 계정이 없어요.")}</p> : (
+              {customAccounts === null ? <p className={styles.error} role="alert">{tx("Could not load this list. Please reload.", "목록을 불러오지 못했어요. 새로고침해 주세요.")}</p> : customAccounts.length === 0 ? <p className={styles.muted}>{tx("No custom accounts yet.", "아직 Custom 계정이 없어요.")}</p> : (
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
                     <thead>

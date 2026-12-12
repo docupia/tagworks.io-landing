@@ -490,6 +490,7 @@ const translations: Record<string, Translation> = {
   "Could not load your recent items. Notes on this device are still shown.": ["最近のコンテンツを読み込めませんでした。この端末のメモは表示されます。", "No pudimos cargar tus elementos recientes. Las notas de este dispositivo se siguen mostrando.", "Deine neuesten Inhalte konnten nicht geladen werden. Notizen auf diesem Gerät werden weiterhin angezeigt.", "无法加载最近内容。本设备上的笔记仍会显示。"],
   "Nothing yet. What you make in Hosting and Notes shows up here, newest first.": ["まだコンテンツがありません。HostingとNotesで作ったものが新しい順にここに集まります。", "Aún no hay nada. Lo que crees en Hosting y Notes aparecerá aquí, lo más reciente primero.", "Noch nichts da. Was du in Hosting und Notes erstellst, erscheint hier – das Neueste zuerst.", "还没有内容。你在 Hosting 和 Notes 中创建的内容会按时间从新到旧显示在这里。"],
   "Untitled": ["無題", "Sin título", "Ohne Titel", "无标题"],
+  "Could not load this list. Please reload.": ["リストを読み込めませんでした。再読み込みしてください。", "No se pudo cargar esta lista. Vuelve a cargar la página.", "Diese Liste konnte nicht geladen werden. Bitte neu laden.", "无法加载此列表，请刷新页面。"],
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],
