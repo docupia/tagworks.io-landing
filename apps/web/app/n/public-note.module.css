@@ -1,0 +1,42 @@
+/* tagworks.io/n/<slug>: one public note. */
+.page {
+  width: min(720px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 64px;
+}
+
+.card {
+  padding: 24px 26px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+}
+
+.body {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.meta {
+  margin: 14px 0 0;
+  color: var(--tw-muted);
+  font-size: 0.82rem;
+}
+
+.footer {
+  margin: 18px 4px 0;
+  color: var(--tw-text);
+  font-size: 0.88rem;
+}
+
+.footer a {
+  color: var(--tw-accent-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .page { padding-top: 20px; }
+  .card { padding: 18px; }
+}

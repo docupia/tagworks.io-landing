@@ -508,7 +508,9 @@ button.chipActive:hover {
 
 .noteActions {
   display: inline-flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 14px;
 }
 
 /* Agenda */
@@ -755,4 +757,15 @@ button.chipActive:hover {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* Public notes (tagworks.io/n/<slug>) */
+.publicBadge {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #047857;
+  background: #ecfdf5;
+  font-size: 0.72rem;
+  font-weight: 700;
 }

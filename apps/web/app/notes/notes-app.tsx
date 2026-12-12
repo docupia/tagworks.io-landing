@@ -16,6 +16,8 @@ import {
 import { deleteNote, getSyncState, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes, type SyncState } from "@/lib/notes/store";
 import { disableSync, enableSync, fetchSyncUser, runSync, switchAccount, type SyncUser } from "@/lib/notes/sync-client";
 import { SYNC_NOTE_LIMITS } from "@/lib/notes/sync";
+import { listPublicNotes, publishNote, unpublishNote } from "@/lib/notes/public-client";
+import { publicNotePath } from "@/lib/notes/public";
 import { deviceTimeZone, formatDateTag, formatDay, formatTime, noteTitle, relativeDay } from "@/lib/notes/format";
 import {
   currentSubscription, getReminderLead, pushSupport, PushSyncError, resubscribe, setReminderLead, subscribe, syncReminders,
@@ -83,6 +85,9 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   const [syncPhase, setSyncPhase] = useState<SyncPhase>("loading");
   const [syncState, setSyncStateView] = useState<SyncState | null>(null);
   const [syncUser, setSyncUser] = useState<SyncUser | null | "offline">(null);
+  /** Public notes of the signed-in account: note id → slug of tagworks.io/n/<slug>. */
+  const [publicNotes, setPublicNotes] = useState<ReadonlyMap<string, string>>(new Map());
+  const [sharingId, setSharingId] = useState<string | null>(null);
   const syncTimer = useRef<number | null>(null);
   const syncOwner = useRef<string | null>(null);
 
@@ -233,6 +238,17 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       void sync();
     }, SYNC_DEBOUNCE_MS);
   }, [sync]);
+
+  // Which notes are public, once we know who is signed in.
+  const signedInId = syncUser && syncUser !== "offline" ? syncUser.id : null;
+  useEffect(() => {
+    if (!signedInId) { setPublicNotes(new Map()); return; }
+    let cancelled = false;
+    void listPublicNotes().then((list) => {
+      if (!cancelled && list) setPublicNotes(new Map(list.map((item) => [item.noteId, item.slug])));
+    });
+    return () => { cancelled = true; };
+  }, [signedInId]);
 
   // On start: read this device's sync setting and check who is signed in.
   useEffect(() => {
@@ -473,7 +489,58 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     if (note !== existing) {
       scheduleSync();
       setToast({ message: existing ? tx("Note updated.", "메모를 수정했어요.") : tx("Note saved.", "메모를 저장했어요.") });
+      // A public note's link shows the note as it is now.
+      if (publicNotes.has(note.id)) {
+        void publishNote(note).then((result) => {
+          if (result.status !== "ok") setToast({ message: tx("Saved here, but the public link still shows the previous version. Try again later.", "저장했지만 공개 링크에는 아직 이전 내용이 보여요. 잠시 후 다시 수정해 주세요.") });
+        });
+      }
     }
+  }
+
+  // ---- Public links (tagworks.io/n/<slug>) ---------------------------------
+
+  async function shareLink(slug: string, note: Note) {
+    const url = `${window.location.origin}${publicNotePath(slug)}`;
+    if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: noteTitle(note.body, 60) || "TagWorks Notes", url }); return; }
+      catch (error) { if ((error as Error).name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setToast({ message: tx("Link copied. Anyone with it can read this note.", "링크를 복사했어요. 링크가 있으면 누구나 이 메모를 볼 수 있어요.") });
+    } catch {
+      setToast({ message: url });
+    }
+  }
+
+  async function makePublic(note: Note) {
+    if (!signedInId) {
+      setToast({ message: tx("Log in to make a note public and share its link.", "로그인하면 메모를 공개하고 링크로 공유할 수 있어요.") });
+      return;
+    }
+    setSharingId(note.id);
+    const result = await publishNote(note);
+    setSharingId(null);
+    if (result.status === "ok") {
+      setPublicNotes((current) => new Map(current).set(note.id, result.slug));
+      await shareLink(result.slug, note);
+      return;
+    }
+    setToast({ message: result.status === "limit"
+      ? tx("You can have up to 100 public notes. Make one private first.", "공개 메모는 100개까지예요. 다른 메모를 비공개로 바꾼 뒤 다시 시도해 주세요.")
+      : result.status === "signed-out"
+        ? tx("Log in to make a note public and share its link.", "로그인하면 메모를 공개하고 링크로 공유할 수 있어요.")
+        : tx("Could not make the note public. Try again.", "메모를 공개하지 못했어요. 다시 시도해 주세요.") });
+  }
+
+  async function makePrivate(note: Note) {
+    setSharingId(note.id);
+    const done = await unpublishNote(note.id);
+    setSharingId(null);
+    if (!done) { setToast({ message: tx("Could not make the note private. Try again.", "메모를 비공개로 바꾸지 못했어요. 다시 시도해 주세요.") }); return; }
+    setPublicNotes((current) => { const next = new Map(current); next.delete(note.id); return next; });
+    setToast({ message: tx("The note is private. Its link no longer opens.", "메모를 비공개로 바꿨어요. 이제 링크로 열리지 않아요.") });
   }
 
   function startEdit(note: Note) {
@@ -498,7 +565,13 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     }
     setNotes((current) => current.filter((item) => item.id !== note.id));
     if (editingId === note.id) closeComposer();
-    setToast({ message: tx("Note deleted.", "메모를 삭제했어요."), undo: note });
+    // A deleted note's public link closes too (undo brings the note back private).
+    const wasPublic = publicNotes.has(note.id);
+    if (wasPublic) {
+      void unpublishNote(note.id);
+      setPublicNotes((current) => { const next = new Map(current); next.delete(note.id); return next; });
+    }
+    setToast({ message: wasPublic ? tx("Note deleted. Its public link is closed.", "메모를 삭제했어요. 공개 링크도 닫혔어요.") : tx("Note deleted.", "메모를 삭제했어요."), undo: note });
     scheduleSync();
   }
 
@@ -957,8 +1030,22 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                     {note.body ? <p className={styles.noteBody}>{renderBody(note.body)}</p> : null}
                     {note.tags.length ? <ul className={styles.chips}>{note.tags.map((key) => tagChip(key))}</ul> : null}
                     <div className={styles.noteFooter}>
-                      <time dateTime={note.updatedAt} className={styles.meta}>{editedFormat.format(new Date(note.updatedAt))}</time>
+                      <time dateTime={note.updatedAt} className={styles.meta}>
+                        {editedFormat.format(new Date(note.updatedAt))}
+                        {publicNotes.has(note.id) ? <span className={styles.publicBadge}>{tx("Public", "공개")}</span> : null}
+                      </time>
                       <span className={styles.noteActions}>
+                        {publicNotes.has(note.id) ? (
+                          <>
+                            <button type="button" className={styles.link} onClick={() => void shareLink(publicNotes.get(note.id)!, note)}>{tx("Share link", "링크 공유")}</button>
+                            <button type="button" className={styles.link} disabled={sharingId === note.id} onClick={() => void makePrivate(note)}>{tx("Make private", "비공개로")}</button>
+                          </>
+                        ) : (
+                          <button type="button" className={styles.link} disabled={sharingId === note.id} onClick={() => void makePublic(note)}
+                            title={tx("Anyone with the link can read it, and it shows up in TagWorks search.", "링크가 있으면 누구나 볼 수 있고, TagWorks 검색에도 나와요.")}>
+                            {sharingId === note.id ? tx("Sharing…", "공개 중…") : tx("Make public", "공개")}
+                          </button>
+                        )}
                         <button type="button" className={styles.link} onClick={() => startEdit(note)}>{tx("Edit", "수정")}</button>
                         <button type="button" className={`${styles.link} ${styles.danger}`} onClick={() => remove(note)}>{tx("Delete", "삭제")}</button>
                       </span>

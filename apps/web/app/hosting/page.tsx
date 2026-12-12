@@ -18,7 +18,8 @@ import { fill, SELF_SERVE_MAX_LINKS } from "@/lib/plans";
 import { publicationUrls } from "@/lib/publication-url";
 import { getPublicUsername } from "@/lib/public-username";
 import { createClient } from "@/lib/supabase/server";
-import { setPageLive } from "./dashboard/actions";
+import { setPageLive, setPageSearchable } from "./dashboard/actions";
+import { getDatabase } from "@/lib/database";
 import { ApiKeysPanel, type KeyRow } from "./dashboard/api-keys/panel";
 import styles from "./dashboard/dashboard.module.css";
 
@@ -110,7 +111,7 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
   const usageLevel = usage ? usageNoticeLevel(usage) : 0;
   const views = new Intl.NumberFormat(LOCALE_TAGS[locale]);
 
-  const [pagesResult, summariesResult, keysResult] = await Promise.all([
+  const [pagesResult, summariesResult, keysResult, hiddenRows] = await Promise.all([
     supabase
       .from("pages")
       .select("id,slug,title,description,status,unpublished_reason,published_at,created_at")
@@ -118,7 +119,10 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
       .order("created_at", { ascending: false }),
     supabase.rpc("get_owner_page_analytics_summary", { range_days: 7 }),
     supabase.from("personal_api_keys").select("id,name,key_prefix,created_at,last_used_at,revoked_at").order("created_at", { ascending: false }),
+    // Pages left out of tagworks.io/search. null (e.g. before the 2026-12-12 migration) hides the switch.
+    getDatabase()<{ id: string }[]>`select id from public.hidden_from_search_page_ids(${user.id}::uuid)`.catch(() => null),
   ]);
+  const hiddenFromSearch = hiddenRows ? new Set(hiddenRows.map((row) => row.id)) : null;
   const { data, error } = pagesResult;
   const pages = (data ?? []) as PageRow[];
   const summaryRows = summariesResult.error || !Array.isArray(summariesResult.data)
@@ -209,6 +213,10 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
             <Link href={limits.maxLinks >= SELF_SERVE_MAX_LINKS ? "/hosting/contact" : "/hosting/billing"}>{limits.maxLinks >= SELF_SERVE_MAX_LINKS ? tx("Contact us", "문의하기") : tx("See plans", "플랜 보기")}</Link></p>
         ) : notice === "unpublished" ? (
           <p className={styles.notice} role="status">{tx("The link is now private. Its URL shows a closed notice until you publish it again.", "링크를 비공개로 바꿨어요. 다시 공개할 때까지 이 주소에는 닫힘 안내가 보여요.")}</p>
+        ) : notice === "search_hidden" ? (
+          <p className={styles.notice} role="status">{tx("The page no longer shows up in TagWorks search. Its link still works.", "이 페이지는 이제 TagWorks 검색에 나오지 않아요. 링크는 그대로 열려요.")}</p>
+        ) : notice === "search_shown" ? (
+          <p className={styles.notice} role="status">{tx("The page shows up in TagWorks search again.", "이 페이지가 다시 TagWorks 검색에 나와요.")}</p>
         ) : notice === "published" ? (
           <p className={styles.notice} role="status">{tx("The link is live again at the same URL.", "같은 주소로 다시 공개했어요.")}</p>
         ) : null}
@@ -249,6 +257,7 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
                         {statusLabel(page.status, locale, page.unpublished_reason)}
                       </span>
                       <span>{tx(`Created ${date.format(new Date(page.created_at))}`, `${date.format(new Date(page.created_at))} 생성`)}</span>
+                      {published && hiddenFromSearch?.has(page.id) ? <span>{tx("Hidden from search", "검색 제외")}</span> : null}
                     </div>
                     <h2 className={styles.pageTitle}>
                       <Link href={`/hosting/pages/${page.id}/analytics`}>{page.title}</Link>
@@ -299,6 +308,15 @@ export default async function HostingApp({ searchParams }: { searchParams: Searc
                             <input type="hidden" name="pageId" value={page.id} />
                             <input type="hidden" name="live" value="0" />
                             <button className={styles.moreItem} type="submit">{tx("Make private", "비공개로 전환")}</button>
+                          </form>
+                        ) : null}
+                        {published && hiddenFromSearch ? (
+                          <form action={setPageSearchable} className={styles.moreForm}>
+                            <input type="hidden" name="pageId" value={page.id} />
+                            <input type="hidden" name="searchable" value={hiddenFromSearch.has(page.id) ? "1" : "0"} />
+                            <button className={styles.moreItem} type="submit">
+                              {hiddenFromSearch.has(page.id) ? tx("Show in TagWorks search", "TagWorks 검색에 보이기") : tx("Hide from TagWorks search", "TagWorks 검색에서 숨기기")}
+                            </button>
                           </form>
                         ) : null}
                       </div>

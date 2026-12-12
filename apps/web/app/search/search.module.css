@@ -1,0 +1,133 @@
+/* /search: public notes and Hosting pages. */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 8px;
+}
+
+.input {
+  flex: 1 1 320px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: var(--tw-radius-sm);
+  background: #fff;
+  color: var(--tw-ink);
+  font: inherit;
+}
+
+.input:focus { outline: 2px solid var(--tw-accent); outline-offset: 1px; }
+
+.button {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--tw-radius-sm);
+  background: var(--tw-ink);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.option {
+  display: inline-flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  color: var(--tw-text);
+  font-size: 0.92rem;
+}
+
+.hint {
+  margin: 10px 0 0;
+  color: var(--tw-muted);
+  font-size: 0.84rem;
+}
+
+.section { margin-top: 36px; }
+
+.section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--tw-ink);
+  font-size: 1.15rem;
+}
+
+.count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--tw-soft);
+  color: var(--tw-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 16px 18px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+}
+
+.title {
+  color: var(--tw-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.title:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.snippet {
+  display: -webkit-box;
+  margin: 6px 0 8px;
+  overflow: hidden;
+  color: var(--tw-text);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.meta {
+  margin: 8px 0 0;
+  color: var(--tw-muted);
+  font-size: 0.8rem;
+}
+
+.empty,
+.notice {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px dashed var(--tw-line-strong);
+  border-radius: var(--tw-radius);
+  color: var(--tw-text);
+  font-size: 0.92rem;
+}
+
+.notice { border-style: solid; border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
