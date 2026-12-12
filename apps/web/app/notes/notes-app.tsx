@@ -39,6 +39,7 @@ const SERVICE_WORKER_URL = "/notes/sw.js";
 const SYNC_DEBOUNCE_MS = 1500;
 const SYNC_INTERVAL_MS = 60_000;
 const LOGIN_FOR_SYNC = "/account/login?next=%2Fnotes";
+const SIGNUP_FOR_SYNC = "/account/signup?next=%2Fnotes";
 
 function agendaRange(range: AgendaRange, today: string): DateRange | undefined {
   switch (range) {
@@ -940,6 +941,12 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                     <p className={styles.emptyTitle}>{tx("You have no notes yet.", "아직 등록된 메모가 없어요.")}</p>
                     <p>{tx("Write your first note. Add tags like “tomorrow 3pm” or “$12” and it shows up on your agenda or in totals too.", "첫 메모를 등록해 보세요. “내일 3시”, “12,000원” 같은 태그를 붙이면 일정과 금액 합계로도 정리돼요.")}</p>
                     <button type="button" className={styles.primary} onClick={openComposer}>+ {tx("Write your first note", "첫 메모 등록하기")}</button>
+                    {syncPhase === "off" && syncUser === null ? (
+                      <p className={styles.syncHint}>
+                        {tx("Notes stay in this browser.", "메모는 이 브라우저에만 저장돼요.")}{" "}
+                        <a href={SIGNUP_FOR_SYNC}>{tx("Create a free account to sync across devices.", "무료 계정을 만들면 여러 기기에서 동기화돼요.")}</a>
+                      </p>
+                    ) : null}
                   </div>
                 )
               ) : <p className={styles.empty}>{tx("No notes match this search.", "검색에 맞는 메모가 없어요.")}</p>

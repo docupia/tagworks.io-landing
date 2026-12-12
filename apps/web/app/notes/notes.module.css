@@ -640,6 +640,17 @@ button.chipActive:hover {
   margin-top: 6px;
 }
 
+.emptyCard .syncHint {
+  color: var(--tw-muted);
+  font-size: 0.88rem;
+}
+
+.syncHint a {
+  color: var(--tw-accent-dark);
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+
 .footerActions {
   display: flex;
   flex-wrap: wrap;

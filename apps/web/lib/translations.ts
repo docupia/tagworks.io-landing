@@ -563,6 +563,8 @@ const translations: Record<string, Translation> = {
   "You can turn on sync when you are online.": ["オンラインのときに同期をオンにできます。", "Puedes activar la sincronización cuando tengas conexión.", "Du kannst die Synchronisierung aktivieren, wenn du online bist.", "联网后即可开启同步。"],
   "Log in to keep your notes in step across devices.": ["ログインすると、複数の端末でメモをそろえられます。", "Inicia sesión para mantener tus notas al día en todos tus dispositivos.", "Melde dich an, um deine Notizen auf allen Geräten aktuell zu halten.", "登录后可在多台设备间保持笔记一致。"],
   "Log in to sync": ["ログインして同期", "Inicia sesión para sincronizar", "Zum Synchronisieren anmelden", "登录以同步"],
+  "Notes stay in this browser.": ["メモはこのブラウザにだけ保存されます。", "Las notas se guardan solo en este navegador.", "Notizen bleiben nur in diesem Browser.", "笔记只保存在此浏览器中。"],
+  "Create a free account to sync across devices.": ["無料アカウントを作ると、複数の端末で同期できます。", "Crea una cuenta gratis para sincronizarlas entre dispositivos.", "Erstelle ein kostenloses Konto, um sie geräteübergreifend zu synchronisieren.", "创建免费账户即可在多台设备间同步。"],
   "Syncing…": ["同期中…", "Sincronizando…", "Wird synchronisiert…", "正在同步…"],
   "{email} · last synced {time}": ["{email} · 最終同期 {time}", "{email} · última sincronización: {time}", "{email} · zuletzt synchronisiert {time}", "{email} · 上次同步 {time}"],
   "Sync now": ["今すぐ同期", "Sincronizar ahora", "Jetzt synchronisieren", "立即同步"],
