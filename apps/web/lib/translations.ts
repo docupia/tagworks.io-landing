@@ -485,6 +485,11 @@ const translations: Record<string, Translation> = {
   "Affiliate program": ["アフィリエイトプログラム", "Programa de afiliados", "Partnerprogramm", "联盟计划"],
   "Commission": ["報酬の仕組み", "Comisión", "Provision", "佣金结构"],
   "Guides by tool": ["ツール別ガイド", "Guías por herramienta", "Anleitungen nach Tool", "按工具分类的指南"],
+  // My space feed (2026-12-12)
+  "Recent": ["最近のコンテンツ", "Recientes", "Neueste Inhalte", "最近内容"],
+  "Could not load your recent items. Notes on this device are still shown.": ["最近のコンテンツを読み込めませんでした。この端末のメモは表示されます。", "No pudimos cargar tus elementos recientes. Las notas de este dispositivo se siguen mostrando.", "Deine neuesten Inhalte konnten nicht geladen werden. Notizen auf diesem Gerät werden weiterhin angezeigt.", "无法加载最近内容。本设备上的笔记仍会显示。"],
+  "Nothing yet. What you make in Hosting and Notes shows up here, newest first.": ["まだコンテンツがありません。HostingとNotesで作ったものが新しい順にここに集まります。", "Aún no hay nada. Lo que crees en Hosting y Notes aparecerá aquí, lo más reciente primero.", "Noch nichts da. Was du in Hosting und Notes erstellst, erscheint hier – das Neueste zuerst.", "还没有内容。你在 Hosting 和 Notes 中创建的内容会按时间从新到旧显示在这里。"],
+  "Untitled": ["無題", "Sin título", "Ohne Titel", "无标题"],
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

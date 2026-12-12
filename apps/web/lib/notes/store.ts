@@ -94,6 +94,21 @@ export async function loadNotes(): Promise<Note[]> {
   });
 }
 
+/** The most recently edited notes on this device, newest first (reads the updatedAt index backwards). */
+export async function loadRecentNotes(limit: number): Promise<Note[]> {
+  return transact([NOTES], "readonly", (s) => {
+    const found: Note[] = [];
+    const request = s[NOTES].index("updatedAt").openCursor(null, "prev");
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor || found.length >= limit) return;
+      found.push(cursor.value as Note);
+      cursor.continue();
+    };
+    return () => found;
+  });
+}
+
 export async function saveNote(note: Note): Promise<void> {
   await saveNotes([note]);
 }

@@ -11,6 +11,8 @@ import { BETA_PATH, BETA_TESTER_PLAN } from "@/lib/notes/beta";
 import { getBetaApplication } from "@/lib/notes/beta-server";
 import { getNotesSyncSummary } from "@/lib/notes/sync-server";
 import { getWork } from "@/lib/works";
+import { getActivityFeed } from "@/lib/activity-server";
+import { ActivityFeed, type FeedAppStyle } from "@/components/account/activity-feed";
 import styles from "../account.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,11 +31,16 @@ export default async function AccountPage() {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "long" });
 
-  const [loaded, synced, beta] = await Promise.all([
+  const [loaded, synced, beta, feed] = await Promise.all([
     loadEntitlements(user.id).catch(() => null),
     getNotesSyncSummary(user.id).catch(() => null),
     getBetaApplication(user.id).catch(() => null),
+    getActivityFeed(user.id).catch(() => null),
   ]);
+  const feedApps = Object.fromEntries((["hosting", "notes", "bambooecho"] as const).map((slug) => {
+    const work = getWork(slug)!;
+    return [slug, { name: work.name.replace(/^TagWorks /, ""), from: work.art.from, to: work.art.to, mark: work.art.mark }];
+  })) as Record<"hosting" | "notes" | "bambooecho", FeedAppStyle>;
   const hosting = loaded?.entitlements.find((item) => item.app === "hosting");
   const notes = loaded?.entitlements.find((item) => item.app === "notes");
   const hostingPlan = hosting && isPlanId(effectivePlan(hosting)) ? PLANS[effectivePlan(hosting) as keyof typeof PLANS].name : null;
@@ -46,6 +53,12 @@ export default async function AccountPage() {
     <main className={styles.main}>
       <h1>{tx("My space", "내 공간")}</h1>
       <p className={styles.email}>{user.email}</p>
+
+      <section className={styles.section} aria-labelledby="feed-title">
+        <h2 id="feed-title">{tx("Recent", "최근 콘텐츠")}</h2>
+        {!feed ? <p className={styles.error} role="alert">{tx("Could not load your recent items. Notes on this device are still shown.", "최근 콘텐츠를 불러오지 못했어요. 이 기기의 메모는 그대로 보여요.")}</p> : null}
+        <ActivityFeed initial={feed} userId={user.id} locale={locale} apps={feedApps} />
+      </section>
 
       <section className={styles.section} aria-labelledby="apps-title">
         <h2 id="apps-title">{tx("My apps", "내 앱")}</h2>

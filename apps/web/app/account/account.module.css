@@ -191,3 +191,57 @@
 .button:hover {
   border-color: var(--tw-ink);
 }
+
+/* My space feed: newest content from every app (2026-12-12) */
+.feed {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+  list-style: none;
+}
+
+.feed li + li { border-top: 1px solid var(--tw-line); }
+
+.feedItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.feedItem:hover { background: var(--tw-soft); }
+
+.feedBody {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.feedBody strong {
+  overflow: hidden;
+  color: var(--tw-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feedMeta {
+  color: var(--tw-muted);
+  font-size: 0.8rem;
+}
+
+.feedEmpty {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px dashed var(--tw-line-strong);
+  border-radius: var(--tw-radius);
+  color: var(--tw-text);
+  font-size: 0.92rem;
+}
