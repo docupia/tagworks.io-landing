@@ -528,6 +528,9 @@ const translations: Record<string, Translation> = {
   "Hosting pages": ["Hostingページ", "Páginas de Hosting", "Hosting-Seiten", "Hosting 页面"],
   "No pages match “{term}”.": ["「{term}」に一致するページはありません。", "Ninguna página coincide con «{term}».", "Keine Seiten passen zu „{term}“.", "没有与“{term}”匹配的页面。"],
   "No pages yet.": ["まだページはありません。", "Aún no hay páginas.", "Noch keine Seiten.", "还没有页面。"],
+  "Search public notes and pages": ["公開メモとページを検索", "Buscar notas y páginas públicas", "Öffentliche Notizen und Seiten durchsuchen", "搜索公开笔记和页面"],
+  "Search public notes and pages: #tag or a title": ["公開メモ・ページを検索：#タグまたはタイトル", "Busca notas y páginas públicas: #etiqueta o un título", "Öffentliche Notizen und Seiten suchen: #Tag oder Titel", "搜索公开笔记和页面：#标签或标题"],
+  "#tag or a title": ["#タグまたはタイトルで検索", "#etiqueta o un título", "#Tag oder ein Titel", "按 #标签或标题搜索"],
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

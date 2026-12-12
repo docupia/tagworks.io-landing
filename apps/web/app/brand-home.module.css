@@ -392,7 +392,7 @@
 
 .first {
   border-top: 0;
-  padding-top: 40px;
+  padding-top: 28px;
 }
 
 .srOnly {
@@ -413,25 +413,25 @@
   list-style: none;
 }
 
+/* Icon-sized art on the left (2026-12-12: a quarter of the earlier width). */
 .project {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 24px;
   border: 1px solid var(--tw-line);
   border-radius: var(--tw-radius);
   background: #fff;
 }
 
-@media (min-width: 800px) {
-  .project {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-}
-
 .projectArt {
   display: grid;
-  min-height: 180px;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
   place-items: center;
+  border-radius: 22px;
   background: linear-gradient(135deg, var(--art-from), var(--art-to));
   color: rgba(255, 255, 255, 0.92);
   text-decoration: none;
@@ -439,9 +439,16 @@
 
 .projectArt span {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: clamp(2.6rem, 7vw, 4rem);
+  font-size: 2rem;
   font-weight: 800;
   letter-spacing: -0.04em;
+}
+
+@media (max-width: 560px) {
+  /* Phones: the icon sits above the text so the text keeps the full width. */
+  .project { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; }
+  .projectArt { width: 56px; height: 56px; border-radius: 14px; }
+  .projectArt span { font-size: 1.3rem; }
 }
 
 .projectArt img {
@@ -452,9 +459,42 @@
 
 .projectBody {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 12px;
-  padding: 24px;
+}
+
+/* Home: search box at the very top, sending to /search */
+.homeSearch {
+  display: flex;
+  gap: 10px;
+  padding-top: 28px;
+}
+
+.homeSearch input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-ink);
+  font: inherit;
+}
+
+.homeSearch input:focus { outline: 2px solid var(--tw-accent); outline-offset: 1px; }
+
+.homeSearch button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tw-ink);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
 }
 
 .projectMeta {

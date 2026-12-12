@@ -62,6 +62,12 @@ export default async function BrandHomePage({ searchParams }: {
     <div className={styles.page}>
       <main id="main">
         <h1 className={styles.srOnly}>{tx("TagWorks: latest writing and apps", "TagWorks: 최신 글과 앱")}</h1>
+        <form className={`${styles.inner} ${styles.homeSearch}`} action="/search" method="get" role="search">
+          <label className={styles.srOnly} htmlFor="home-search">{tx("Search public notes and pages", "공개 메모와 페이지 검색")}</label>
+          <input id="home-search" type="search" name="q" maxLength={100} autoComplete="off"
+            placeholder={tx("#tag or a title", "#태그 또는 제목으로 검색")} />
+          <button type="submit">{tx("Search", "검색")}</button>
+        </form>
         <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="projects-title">
           <SectionHeader id="projects-title" title={tx("Projects", "프로젝트")}
             lead={tx("What I'm building and running now, one project at a time.", "지금 만들고 운영하는 것들이에요. 프로젝트마다 바로 써 보고, 관련 글도 읽어 보세요.")}
