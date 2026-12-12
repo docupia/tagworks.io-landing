@@ -231,25 +231,32 @@
   color: var(--tw-accent-dark);
 }
 
-.detailArt {
-  display: grid;
-  width: min(100%, 720px);
-  aspect-ratio: 16 / 6;
-  margin: 24px 0 0;
-  place-items: center;
-  border-radius: var(--tw-radius);
-  background: linear-gradient(135deg, var(--art-from), var(--art-to));
-  color: rgba(255, 255, 255, 0.92);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 3rem;
-  font-weight: 800;
+/* App icon at app-icon size, left of the page title (/labs/hosting, /labs/notes…). */
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.detailImage {
-  display: block;
-  width: min(100%, 720px);
-  margin: 24px 0 0;
-  border-radius: var(--tw-radius);
+.titleIcon {
+  display: grid;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--art-from), var(--art-to));
+  color: rgba(255, 255, 255, 0.95);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .titleRow { gap: 12px; }
+  .titleIcon { width: 44px; height: 44px; border-radius: 12px; font-size: 1rem; }
 }
 
 /* /labs/hosting: jump links to the Hosting sections further down */
