@@ -1,6 +1,6 @@
 // What's on the shelf: the works shown at /labs and /labs/[slug] (and on the home page).
 // Copy is [English, Korean]; other languages come from lib/translations.ts like every tx() string.
-// When you add a work, add /labs/<slug> to app/sitemap.xml (tests/works.test.ts checks this).
+// When you add a work, run `npm run sitemap` to add /labs/<slug> to app/sitemap.xml (tests check this).
 // Works stay in code, not the database (brand decision 2026-12-10); the fields match what a
 // future works table would hold, so moving them later is a copy.
 

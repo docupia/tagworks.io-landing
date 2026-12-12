@@ -2,122 +2,78 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://tagworks.io/</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/hosting</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/notes</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://tagworks.io/labs/bambooecho</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/notes/beta</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/consulting</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/subscribe</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/hosting</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://tagworks.io/notes</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://tagworks.io/bambooecho</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/blog</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/blog/bamboo-echo-plan</loc>
     <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/labs/bambooecho</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/bambooecho</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://tagworks.io/blog/tagworks-notes-guide</loc>
     <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/blog/publish-claude-artifacts</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://tagworks.io/blog/host-chatgpt-html</loc>
     <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/blog/share-gemini-canvas-page</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://tagworks.io/blog/publish-html-from-claude-code-and-cursor</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://tagworks.io/blog/lovable-v0-page-to-link</loc>
     <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tagworks.io/hosting/affiliates</loc>
+    <loc>https://tagworks.io/blog/publish-claude-artifacts</loc>
     <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://tagworks.io/blog/publish-html-from-claude-code-and-cursor</loc>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://tagworks.io/blog/share-gemini-canvas-page</loc>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://tagworks.io/consulting</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://tagworks.io/hosting/contact</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://tagworks.io/subscribe</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>

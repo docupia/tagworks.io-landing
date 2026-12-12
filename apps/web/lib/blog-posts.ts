@@ -4,7 +4,7 @@ import type { WorkSlug } from "./works";
  * Blog posts shown at /blog and /blog/[slug]: hosting guides (English, for
  * search) and stories about what I build (any language).
  * The article body is trusted HTML written by TagWorks (not user input).
- * When you publish a post, also add its URL to app/sitemap.xml (tests/blog.test.ts checks this).
+ * When you publish a post, run `npm run sitemap` to add it to app/sitemap.xml (tests/blog.test.ts checks this).
  *
  * Drafts (draft: true) are left out of every list, the sitemap and search
  * engines; only the site's super admin (and local development) can open them.
@@ -285,7 +285,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   {
     // Draft (first post of the personal brand, brand decision 2026-12-10). Written by Claude from the
     // decision document only; fill the ✍️ parts in your own words and check the career facts.
-    // To publish: remove draft, set published/updated to the day, add the URL to app/sitemap.xml.
+    // To publish: remove draft, set published/updated to the day, run `npm run sitemap`.
     slug: "tagworks-personal-brand",
     kind: "essay",
     lang: "ko",
@@ -339,7 +339,7 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
   },
   {
     // Draft: written by Claude from how Notes was actually built. Fill in the ✍️ parts in your own words,
-    // set published/updated to the publishing day, remove draft, and add the URL to app/sitemap.xml.
+    // set published/updated to the publishing day, remove draft, and run `npm run sitemap`.
     slug: "making-tagworks-notes",
     kind: "story",
     lang: "ko",
