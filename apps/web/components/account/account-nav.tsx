@@ -32,15 +32,34 @@ export function AccountNav({ apps, labels, isAdmin, signedIn }: { apps: NavApp[]
   useEffect(() => {
     let saved: string | null = null;
     try { saved = window.localStorage.getItem(STORAGE_KEY); } catch { /* storage may be blocked */ }
-    if (saved === "collapsed" || saved === "open") setCollapsed(saved === "collapsed");
-    else setCollapsed(window.matchMedia("(max-width: 800px)").matches);
+    const folded = saved === "collapsed" || saved === "open" ? saved === "collapsed" : window.matchMedia("(max-width: 800px)").matches;
+    setCollapsed(folded);
+    // On the folded rail Settings is a floating panel: open it only when asked.
+    if (folded) setMenuOpen(false);
   }, []);
+
+  // Folded rail: the Settings panel closes on a click outside it or on Escape.
+  useEffect(() => {
+    if (!collapsed || !menuOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [collapsed, menuOpen]);
 
   const toggle = () => {
     setCollapsed((value) => {
       try { window.localStorage.setItem(STORAGE_KEY, value ? "open" : "collapsed"); } catch { /* ignore */ }
       return !value;
     });
+    // Folding turns the open list into a floating panel; close it so it does not pop out.
+    if (!collapsed) setMenuOpen(false);
   };
 
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
@@ -89,7 +108,8 @@ export function AccountNav({ apps, labels, isAdmin, signedIn }: { apps: NavApp[]
               <ul className={styles.menu} id="account-settings-menu">
                 {settingsLinks.map((link) => (
                   <li key={link.href}>
-                    <Link prefetch={false} href={link.href} aria-current={current(link.href)} title={link.label}>
+                    <Link prefetch={false} href={link.href} aria-current={current(link.href)} title={link.label}
+                      onClick={() => { if (collapsed) setMenuOpen(false); }}>
                       <span className={styles.menuDot} aria-hidden="true" />
                       <span className={styles.text}>{link.label}</span>
                     </Link>
