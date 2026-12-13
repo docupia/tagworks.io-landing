@@ -169,3 +169,28 @@
 .table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .table a { color: var(--tw-accent-dark); font-weight: 750; }
+
+/* Settings check */
+.checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius-sm);
+  font-size: 0.9rem;
+}
+
+.checks li > span { font-weight: 800; color: #047857; }
+.checks li[data-ok="false"] { border-color: #fecaca; background: #fef2f2; }
+.checks li[data-ok="false"] > span { color: #b91c1c; }
+.checks li div { display: grid; gap: 2px; min-width: 0; }
+.checks code { color: var(--tw-text); font-size: 0.8rem; overflow-wrap: anywhere; }

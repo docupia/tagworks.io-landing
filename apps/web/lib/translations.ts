@@ -531,6 +531,15 @@ const translations: Record<string, Translation> = {
   "Search public notes and pages": ["公開メモとページを検索", "Buscar notas y páginas públicas", "Öffentliche Notizen und Seiten durchsuchen", "搜索公开笔记和页面"],
   "Search public notes and pages: #tag or a title": ["公開メモ・ページを検索：#タグまたはタイトル", "Busca notas y páginas públicas: #etiqueta o un título", "Öffentliche Notizen und Seiten suchen: #Tag oder Titel", "搜索公开笔记和页面：#标签或标题"],
   "#tag or a title": ["#タグまたはタイトルで検索", "#etiqueta o un título", "#Tag oder ein Titel", "按 #标签或标题搜索"],
+  // Admin settings check (2026-12-13)
+  "Settings check": ["設定チェック", "Revisión de ajustes", "Einstellungen prüfen", "设置检查"],
+  "Missing: {names}": ["未設定: {names}", "Falta: {names}", "Fehlt: {names}", "缺少：{names}"],
+  "(not set)": ["(未設定)", "(sin definir)", "(nicht gesetzt)", "（未设置）"],
+  "Set missing values in Vercel → Settings → Environment Variables (Production), then redeploy.": ["未設定の値はVercel → Settings → Environment Variables(Production)に追加して再デプロイしてください。", "Añade los valores que faltan en Vercel → Settings → Environment Variables (Production) y vuelve a desplegar.", "Fehlende Werte in Vercel → Settings → Environment Variables (Production) eintragen und neu deployen.", "请在 Vercel → Settings → Environment Variables（Production）中填入缺少的值，然后重新部署。"],
+  "Scheduled jobs: Notes reminders every minute, daily plan and usage checks": ["予約ジョブ：1分ごとのメモ通知、毎日のプラン・使用量チェック", "Tareas programadas: avisos de Notes cada minuto, revisión diaria de planes y uso", "Geplante Jobs: Notes-Erinnerungen jede Minute, tägliche Tarif- und Nutzungsprüfung", "定时任务：每分钟的笔记提醒、每日方案与用量检查"],
+  "Notes reminder notifications": ["メモの予定通知", "Avisos de recordatorio de Notes", "Notes-Erinnerungsbenachrichtigungen", "笔记日程提醒通知"],
+  "Emails: newsletter confirmation, consulting and beta notices, plan reminders": ["メール：購読確認、相談・ベータ通知、プラン変更案内", "Correos: confirmación del boletín, avisos de consultoría y beta, recordatorios de plan", "E-Mails: Newsletter-Bestätigung, Beratungs- und Beta-Hinweise, Tarif-Erinnerungen", "邮件：订阅确认、咨询与测试通知、方案变更提醒"],
+  "PayPal checkout for Starter and Pro": ["Starter・ProのPayPal決済", "Pago con PayPal de Starter y Pro", "PayPal-Zahlung für Starter und Pro", "Starter 和 Pro 的 PayPal 付款"],
   // Notes: settings panel and empty state (2026-12)
   "Settings": ["設定", "Ajustes", "Einstellungen", "设置"],
   "Settings (sync needs attention)": ["設定（同期の確認が必要）", "Ajustes (la sincronización necesita atención)", "Einstellungen (Synchronisierung braucht Aufmerksamkeit)", "设置（同步需要处理）"],

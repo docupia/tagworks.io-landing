@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { configChecks, publicAddresses } from "@/lib/config-check";
 import { notFound } from "next/navigation";
 import { getAccountPlan } from "@/lib/account-plan";
 import { getSuperAdmin, INQUIRY_STATUSES, type InquiryStatus } from "@/lib/admin";
@@ -193,6 +194,28 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 </div>
               ) : <p className={styles.error}>{tx("We could not load visitor counts. Please try again shortly.", "방문자 수를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")}</p>}
               <p className={styles.muted}>{tx("Unique visitors, counted once per browser (Korea time). Signed-in app screens are not counted.", "브라우저 기준 순방문자 수예요(한국 시간 기준). 로그인 후 앱 화면은 세지 않아요.")}</p>
+            </section>
+            {/* Production settings (2026-12-13): which features are missing an environment variable. */}
+            <section className={styles.panel} aria-labelledby="config-title">
+              <h2 id="config-title">{tx("Settings check", "설정 점검")}</h2>
+              <ul className={styles.checks}>
+                {configChecks().map((item) => (
+                  <li key={item.id} data-ok={item.ok}>
+                    <span aria-hidden="true">{item.ok ? "✓" : "✗"}</span>
+                    <div>
+                      <strong>{tx(...item.feature)}</strong>
+                      {item.ok ? null : <code>{fill(tx("Missing: {names}", "없음: {names}"), { names: item.missing.join(", ") })}</code>}
+                    </div>
+                  </li>
+                ))}
+                {publicAddresses().map((item) => (
+                  <li key={item.name} data-ok={item.ok}>
+                    <span aria-hidden="true">{item.ok ? "✓" : "✗"}</span>
+                    <div><strong>{item.name}</strong><code>{item.value || tx("(not set)", "(설정 안 됨)")}</code></div>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles.muted}>{tx("Set missing values in Vercel → Settings → Environment Variables (Production), then redeploy.", "빠진 값은 Vercel → Settings → Environment Variables(Production)에 넣고 다시 배포하세요.")}</p>
             </section>
             <section className={styles.panel} aria-labelledby="todo-title">
               <h2 id="todo-title">{tx("Waiting for you", "확인할 것")}</h2>
