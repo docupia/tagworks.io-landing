@@ -30,6 +30,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   if (data.user) redirect(next);
 
   const plan = next === "/hosting/billing" && (params.plan === "starter" || params.plan === "pro") ? params.plan : null;
+  // The home footer's shared "Create an account" link carries next=/account: that visitor may want
+  // any TagWorks app, so the intro names the account and its apps instead of the hosting pitch.
+  const general = next === "/account";
   const loginHref = next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
 
   return (
@@ -38,13 +41,22 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         <p className={`${styles.eyebrow} ${styles.hideOnCompact}`}>{tx("Create account", "계정 만들기")}</p>
         {/* On short mobile screens the intro collapses to one title line plus the free note,
             so the email fields and the "Create free account" button stay within the first screen. */}
-        <h1 className={styles.title}>
-          <span className={plan ? undefined : styles.hideOnCompact}>{tx("Ready to publish your first page?", "첫 페이지를 올려볼까요?")}</span>
-          {plan ? null : <span className={styles.showOnCompact}>{tx("Create your free account", "무료 계정 만들기")}</span>}
-        </h1>
-        <p className={`${styles.description} ${styles.hideOnCompact}`}>{tx("Create an account, upload HTML, and get a permanent link right away.", "계정을 만들고 HTML을 업로드하면 바로 고정 링크가 생깁니다.")}</p>
-        {plan ? null : (
-          <p className={styles.freeNote}>{tx("Publish your first page free. No card required.", "첫 페이지는 무료로 발행할 수 있어요. 카드 등록도 필요 없어요.")}</p>
+        {general ? (
+          <>
+            <h1 className={styles.title}>{tx("Create your TagWorks account", "TagWorks 계정 만들기")}</h1>
+            <p className={styles.freeNote}>{tx("One free account for TagWorks Hosting and TagWorks Notes.", "무료 계정 하나로 TagWorks Hosting과 TagWorks Notes를 함께 쓸 수 있어요.")}</p>
+          </>
+        ) : (
+          <>
+            <h1 className={styles.title}>
+              <span className={plan ? undefined : styles.hideOnCompact}>{tx("Ready to publish your first page?", "첫 페이지를 올려볼까요?")}</span>
+              {plan ? null : <span className={styles.showOnCompact}>{tx("Create your free account", "무료 계정 만들기")}</span>}
+            </h1>
+            <p className={`${styles.description} ${styles.hideOnCompact}`}>{tx("Create an account, upload HTML, and get a permanent link right away.", "계정을 만들고 HTML을 업로드하면 바로 고정 링크가 생깁니다.")}</p>
+            {plan ? null : (
+              <p className={styles.freeNote}>{tx("Publish your first page free. No card required.", "첫 페이지는 무료로 발행할 수 있어요. 카드 등록도 필요 없어요.")}</p>
+            )}
+          </>
         )}
         {plan ? (
           <p className={styles.notice}>

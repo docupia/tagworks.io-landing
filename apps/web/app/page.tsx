@@ -179,7 +179,7 @@ export default async function BrandHomePage({ searchParams }: {
                 : (
                   <>
                     <li><Link prefetch={false} href="/account/login?next=%2Faccount">{tx("Log in", "로그인")}</Link></li>
-                    <li><Link prefetch={false} href="/account/signup">{tx("Create an account", "계정 만들기")}</Link></li>
+                    <li><Link prefetch={false} href="/account/signup?next=%2Faccount">{tx("Create an account", "계정 만들기")}</Link></li>
                   </>
                 )}
             </ul>
