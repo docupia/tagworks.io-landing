@@ -11,6 +11,10 @@ Disallow: /account/settings
 Disallow: /account/purchases
 Disallow: /admin
 Disallow: /api/
+# Filtered lists and search results: endless query combinations, nothing new to index.
+Disallow: /blog?
+Disallow: /labs?
+Disallow: /search
 Disallow: /subscribe/confirm
 Disallow: /subscribe/unsubscribe
 

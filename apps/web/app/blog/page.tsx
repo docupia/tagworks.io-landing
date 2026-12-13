@@ -25,7 +25,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     description: BLOG_INDEX.description,
     alternates: { canonical: blogUrl() },
     // Filtered views are near-duplicates of /blog: keep them out of search results.
-    robots: filtered ? { index: false, follow: true } : { index: true, follow: true },
+    // Filtered lists combine tags, so their links form endless combinations for crawlers
+    // (ClaudeBot sent ~470K such requests in 12h on 2026-12-13): neither index nor follow them.
+    robots: filtered ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: { type: "website", siteName: "TagWorks", url: blogUrl(), title: BLOG_INDEX.title, description: BLOG_INDEX.description },
     twitter: { card: "summary_large_image", title: BLOG_INDEX.title, description: BLOG_INDEX.description },
   };
@@ -67,7 +69,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
                 }
                 return (
                   <Link prefetch={false} key={pillar.id} className={chip(active)} aria-current={active ? "true" : undefined}
-                    href={blogFilterHref(active ? toggleQueryToken(query, token) : token)}>
+                    rel="nofollow" href={blogFilterHref(active ? toggleQueryToken(query, token) : token)}>
                     {tx(...pillar.name)} <span className={styles.chipCount}>{count}</span>
                   </Link>
                 );
@@ -79,7 +81,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
                 const active = hasQueryToken(query, tag.token);
                 return (
                   <Link prefetch={false} key={tag.key} className={chip(active)} aria-current={active ? "true" : undefined}
-                    href={blogFilterHref(toggleQueryToken(query, tag.token))}>
+                    rel="nofollow" href={blogFilterHref(toggleQueryToken(query, tag.token))}>
                     <span>#{tag.label}</span> <span className={styles.chipCount}>{tag.count}</span>
                   </Link>
                 );
@@ -91,7 +93,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
                 const active = hasQueryToken(query, month.token);
                 return (
                   <Link prefetch={false} key={month.month} className={chip(active)} aria-current={active ? "true" : undefined}
-                    href={blogFilterHref(toggleQueryToken(query, month.token))}>
+                    rel="nofollow" href={blogFilterHref(toggleQueryToken(query, month.token))}>
                     <time dateTime={month.month}>{month.month}</time> <span className={styles.chipCount}>{month.count}</span>
                   </Link>
                 );
