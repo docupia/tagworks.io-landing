@@ -6,7 +6,7 @@
 
 import { tagKey } from "./blog-pillars";
 
-export type WorkSlug = "hosting" | "notes" | "bambooecho";
+export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook";
 type Copy = [english: string, korean: string];
 
 /** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
@@ -145,6 +145,33 @@ export const WORKS: Work[] = [
       ["Reading needs no account.", "읽기는 로그인 없이 돼요."],
     ],
     open: ["Open Bamboo Echo", "Bamboo Echo 열기"],
+  },
+  {
+    // MVP since 2026-12-15: the month's misc budget is booked as spent up front, and a bank
+    // check shows what is really left of it. The book is kept on the device.
+    slug: "accountbook",
+    name: "TagWorks Account Book",
+    href: "/accountbook",
+    status: "beta",
+    kind: "app",
+    tags: ["만들기", "가계부", "돈관리"],
+    art: { from: "#b45309", to: "#ca8a04", mark: "₩" },
+    started: "2026-12",
+    summary: [
+      "A household account book that doesn't need every purchase: the month's misc budget is set aside as spent, and a quick bank check shows what's really left.",
+      "모든 지출을 적지 않아도 되는 가계부. 매달 잡비 예산을 미리 지출로 빼 두고, 통장 잔고와 맞춰 보면 잡비가 실제로 얼마나 남았는지 보여 줘요.",
+    ],
+    why: [
+      "Every account book I tried broke down the same way: the small purchases never all got written down, and the book never matched the bank. So this one admits it from the start. Small spending goes into one misc envelope that is counted as spent on the 1st, and the gap with the bank tells you how the envelope really did.",
+      "써 본 가계부는 늘 같은 데서 무너졌어요. 소소한 지출을 다 적지 못하고, 장부는 통장과 끝내 맞지 않았죠. 그래서 이 가계부는 처음부터 그걸 인정해요. 자잘한 지출은 매달 1일에 미리 빠지는 잡비 봉투 하나로 묶고, 통장과의 차이로 봉투가 실제로 어땠는지 알려 줘요.",
+    ],
+    features: [
+      ["Set a monthly misc budget once; it's booked as spent on the 1st of every month.", "매달 잡비 예산을 한 번 정하면 매월 1일에 미리 지출로 잡혀요."],
+      ["Record only the bigger income and spending. Logging misc purchases is optional and only shrinks the envelope.", "큰 수입과 지출만 적으면 돼요. 잡비 사용은 적어도 되고 안 적어도 되며, 적으면 봉투만 줄어요."],
+      ["Type in your bank balance: the gap is the misc money really left, and one tap sets the book to the bank.", "통장 잔고를 넣으면 그 차이가 실제로 남은 잡비예요. 버튼 하나로 장부를 통장에 맞출 수 있어요."],
+      ["No account needed. The book stays on your device, with a backup file to export.", "계정 없이 써요. 가계부는 기기에 저장되고, 백업 파일로 내보낼 수 있어요."],
+    ],
+    open: ["Open Account Book", "가계부 열기"],
   },
 ];
 

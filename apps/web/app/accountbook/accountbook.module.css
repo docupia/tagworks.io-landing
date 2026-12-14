@@ -1,0 +1,360 @@
+/* Account Book: cards on the app's soft background, in the bar's width. */
+.mark {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  margin-right: 2px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #b45309, #ca8a04);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.main {
+  display: grid;
+  gap: 14px;
+  width: min(720px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 18px 0 72px;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.muted,
+.empty {
+  margin: 0;
+  color: var(--tw-muted);
+  font-size: 0.9rem;
+}
+
+.empty { padding: 12px 0 4px; text-align: center; }
+
+.note {
+  margin: 0;
+  color: var(--tw-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Book balance */
+.hero {
+  padding: 22px 20px 18px;
+  border-radius: var(--tw-radius);
+  background: linear-gradient(135deg, #78350f, #b45309);
+  color: #fff;
+}
+
+.heroLabel { margin: 0; font-size: 0.85rem; opacity: 0.85; }
+
+.heroValue {
+  margin: 4px 0 6px;
+  font-size: clamp(1.9rem, 6vw, 2.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.heroValue[data-negative="true"] { color: #fecaca; }
+
+.heroHint { margin: 0; font-size: 0.8rem; opacity: 0.8; }
+
+/* Figures in three columns */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.figures > div {
+  padding: 8px 10px;
+  border-radius: var(--tw-radius-sm);
+  background: var(--tw-soft);
+}
+
+.figures dt { color: var(--tw-muted); font-size: 0.75rem; }
+
+.figures dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.figures dd[data-negative="true"],
+.minus { color: #b91c1c; }
+
+.plus { color: #047857; }
+
+/* Misc envelope */
+.meter {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fef3c7;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #d97706;
+  transition: width 0.3s ease;
+}
+
+.meter[data-state="tight"] > span { background: #ea580c; }
+.meter[data-state="empty"] > span,
+.meter[data-state="over"] > span { background: #dc2626; }
+
+.state { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.state[data-state="tight"] { color: #c2410c; }
+.state[data-state="empty"],
+.state[data-state="over"] { color: #b91c1c; }
+.state[data-state="ok"],
+.state[data-state="fresh"] { color: #047857; }
+
+/* Forms */
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field small { color: var(--tw-muted); font-weight: 400; }
+
+.input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: var(--tw-radius-sm);
+  background: #fff;
+  color: var(--tw-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus { outline: 2px solid #d97706; outline-offset: 1px; border-color: transparent; }
+
+.button,
+.ghost,
+.danger {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button { background: #b45309; color: #fff; }
+.button:hover { background: #92400e; }
+
+.ghost {
+  border-color: var(--tw-line-strong);
+  background: #fff;
+  color: var(--tw-ink);
+}
+
+.ghost:hover { background: var(--tw-soft); }
+
+.danger { border-color: #fecaca; background: #fff; color: #b91c1c; }
+.danger:hover { background: #fef2f2; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.error { margin: 0; color: #b91c1c; font-size: 0.85rem; }
+
+.setupTitle { margin: 0; font-size: 1.2rem; }
+.setupBody { margin: 0 0 6px; color: #475569; font-size: 0.92rem; line-height: 1.65; }
+
+/* Composer */
+.composer { border-color: #fcd34d; box-shadow: 0 10px 30px rgba(180, 83, 9, 0.08); }
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--tw-soft);
+}
+
+.kindButton {
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tw-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kindButton[aria-checked="true"] { background: #fff; color: var(--tw-ink); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+.kindButton[aria-checked="true"][data-kind="income"] { color: #047857; }
+.kindButton[aria-checked="true"][data-kind="expense"] { color: #b91c1c; }
+.kindButton[aria-checked="true"][data-kind="miscUse"] { color: #b45309; }
+
+.composerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* Bank check */
+.checkForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.checkForm .button { min-height: 42px; }
+
+.result { display: grid; gap: 10px; padding-top: 4px; }
+
+/* Month list */
+.monthNav {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  text-align: center;
+}
+
+.navButton {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tw-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.navButton:disabled { opacity: 0.35; cursor: default; }
+
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--tw-line);
+}
+
+.kind {
+  min-width: 64px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--tw-soft);
+  color: var(--tw-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kind[data-kind="income"] { background: #ecfdf5; color: #047857; }
+.kind[data-kind="expense"] { background: #fef2f2; color: #b91c1c; }
+.kind[data-kind="misc"] { background: #fef3c7; color: #92400e; }
+.kind[data-kind="miscUse"] { background: #fffbeb; color: #b45309; }
+.kind[data-kind="adjust"] { background: #eff6ff; color: #1d4ed8; }
+
+.rowMain { display: grid; min-width: 0; }
+
+.memo { overflow: hidden; font-size: 0.92rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+.day { color: var(--tw-muted); font-size: 0.75rem; }
+
+.amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amount[data-kind="income"] { color: #047857; }
+.amount[data-kind="expense"],
+.amount[data-kind="misc"] { color: #b91c1c; }
+.amount[data-kind="miscUse"] { color: var(--tw-muted); font-weight: 500; }
+.amount[data-kind="adjust"] { color: #1d4ed8; }
+
+.remove {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tw-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.remove:hover { background: #fef2f2; color: #b91c1c; }
+
+/* Settings */
+.settingsBody { display: grid; gap: 18px; }
+.settingsForm { display: grid; gap: 12px; }
+.settingsGroup { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--tw-line); }
+.settingsGroup h3 { margin: 0; font-size: 0.95rem; }
+.settingsGroup .actions { justify-content: flex-start; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.88rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 560px) {
+  .card { padding: 16px; }
+  .figures { gap: 6px; }
+  .figures > div { padding: 6px 8px; }
+  .figures dt { font-size: 0.7rem; }
+  .figures dd { font-size: 0.8rem; letter-spacing: -0.02em; }
+  .composerGrid { grid-template-columns: 1fr; }
+  .row { gap: 8px; }
+  .kind { min-width: 0; padding: 3px 6px; font-size: 0.68rem; }
+}

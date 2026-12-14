@@ -67,11 +67,11 @@ test("works are listed newest first; the same month goes by the order added", ()
     { ...WORKS[0], slug: "notes", started: "2026-06" },
   ]);
   assert.deepEqual(sorted.map((work) => work.slug), ["notes", "hosting"]);
-  assert.deepEqual(sortWorks().map((work) => work.slug), ["bambooecho", "notes", "hosting"]);
+  assert.deepEqual(sortWorks().map((work) => work.slug), ["accountbook", "bambooecho", "notes", "hosting"]);
 });
 
 test("works filter by kind and by tag (tag spelling doesn't matter)", () => {
-  assert.deepEqual(filterWorks(WORKS, { kind: "app" }).map((work) => work.slug), ["notes", "bambooecho"]);
+  assert.deepEqual(filterWorks(WORKS, { kind: "app" }).map((work) => work.slug), ["notes", "bambooecho", "accountbook"]);
   assert.deepEqual(filterWorks(WORKS, { tag: "mcp" }).map((work) => work.slug), ["hosting"]);
   assert.equal(filterWorks(WORKS, { kind: "nonsense" }).length, WORKS.length);
   assert.deepEqual(filterWorks(WORKS, { kind: "game" }), []);
@@ -98,5 +98,5 @@ test("each project's home post is published, and projects run in start order", a
   for (const work of WORKS) {
     if (work.homePost) assert.ok(BLOG_POSTS.some((post) => post.slug === work.homePost), `${work.slug}: ${work.homePost} is not published`);
   }
-  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes", "bambooecho"]);
+  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes", "bambooecho", "accountbook"]);
 });
