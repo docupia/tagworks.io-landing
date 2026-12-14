@@ -735,27 +735,28 @@ button.chipActive:hover {
   }
 }
 
-/* Small phones (≤ 360px): tighter header so the tabs and "+" stay on one line. */
-@media (max-width: 360px) {
-  .tabs button {
-    padding: 6px 10px;
-  }
-}
-
-/* Toolbar: components/app/app-bar.module.css. Notes only adds this:
-   on very small phones the title gives way so Notes/Agenda, + and Settings stay on one line. */
+/* Toolbar: components/app/app-bar.module.css. Notes only adds this: with four views
+   (Notes, Agenda, People, Places), phones put the view tabs on their own full-width row
+   under the title, + and Settings. */
 .title {
   min-width: 0;
 }
 
-@media (max-width: 380px) {
-  .title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+@media (max-width: 560px) {
+  .notesBar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .notesBar .tabs {
+    display: flex;
+    order: 3;
+    width: 100%;
+  }
+
+  .notesBar .tabs button {
+    flex: 1;
+    padding: 6px 4px;
   }
 }
 
@@ -769,3 +770,107 @@ button.chipActive:hover {
   font-size: 0.72rem;
   font-weight: 700;
 }
+
+/* People and places (2026-12-14): quick buttons in the composer and the two views. */
+.quickTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: -4px;
+}
+
+.quickTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px dashed var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.quickTag:hover { border-style: solid; }
+.quickPerson span { color: #7c3aed; font-weight: 800; }
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions .chip { cursor: pointer; }
+
+.directoryHint {
+  margin: 0 0 12px;
+  color: var(--tw-muted);
+  font-size: 0.86rem;
+}
+
+.directory {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directoryEntry {
+  padding: 12px 14px;
+  border: 1px solid var(--tw-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.directoryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.directoryAll { margin-left: auto; }
+
+.directoryNotes {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directoryNote {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tw-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.directoryNote:hover { background: var(--surface-muted); }
+
+.directoryNote span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directoryNote time { flex: none; }

@@ -17,6 +17,7 @@ import { deleteNote, getSyncState, isStorageAvailable, loadNotes, requestPersist
 import { disableSync, enableSync, fetchSyncUser, runSync, switchAccount, type SyncUser } from "@/lib/notes/sync-client";
 import { SYNC_NOTE_LIMITS } from "@/lib/notes/sync";
 import { listPublicNotes, publishNote, unpublishNote } from "@/lib/notes/public-client";
+import { buildDirectory, directorySuggestions, PERSON_START, PLACE_START, typedDirectoryName, type DirectoryEntry } from "@/lib/notes/directory";
 import { publicNotePath } from "@/lib/notes/public";
 import { deviceTimeZone, formatDateTag, formatDay, formatTime, noteTitle, relativeDay } from "@/lib/notes/format";
 import {
@@ -28,7 +29,7 @@ import { GearIcon } from "@/components/app/app-frame";
 import bar from "@/components/app/app-bar.module.css";
 import styles from "./notes.module.css";
 
-type View = "notes" | "agenda";
+type View = "notes" | "agenda" | "people" | "places";
 type AgendaRange = "upcoming" | "week" | "month" | "all";
 type Status = "loading" | "ready" | "unavailable";
 type Toast = { message: string; undo?: Note };
@@ -93,6 +94,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
+  const tagInputRef = useRef<HTMLInputElement>(null);
   const askedPersistence = useRef(false);
 
   const context = useMemo(() => ({ today: today ?? "1970-01-01" }), [today]);
@@ -369,6 +371,15 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     return findInlineTags(body, context).map((item) => item.tag).filter((tag) => !seen.has(tag.key) && seen.add(tag.key));
   }, [body, tags, context, today]);
   const totals = useMemo(() => sumAmounts(filtered), [filtered]);
+  // People (@민수) and places (📍강남역) across all notes, most recently used first.
+  const people = useMemo(() => buildDirectory(notes, "person"), [notes]);
+  const places = useMemo(() => buildDirectory(notes, "place"), [notes]);
+  // While typing "@…" or "📍…" in the tag box: names already used in other notes.
+  const typedName = typedDirectoryName(tagInput);
+  const suggestions = useMemo(() => {
+    if (!typedName) return [];
+    return directorySuggestions(typedName.kind === "person" ? people : places, typedName.text, new Set(tags));
+  }, [typedName?.kind, typedName?.text, people, places, tags]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dayLabel = useCallback((date: string) => {
     if (!today) return date;
@@ -398,6 +409,27 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       setTagNotice(fill(tx("You can add up to {count} tags.", "태그는 {count}개까지 붙일 수 있어요."), { count: MAX_TAGS }));
     }
     return current;
+  }
+
+  /** "＋ Person" / "＋ Place": starts a person or place tag in the tag box. */
+  function startDirectoryTag(prefix: string) {
+    setTagInput(prefix);
+    setTagNotice(null);
+    setTimeout(() => {
+      const input = tagInputRef.current;
+      if (!input) return;
+      input.focus();
+      input.setSelectionRange(prefix.length, prefix.length);
+    }, 0);
+  }
+
+  /** Adds a suggested person or place as it is already written in other notes. */
+  function addSuggested(entry: DirectoryEntry<Note>) {
+    const result = addTag(tags, entry.label, context);
+    if (result.ok) setTags(result.tags);
+    setTagInput("");
+    setTagNotice(null);
+    tagInputRef.current?.focus();
   }
 
   function onTagKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -742,6 +774,55 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     );
   }
 
+  /** People or Places: each name with how many notes mention it and the latest few. */
+  function directoryView(kind: "person" | "place", entries: DirectoryEntry<Note>[]) {
+    const person = kind === "person";
+    return (
+      <section aria-label={person ? tx("People", "인물") : tx("Places", "장소")}>
+        <p className={styles.directoryHint}>
+          {person
+            ? tx("Tag a person with @name (e.g. @Sam), or tap “@ Person” under the tag box.", "@이름(예: @민수)으로 인물을 태그하거나, 태그 칸 아래 “@ 인물”을 눌러 보세요.")
+            : tx("Tag a place with 📍name or “place: name”, or tap “📍 Place” under the tag box.", "📍이름이나 “장소: 이름”으로 장소를 태그하거나, 태그 칸 아래 “📍 장소”를 눌러 보세요.")}
+        </p>
+        {entries.length === 0 ? (
+          <div className={styles.emptyCard}>
+            <p className={styles.emptyTitle}>{person ? tx("No people tagged yet.", "아직 태그한 인물이 없어요.") : tx("No places tagged yet.", "아직 태그한 장소가 없어요.")}</p>
+            <button type="button" className={styles.primary} onClick={() => { openComposer(); startDirectoryTag(person ? PERSON_START : PLACE_START); }}>
+              + {person ? tx("Write a note with a person", "인물 태그로 메모 쓰기") : tx("Write a note with a place", "장소 태그로 메모 쓰기")}
+            </button>
+          </div>
+        ) : (
+          <ul className={styles.directory}>
+            {entries.map((entry) => (
+              <li key={entry.key} className={styles.directoryEntry}>
+                <div className={styles.directoryHead}>
+                  <span className={`${styles.chip} ${person ? styles.personChip : styles.placeChip}`}>{entry.label}</span>
+                  <span className={styles.meta}>{fill(tx("{count} notes", "메모 {count}개"), { count: entry.notes.length })}</span>
+                  {!person ? (
+                    <a className={styles.mapLink} href={mapUrl(entry.name)} target="_blank" rel="noopener noreferrer"
+                      aria-label={fill(tx("Open {place} in maps", "{place} 지도 열기"), { place: entry.name })}>{tx("Map", "지도")} ↗</a>
+                  ) : null}
+                  <button type="button" className={`${styles.link} ${styles.directoryAll}`}
+                    onClick={() => { setQuery(tagQueryToken(entry.key)); setView("notes"); }}>{tx("See all", "모두 보기")} →</button>
+                </div>
+                <ul className={styles.directoryNotes}>
+                  {entry.notes.slice(0, 3).map((note) => (
+                    <li key={note.id}>
+                      <button type="button" className={styles.directoryNote} onClick={() => startEdit(note)}>
+                        <span>{noteTitle(note.body) || tx("(no text)", "(내용 없음)")}</span>
+                        <time className={styles.meta} dateTime={note.updatedAt}>{editedFormat.format(new Date(note.updatedAt))}</time>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  }
+
   function syncSection() {
     const user = syncUser && syncUser !== "offline" ? syncUser : null;
     const account = user?.email ?? syncState?.email ?? "";
@@ -836,11 +917,13 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   return (
     <div className={styles.app}>
-      <div className={bar.bar}>
+      <div className={`${bar.bar} ${styles.notesBar}`}>
         <h1 className={`${bar.title} ${styles.title}`}>{tx("Notes", "노트")} <span className={bar.badge}>{tx("Beta", "베타")}</span></h1>
         <nav className={styles.tabs} aria-label={tx("View", "보기")}>
           <button type="button" aria-pressed={view === "notes" && !settingsOpen} onClick={() => { setView("notes"); setSettingsOpen(false); }}>{tx("Notes", "메모")}</button>
           <button type="button" aria-pressed={view === "agenda" && !settingsOpen} onClick={() => { setView("agenda"); setSettingsOpen(false); }}>{tx("Agenda", "일정")}</button>
+          <button type="button" aria-pressed={view === "people" && !settingsOpen} onClick={() => { setView("people"); setSettingsOpen(false); }}>{tx("People", "인물")}</button>
+          <button type="button" aria-pressed={view === "places" && !settingsOpen} onClick={() => { setView("places"); setSettingsOpen(false); }}>{tx("Places", "장소")}</button>
         </nav>
         <button type="button" className={bar.primary} onClick={openComposer} disabled={status !== "ready"}
           aria-controls="note-composer" aria-expanded={composerOpen} aria-label={tx("New note", "새 메모")}>
@@ -936,10 +1019,28 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           <div className={styles.tagBox}>
             {tags.length ? <ul className={styles.chips} aria-label={tx("Tags", "태그")}>{tags.map((key) => tagChip(key, { removable: true }))}</ul> : null}
             <label className={styles.srOnly} htmlFor="note-tag">{tx("Add a tag", "태그 추가")}</label>
-            <input id="note-tag" className={styles.tagInput} value={tagInput} autoComplete="off" enterKeyHint="done"
+            <input id="note-tag" ref={tagInputRef} className={styles.tagInput} value={tagInput} autoComplete="off" enterKeyHint="done"
               placeholder={tx("Add a tag: travel, tomorrow 3pm, $12", "태그 추가: 여행, 내일 3시, 12,000원")}
               onChange={(event) => { setTagInput(event.target.value); setTagNotice(null); }} onKeyDown={onTagKeyDown}
               aria-describedby="note-tag-help" />
+          </div>
+          <div className={styles.quickTags}>
+            <button type="button" className={`${styles.quickTag} ${styles.quickPerson}`} onClick={() => startDirectoryTag(PERSON_START)}>
+              <span aria-hidden="true">@</span> {tx("Person", "인물")}
+            </button>
+            <button type="button" className={`${styles.quickTag} ${styles.quickPlace}`} onClick={() => startDirectoryTag(PLACE_START)}>
+              <span aria-hidden="true">📍</span> {tx("Place", "장소")}
+            </button>
+            {suggestions.length ? (
+              <ul className={styles.suggestions} aria-label={typedName?.kind === "person" ? tx("People you have tagged", "태그한 인물") : tx("Places you have tagged", "태그한 장소")}>
+                {suggestions.map((entry) => (
+                  <li key={entry.key}>
+                    <button type="button" className={`${styles.chip}${typedName?.kind === "person" ? ` ${styles.personChip}` : ` ${styles.placeChip}`}`}
+                      onMouseDown={(event) => event.preventDefault()} onClick={() => addSuggested(entry)}>{entry.label}</button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           <p id="note-tag-help" className={styles.help} aria-live="polite">
             {tagNotice
@@ -948,7 +1049,11 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
                   ? fill(tx("Adds a date tag: {date}", "날짜 태그로 추가: {date}"), { date: describeTag(preview) })
                   : preview.kind === "amount"
                     ? fill(tx("Adds an amount tag: {amount}", "금액 태그로 추가: {amount}"), { amount: describeTag(preview) })
-                    : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: describeTag(preview) })
+                    : preview.kind === "person"
+                      ? fill(tx("Adds a person tag: {tag}", "인물 태그로 추가: {tag}"), { tag: describeTag(preview) })
+                      : preview.kind === "place"
+                        ? fill(tx("Adds a place tag: {tag}", "장소 태그로 추가: {tag}"), { tag: describeTag(preview) })
+                        : fill(tx("Adds the tag {tag}", "태그로 추가: {tag}"), { tag: describeTag(preview) })
                 : tx("Press Enter to add. “tomorrow 3pm” is a date, “$12” an amount, “@Sam” a person, “place: Central Park” a place. #tags in the text work too.", "Enter로 추가해요. “내일 3시”는 날짜, “12,000원”은 금액, “@민수”는 사람, “장소: 강남역”은 장소 태그가 돼요. 본문에 #태그를 써도 돼요."))}
           </p>
           {inlineTags.length ? (
@@ -1055,6 +1160,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
               </ul>
             )}
           </section>
+        ) : view === "people" || view === "places" ? (
+          directoryView(view === "people" ? "person" : "place", view === "people" ? people : places)
         ) : (
           <section aria-label={tx("Agenda", "일정")}>
             <div className={styles.rangeTabs} role="group" aria-label={tx("Period", "기간")}>
