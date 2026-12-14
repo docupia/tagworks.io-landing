@@ -283,6 +283,60 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p>Bamboo Echo는 tagworks.io/bambooecho에서 만들어질 예정이에요. 만드는 과정과 공개 소식은 이 블로그에 올릴게요. <a href="/subscribe">새 글을 메일로 받기</a>를 신청하면 공개될 때 알려 드려요.</p>`,
   },
   {
+    // Bamboo Echo went live as a text-only MVP (2026-12-14). Linked from the home project card.
+    slug: "bamboo-echo-text-mvp",
+    kind: "story",
+    lang: "ko",
+    work: "bambooecho",
+    tag: "Bamboo Echo",
+    tags: ["Bamboo Echo", "만들기", "제작기", "대나무숲"],
+    short: "텍스트 대나무숲 Bamboo Echo를 열었어요",
+    card: "목소리와 AI 검수는 잠시 미뤄 두고, 글로 털어놓고 한 장씩 넘겨 읽는 가장 단순한 대나무숲부터 만들었어요. 답답할 때 잠깐 쉬어 가는 곳이자 쇼츠 소재 창고예요.",
+    title: "Bamboo Echo: 기획은 목소리였는데, 일단 텍스트 대나무숲부터 열었어요",
+    description: "AI 시대의 대나무숲 Bamboo Echo의 첫 버전. 목소리 대신 텍스트로, 익명 글을 랜덤 순서로 한 장씩 넘겨 읽는 MVP를 만든 이유와 정해 둔 규칙을 정리했어요.",
+    h1: "텍스트 대나무숲부터 열었어요",
+    lead: "기획서에는 목소리로 털어놓고 AI가 검수하는 대나무숲을 그려 놨는데, 막상 만들다 보니 가장 단순한 것부터 먼저 써 보고 싶어졌어요. 그래서 글로만 된 대나무숲을 먼저 열었어요.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    readMinutes: 3,
+    faq: [],
+    body: `<p><a href="/bambooecho">Bamboo Echo</a>를 열었어요. <a href="/blog/bamboo-echo-plan">기획 글</a>에서 소개한 것처럼 원래는 목소리로 털어놓고 AI가 검수하는 대나무숲이었는데, 이번에 연 건 그보다 훨씬 단순한 <strong>텍스트 버전</strong>이에요. 솔직히 말하면 제대로 된 서비스라기보다 MVP를 한번 만들어 본 것에 가까워요.</p>
+
+<h2>왜 이렇게 단순하게 만들었나</h2>
+<p>이유는 두 가지예요.</p>
+<ul>
+<li><strong>답답할 때 잠깐 들르는 곳.</strong> 일하다 숨이 막힐 때, 누군가의 엉뚱한 고백이나 소소한 푸념을 몇 장 넘기다 보면 머리가 좀 풀려요. 거창한 기능보다 “넘기는 손맛”이 먼저라고 생각했어요.</li>
+<li><strong>쇼츠 영상 소재.</strong> 한 장에 이야기 하나, 넘기면 다음 이야기. 이 형식이 그대로 짧은 영상 한 컷이 돼요. 숲에 모인 이야기를 골라 쇼츠로 만들어 볼 생각이에요.</li>
+</ul>
+<p>목소리 녹음, 음성을 글로 바꾸기, AI 검수까지 한 번에 만들면 시간이 오래 걸리고, 정작 사람들이 숲을 어떻게 쓰는지는 늦게 알게 돼요. 그래서 핵심인 “털어놓고, 넘겨 읽기”만 먼저 만들었어요.</p>
+
+<h2>어떻게 쓰나요</h2>
+<ol>
+<li><a href="/bambooecho">tagworks.io/bambooecho</a>를 열면 누군가 남긴 이야기가 카드 한 장으로 나와요. 읽기는 로그인 없이 돼요.</li>
+<li>휴대폰에서는 오른쪽에서 왼쪽으로 넘기고, 컴퓨터에서는 › 버튼이나 키보드 → 키로 다음 이야기를 봐요.</li>
+<li>털어놓고 싶을 땐 위쪽 <strong>+ 털어놓기</strong>를 눌러 아무 말이나 써요. 쓰기는 로그인한 사람만 할 수 있어요.</li>
+</ol>
+
+<h2>정해 둔 규칙</h2>
+<ul>
+<li><strong>익명이에요.</strong> 읽는 사람에게는 글과 날짜만 보여요. 누가 썼는지는 하루 횟수를 세고 문제가 생겼을 때 대응하는 데만 쓰고, 화면에는 어디에도 나오지 않아요.</li>
+<li><strong>하루 10번까지.</strong> 한국 시간 자정에 다시 채워져요. 숲이 한 사람의 이야기로만 채워지지 않게 하려는 장치예요.</li>
+<li><strong>A4 한 장 정도까지.</strong> 한 번에 2,000자까지 쓸 수 있어요. 카드 한 장에 다 담길 만큼이에요.</li>
+</ul>
+
+<h2>만들면서 고민한 것</h2>
+<p>제일 신경 쓴 건 “랜덤”이에요. 넘길 때마다 서버에 무작위 글 하나를 달라고 하면 방금 본 글이 금방 또 나오고, 넘길 때마다 기다리게 돼요. 그래서 처음 열 때 글 순서를 한 번에 미리 섞어 두고, 그 순서대로 앞의 몇 장만 먼저 불러와요. 덕분에 넘기는 게 끊기지 않고, 한 바퀴를 다 돌기 전에는 같은 이야기가 다시 나오지 않아요. 다 보면 새로 섞어요.</p>
+<p>카드 오른쪽에는 연필로 그린 듯한 대나무를 넣었어요. 글자와는 겹치지 않게 여백에만 두었어요. 텍스트만 있는 화면이 너무 차갑지 않았으면 했거든요.</p>
+
+<h2>다음에 할 것</h2>
+<ul>
+<li>신고 버튼. 익명 공간이라 부적절한 글이 올라올 수 있어서, 지금은 관리자 삭제만 있는 상태예요.</li>
+<li>숲에 모인 이야기로 쇼츠 만들어 보기.</li>
+<li>쓰는 사람이 늘면, 기획대로 목소리와 AI 검수를 하나씩 붙여 볼게요.</li>
+</ul>
+<p>답답한 날 한번 들러서 몇 장 넘겨 보고, 하고 싶은 말이 있으면 아무 말이나 남겨 주세요. <a href="/bambooecho">Bamboo Echo 열기 →</a></p>`,
+  },
+  {
     // Draft (first post of the personal brand, brand decision 2026-12-10). Written by Claude from the
     // decision document only; fill the ✍️ parts in your own words and check the career facts.
     // To publish: remove draft, set published/updated to the day, run `npm run sitemap`.

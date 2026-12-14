@@ -120,31 +120,32 @@ export const WORKS: Work[] = [
     open: ["Open TagWorks Notes", "TagWorks Notes 열기"],
     recruiting: "/labs/notes/beta",
   },  {
-    // In planning (2026-12-10). /bambooecho is a preview page until the app is built there.
+    // Live since 2026-12-14: anonymous text posts read one at a time in a shuffled order.
+    // (The voice and AI review in the plan, /blog/bamboo-echo-plan, come later.)
     slug: "bambooecho",
     name: "Bamboo Echo",
     href: "/bambooecho",
-    status: "experiment",
+    status: "live",
     kind: "app",
-    tags: ["만들기", "AI와일하기", "음성", "대나무숲"],
+    tags: ["만들기", "대나무숲", "익명"],
     art: { from: "#15803d", to: "#0d9488", mark: "竹" },
-    homePost: "bamboo-echo-plan",
+    homePost: "bamboo-echo-text-mvp",
     started: "2026-12",
     summary: [
-      "A bamboo forest for the AI age: say what's on your mind or make a wish out loud, with no sign-up. AI checks each recording, and the ones that pass are heard at random by others.",
-      "AI 시대의 대나무숲. 가입 없이 목소리로 고민을 털어놓거나 소원을 빌어요. AI가 녹음을 검수하고, 통과한 목소리는 다른 사람이 랜덤으로 들어요.",
+      "An anonymous bamboo forest: say what you can't tell anyone, and flip through other people's stories one at a time, in a random order.",
+      "익명의 대나무숲. 누구에게도 못 한 말을 털어놓고, 다른 사람의 이야기를 랜덤 순서로 한 장씩 넘겨 봐요.",
     ],
     why: [
-      "People need somewhere to say what they can't say anywhere else, and AI is now good enough to keep that place safe without asking who you are. With consent, the worries left here can also help AI understand people better.",
-      "어디에도 못 하는 말을 털어놓을 곳이 필요하고, 이제는 누구인지 묻지 않아도 AI가 그곳을 안전하게 지켜 줄 수 있어요. 동의한 범위에서는 여기 남은 고민이 AI가 사람을 더 잘 이해하는 데도 쓰일 수 있어요.",
+      "People need somewhere to say what they can't say anywhere else, without anyone knowing who said it. I started with the simplest version, text and a shuffled reading order, to see how the forest is used before adding voice and AI review.",
+      "어디에도 못 하는 말을, 누가 했는지 모르게 털어놓을 곳이 필요해요. 목소리와 AI 검수를 붙이기 전에, 글과 랜덤 순서라는 가장 단순한 형태로 먼저 숲이 어떻게 쓰이는지 보려고 해요.",
     ],
     features: [
-      ["Record up to a minute, with no account. Your voice is turned into text.", "가입 없이 최대 1분까지 녹음해요. 목소리는 글로 바뀌어요."],
-      ["AI checks every recording: abuse, ads and personal details are kept out, and anything that hints at self-harm gets help information instead of being posted.", "AI가 모든 녹음을 검수해요. 욕설·광고·개인정보는 걸러지고, 자해를 암시하는 내용은 공개하지 않고 도움받을 곳을 안내해요."],
-      ["Listen to others at random, and leave one quiet reaction.", "다른 사람의 목소리를 랜덤으로 듣고, 공감 하나를 남겨요."],
-      ["Voices are deleted after a month; only text with personal details removed stays.", "음성은 1개월 뒤 지워지고, 개인정보를 가린 글만 남아요."],
+      ["Stories show one at a time: swipe or tap → for the next one, in a random order drawn in advance.", "이야기가 한 장씩 보여요. 넘기거나 → 를 누르면 미리 섞어 둔 랜덤 순서대로 다음 이야기가 나와요."],
+      ["Posts are anonymous: readers see only the text and the date.", "글은 익명이에요. 읽는 사람에게는 글과 날짜만 보여요."],
+      ["Log in to write: up to 10 posts a day, about one A4 page (2,000 characters) each.", "로그인하면 쓸 수 있어요. 하루 10번까지, 한 번에 A4 한 장(2,000자) 정도예요."],
+      ["Reading needs no account.", "읽기는 로그인 없이 돼요."],
     ],
-    open: ["Preview Bamboo Echo", "Bamboo Echo 미리 보기"],
+    open: ["Open Bamboo Echo", "Bamboo Echo 열기"],
   },
 ];
 
