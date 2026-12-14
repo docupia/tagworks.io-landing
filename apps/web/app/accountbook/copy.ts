@@ -1,10 +1,12 @@
 // Account Book screen text in every site language, kept inside this folder so the
 // app does not touch the shared translation table (like Bamboo Echo).
 // {n} is an amount, {month} a month name, {date} a date.
+// `unit` is only the suggested money unit for a new book; the person sets their own.
 import type { Locale } from "@/lib/i18n";
 
 export interface AccountBookCopy {
   title: string; add: string; loading: string; unit: string;
+  unitLabel: string; unitHint: string; unitBefore: string; unitAfter: string; unitPreview: string;
   setupTitle: string; setupBody: string; startBalance: string; startBalanceHint: string;
   miscBudget: string; miscBudgetHint: string; start: string;
   income: string; expense: string; misc: string; miscUse: string; adjust: string;
@@ -26,6 +28,7 @@ export interface AccountBookCopy {
 export const ACCOUNT_BOOK_COPY: Record<Locale, AccountBookCopy> = {
   ko: {
     title: "가계부", add: "기록", loading: "불러오는 중…", unit: "원",
+    unitLabel: "돈 단위", unitHint: "원, $, RM처럼 금액에 붙일 표시예요. 직접 적어도 되고 비워 둬도 돼요.", unitBefore: "금액 앞", unitAfter: "금액 뒤", unitPreview: "보기: {n}",
     setupTitle: "잡비는 미리 빼 두는 가계부",
     setupBody: "모든 지출을 다 적기는 어려워요. 그래서 매달 \"잡비\" 예산을 1일에 미리 지출로 빼 두고, 큰 수입과 지출만 적어요. 통장 잔고와 장부가 안 맞는 건 대부분 잡비에서 생기니, 가끔 잔고를 맞춰 보면 잡비가 얼마나 남았는지 알 수 있어요.",
     startBalance: "지금 통장 잔고", startBalanceHint: "가계부를 시작하는 시점의 잔고예요.",
@@ -63,6 +66,7 @@ export const ACCOUNT_BOOK_COPY: Record<Locale, AccountBookCopy> = {
   },
   en: {
     title: "Account Book", add: "Add", loading: "Loading…", unit: "",
+    unitLabel: "Money unit", unitHint: "The mark shown with amounts, like $, RM or 원. Type your own, or leave it empty.", unitBefore: "Before the amount", unitAfter: "After the amount", unitPreview: "Looks like: {n}",
     setupTitle: "An account book that sets misc money aside first",
     setupBody: "Writing down every purchase isn't realistic. So each month's \"misc\" budget is counted as spent on the 1st, and you only record the bigger income and spending. Most of the gap between your bank and your book comes from misc spending, so checking the bank now and then tells you how much misc money is really left.",
     startBalance: "Bank balance now", startBalanceHint: "Your balance as you start the book.",
@@ -99,7 +103,8 @@ export const ACCOUNT_BOOK_COPY: Record<Locale, AccountBookCopy> = {
     metaDescription: "An account book that doesn't need every purchase. Set the misc budget aside as spent, then match with your bank to see how much misc money is left.",
   },
   ja: {
-    title: "家計簿", add: "記録", loading: "読み込み中…", unit: "",
+    title: "家計簿", add: "記録", loading: "読み込み中…", unit: "円",
+    unitLabel: "お金の単位", unitHint: "円、$、RM のように金額に付ける表示です。自由に入力しても、空のままでもかまいません。", unitBefore: "金額の前", unitAfter: "金額の後", unitPreview: "表示例: {n}",
     setupTitle: "雑費を先に引いておく家計簿",
     setupBody: "すべての支出を記録するのは大変です。そこで毎月の「雑費」予算を1日に支出として先に引き、大きな収入と支出だけを記録します。口座残高と帳簿のずれはほとんど雑費から生まれるので、ときどき残高を合わせれば雑費がいくら残っているかわかります。",
     startBalance: "いまの口座残高", startBalanceHint: "家計簿を始める時点の残高です。",
@@ -137,6 +142,7 @@ export const ACCOUNT_BOOK_COPY: Record<Locale, AccountBookCopy> = {
   },
   es: {
     title: "Libro de cuentas", add: "Añadir", loading: "Cargando…", unit: "",
+    unitLabel: "Unidad de dinero", unitHint: "La marca que acompaña a los importes, como €, $ o RM. Escribe la tuya o déjala vacía.", unitBefore: "Antes del importe", unitAfter: "Después del importe", unitPreview: "Se verá así: {n}",
     setupTitle: "Un libro de cuentas que aparta primero los gastos varios",
     setupBody: "Anotar cada compra no es realista. Por eso el presupuesto mensual de \"varios\" se cuenta como gastado el día 1, y solo anotas los ingresos y gastos grandes. La diferencia entre el banco y el libro casi siempre viene de los gastos varios, así que comparar con el banco de vez en cuando te dice cuánto queda de verdad.",
     startBalance: "Saldo bancario actual", startBalanceHint: "Tu saldo al empezar el libro.",
@@ -174,6 +180,7 @@ export const ACCOUNT_BOOK_COPY: Record<Locale, AccountBookCopy> = {
   },
   de: {
     title: "Haushaltsbuch", add: "Eintragen", loading: "Wird geladen…", unit: "",
+    unitLabel: "Geldeinheit", unitHint: "Das Zeichen bei Beträgen, etwa €, $ oder RM. Gib dein eigenes ein oder lass es leer.", unitBefore: "Vor dem Betrag", unitAfter: "Nach dem Betrag", unitPreview: "So sieht es aus: {n}",
     setupTitle: "Ein Haushaltsbuch, das Kleinkram vorab abzieht",
     setupBody: "Jeden Einkauf aufzuschreiben ist unrealistisch. Deshalb gilt das monatliche Budget für \"Kleinkram\" am 1. als ausgegeben, und du trägst nur größere Einnahmen und Ausgaben ein. Die Lücke zwischen Bank und Buch entsteht fast immer beim Kleinkram – ein gelegentlicher Abgleich mit der Bank zeigt, wie viel davon wirklich übrig ist.",
     startBalance: "Kontostand jetzt", startBalanceHint: "Dein Kontostand zum Start des Buchs.",
@@ -210,7 +217,8 @@ export const ACCOUNT_BOOK_COPY: Record<Locale, AccountBookCopy> = {
     metaDescription: "Ein Haushaltsbuch, das nicht jeden Einkauf braucht. Kleinkram-Budget vorab abziehen und mit der Bank abgleichen, um zu sehen, was übrig ist.",
   },
   zh: {
-    title: "记账本", add: "记一笔", loading: "加载中…", unit: "",
+    title: "记账本", add: "记一笔", loading: "加载中…", unit: "元",
+    unitLabel: "货币单位", unitHint: "显示在金额旁的标记，例如 元、$、RM。可以自己填写，也可以留空。", unitBefore: "金额前", unitAfter: "金额后", unitPreview: "显示效果：{n}",
     setupTitle: "先扣掉零花钱的记账本",
     setupBody: "把每笔支出都记下来并不现实。所以每月的「零花」预算在1号就先算作支出，你只需记下较大的收入和支出。银行余额和账本的差额大多来自零花，偶尔对一下余额，就能知道零花钱实际还剩多少。",
     startBalance: "当前银行余额", startBalanceHint: "开始记账时的余额。",

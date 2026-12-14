@@ -200,6 +200,39 @@
 .setupTitle { margin: 0; font-size: 1.2rem; }
 .setupBody { margin: 0 0 6px; color: #475569; font-size: 0.92rem; line-height: 1.65; }
 
+/* Money unit */
+.unitRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.unitInput { width: 96px; text-align: center; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.preset {
+  min-width: 40px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preset[aria-pressed="true"] { border-color: #d97706; background: #fffbeb; color: #92400e; }
+
+.position {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--tw-soft);
+}
+
+.position .kindButton { padding: 0 12px; }
+.position .kindButton[aria-checked="true"] { color: #92400e; }
+.preview { color: var(--tw-muted); font-size: 0.85rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+
 /* Composer */
 .composer { border-color: #fcd34d; box-shadow: 0 10px 30px rgba(180, 83, 9, 0.08); }
 

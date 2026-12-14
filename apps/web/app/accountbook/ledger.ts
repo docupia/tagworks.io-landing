@@ -39,6 +39,40 @@ export interface Book {
   checks: Check[];
   /** Months whose misc entry was deleted on purpose, so it is not booked again. */
   skippedMisc?: string[];
+  /** The money unit the person chose ("원", "$", "RM"…), shown before or after amounts. */
+  unit?: MoneyUnit;
+}
+
+export interface MoneyUnit {
+  symbol: string;
+  position: "before" | "after";
+}
+
+export const MAX_UNIT = 6;
+/** Quick picks in the unit field; anything else can be typed. */
+export const UNIT_PRESETS: MoneyUnit[] = [
+  { symbol: "원", position: "after" },
+  { symbol: "$", position: "before" },
+  { symbol: "RM", position: "before" },
+  { symbol: "¥", position: "before" },
+  { symbol: "€", position: "before" },
+  { symbol: "£", position: "before" },
+];
+
+export function cleanUnit(unit: Partial<MoneyUnit> | undefined, fallback: MoneyUnit): MoneyUnit {
+  if (!unit || typeof unit !== "object") return fallback;
+  const symbol = typeof unit.symbol === "string" ? [...unit.symbol.replace(/[\s\d]+/g, " ").trim()].slice(0, MAX_UNIT).join("") : fallback.symbol;
+  const position = unit.position === "before" || unit.position === "after" ? unit.position : fallback.position;
+  return { symbol, position };
+}
+
+/** 12000 with "원" after → "12,000원"; with "RM" before → "RM 12,000" (a space next to letters). */
+export function formatMoney(value: number, unit: MoneyUnit, localeTag: string): string {
+  const number = new Intl.NumberFormat(localeTag).format(value);
+  if (!unit.symbol) return number;
+  const letters = /\p{L}{2,}|[A-Za-z]/u.test(unit.symbol) && !/^[원円元]$/.test(unit.symbol);
+  const gap = letters ? " " : "";
+  return unit.position === "before" ? `${unit.symbol}${gap}${number}` : `${number}${gap}${unit.symbol}`;
 }
 
 export const MAX_AMOUNT = 1_000_000_000_000;
@@ -64,7 +98,8 @@ export function addMonths(month: string, delta: number): string {
 
 /** "12,000", "12000원", "₩ 12 000" → 12000. Null when it is not a usable amount. */
 export function parseAmount(input: string, { allowNegative = false, allowZero = false } = {}): number | null {
-  const cleaned = String(input).replace(/[\s,_원₩$]/g, "");
+  // Whole units only: the unit, spaces and group separators ("," or "." by language) are dropped.
+  const cleaned = String(input).replace(/[^\d-]/g, "");
   if (!/^-?\d+$/.test(cleaned)) return null;
   const value = Number(cleaned);
   if (!Number.isSafeInteger(value) || Math.abs(value) > MAX_AMOUNT) return null;
@@ -77,8 +112,8 @@ export function cleanMemo(input: string): string {
   return String(input).replace(/\s+/g, " ").trim().slice(0, MAX_MEMO);
 }
 
-export function newBook(startBalance: number, startDate: string, miscBudget: number): Book {
-  return ensureMisc({ version: 1, startBalance, startDate, miscBudget, entries: [], checks: [] }, monthOf(startDate));
+export function newBook(startBalance: number, startDate: string, miscBudget: number, unit?: MoneyUnit): Book {
+  return ensureMisc({ version: 1, startBalance, startDate, miscBudget, entries: [], checks: [], ...(unit ? { unit } : {}) }, monthOf(startDate));
 }
 
 /** How an entry moves the book balance. */
@@ -248,5 +283,6 @@ export function parseBook(raw: unknown): Book | null {
   return {
     version: 1, startBalance: data.startBalance as number, startDate: data.startDate, miscBudget: data.miscBudget as number,
     entries, checks, ...(skippedMisc.length ? { skippedMisc } : {}),
+    ...(data.unit && typeof data.unit === "object" ? { unit: cleanUnit(data.unit as Partial<MoneyUnit>, { symbol: "", position: "after" }) } : {}),
   };
 }

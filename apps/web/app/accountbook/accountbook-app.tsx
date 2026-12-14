@@ -5,9 +5,9 @@ import { GearIcon } from "@/components/app/app-frame";
 import bar from "@/components/app/app-bar.module.css";
 import type { AccountBookCopy } from "./copy";
 import {
-  addMonths, bookBalance, cleanMemo, entriesOf, envelope, monthOf, monthSummary, newBook, newId,
+  addMonths, bookBalance, cleanMemo, cleanUnit, formatMoney, MAX_UNIT, UNIT_PRESETS, entriesOf, envelope, monthOf, monthSummary, newBook, newId,
   parseAmount, parseBook, recordCheck, reconcile, removeEntry, setMiscBudget, ensureMisc,
-  type Book, type Entry, type EntryKind,
+  type Book, type Entry, type EntryKind, type MoneyUnit,
 } from "./ledger";
 import styles from "./accountbook.module.css";
 
@@ -75,10 +75,10 @@ export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; loc
     noticeTimer.current = setTimeout(() => setNotice(""), 2600);
   }, []);
 
-  const money = useMemo(() => {
-    const number = new Intl.NumberFormat(localeTag);
-    return (value: number) => `${number.format(value)}${copy.unit}`;
-  }, [localeTag, copy.unit]);
+  // The person's own unit; books from before units could be set show the language's default.
+  const defaultUnit: MoneyUnit = useMemo(() => ({ symbol: copy.unit, position: "after" }), [copy.unit]);
+  const unit = book?.unit ?? defaultUnit;
+  const money = useCallback((value: number) => formatMoney(value, unit, localeTag), [unit, localeTag]);
   const signed = useCallback((value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${money(Math.abs(value))}`, [money]);
   const monthName = useCallback((value: string, style: "long" | "short" = "long") => {
     const [year, mon] = value.split("-").map(Number);
@@ -104,9 +104,9 @@ export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; loc
       <div className={bar.app} style={{ "--app-width": "720px" } as CSSProperties}>
         <div className={bar.bar}><h1 className={bar.title}><Mark />{copy.title}</h1></div>
         <main className={styles.main}>
-          <Setup copy={copy} localeTag={localeTag} onStart={(start, budget) => {
+          <Setup copy={copy} localeTag={localeTag} defaultUnit={defaultUnit} onStart={(start, budget, chosen) => {
             const day = today || localToday();
-            setBook(newBook(start, day, budget));
+            setBook(newBook(start, day, budget, chosen));
           }} />
         </main>
       </div>
@@ -132,9 +132,9 @@ export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; loc
   };
 
   const settings = (
-    <Settings copy={copy} localeTag={localeTag} book={book}
-      onSave={(start, startDate, budget) => {
-        setBook(setMiscBudget({ ...book, startBalance: start, startDate }, budget, currentMonth));
+    <Settings copy={copy} localeTag={localeTag} book={book} unit={unit}
+      onSave={(start, startDate, budget, chosen) => {
+        setBook(setMiscBudget({ ...book, startBalance: start, startDate, unit: chosen }, budget, currentMonth));
         say(copy.saved);
         setSettingsOpen(false);
       }}
@@ -283,7 +283,10 @@ function AmountInput({ id, value, onChange, localeTag, allowNegative = false, au
   );
 }
 
-function Setup({ copy, localeTag, onStart }: { copy: AccountBookCopy; localeTag: string; onStart: (start: number, budget: number) => void }) {
+function Setup({ copy, localeTag, defaultUnit, onStart }: {
+  copy: AccountBookCopy; localeTag: string; defaultUnit: MoneyUnit; onStart: (start: number, budget: number, unit: MoneyUnit) => void;
+}) {
+  const [unit, setUnit] = useState<MoneyUnit>(defaultUnit);
   const [start, setStart] = useState("");
   const [budget, setBudget] = useState("");
   const [error, setError] = useState("");
@@ -292,12 +295,13 @@ function Setup({ copy, localeTag, onStart }: { copy: AccountBookCopy; localeTag:
     const startValue = parseAmount(start, { allowNegative: true, allowZero: true });
     const budgetValue = budget.trim() ? parseAmount(budget, { allowZero: true }) : 0;
     if (startValue === null || budgetValue === null) { setError(copy.invalidAmount); return; }
-    onStart(startValue, budgetValue);
+    onStart(startValue, budgetValue, cleanUnit(unit, defaultUnit));
   };
   return (
     <form className={styles.card} onSubmit={submit}>
       <h2 className={styles.setupTitle}>{copy.setupTitle}</h2>
       <p className={styles.setupBody}>{copy.setupBody}</p>
+      <UnitField id="ab-unit" copy={copy} localeTag={localeTag} unit={unit} onChange={setUnit} />
       <label className={styles.field} htmlFor="ab-start">
         <span>{copy.startBalance}</span>
         <AmountInput id="ab-start" value={start} onChange={setStart} localeTag={localeTag} allowNegative autoFocus />
@@ -418,15 +422,16 @@ function Reconcile({ copy, localeTag, book, money, signed, dayName, onRecord }: 
   );
 }
 
-function Settings({ copy, localeTag, book, onSave, onImport, onReset, onError }: {
-  copy: AccountBookCopy; localeTag: string; book: Book;
-  onSave: (start: number, startDate: string, budget: number) => void;
+function Settings({ copy, localeTag, book, unit: savedUnit, onSave, onImport, onReset, onError }: {
+  copy: AccountBookCopy; localeTag: string; book: Book; unit: MoneyUnit;
+  onSave: (start: number, startDate: string, budget: number, unit: MoneyUnit) => void;
   onImport: (book: Book) => void; onReset: () => void; onError: (message: string) => void;
 }) {
   const number = new Intl.NumberFormat(localeTag);
   const [start, setStart] = useState(number.format(book.startBalance));
   const [startDate, setStartDate] = useState(book.startDate);
   const [budget, setBudget] = useState(book.miscBudget ? number.format(book.miscBudget) : "");
+  const [unit, setUnit] = useState<MoneyUnit>(savedUnit);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -435,7 +440,7 @@ function Settings({ copy, localeTag, book, onSave, onImport, onReset, onError }:
     const startValue = parseAmount(start, { allowNegative: true, allowZero: true });
     const budgetValue = budget.trim() ? parseAmount(budget, { allowZero: true }) : 0;
     if (startValue === null || budgetValue === null || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) { setError(copy.invalidAmount); return; }
-    onSave(startValue, startDate, budgetValue);
+    onSave(startValue, startDate, budgetValue, cleanUnit(unit, savedUnit));
   };
 
   const exportFile = () => {
@@ -459,6 +464,7 @@ function Settings({ copy, localeTag, book, onSave, onImport, onReset, onError }:
   return (
     <div className={styles.settingsBody}>
       <form className={styles.settingsForm} onSubmit={submit}>
+        <UnitField id="ab-set-unit" copy={copy} localeTag={localeTag} unit={unit} onChange={setUnit} />
         <div className={styles.composerGrid}>
           <label className={styles.field} htmlFor="ab-set-start">
             <span>{copy.startBalance}</span>
@@ -491,6 +497,37 @@ function Settings({ copy, localeTag, book, onSave, onImport, onReset, onError }:
       <div className={styles.settingsGroup}>
         <button type="button" className={styles.danger} onClick={() => { if (window.confirm(copy.resetConfirm)) onReset(); }}>{copy.reset}</button>
       </div>
+    </div>
+  );
+}
+
+/** Money unit: quick picks, or type your own; shown before or after amounts. */
+function UnitField({ id, copy, localeTag, unit, onChange }: {
+  id: string; copy: AccountBookCopy; localeTag: string; unit: MoneyUnit; onChange: (unit: MoneyUnit) => void;
+}) {
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id}>{copy.unitLabel}</label>
+      <div className={styles.unitRow}>
+        <input id={id} className={`${styles.input} ${styles.unitInput}`} value={unit.symbol} maxLength={MAX_UNIT} autoComplete="off"
+          onChange={(event) => onChange({ ...unit, symbol: event.target.value })} />
+        <div className={styles.presets}>
+          {UNIT_PRESETS.map((preset) => (
+            <button key={preset.symbol} type="button" className={styles.preset} aria-pressed={unit.symbol === preset.symbol}
+              onClick={() => onChange(preset)}>{preset.symbol}</button>
+          ))}
+        </div>
+      </div>
+      <div className={styles.unitRow}>
+        <div className={styles.position} role="radiogroup" aria-label={copy.unitLabel}>
+          {(["before", "after"] as const).map((position) => (
+            <button key={position} type="button" role="radio" aria-checked={unit.position === position} className={styles.kindButton}
+              onClick={() => onChange({ ...unit, position })}>{position === "before" ? copy.unitBefore : copy.unitAfter}</button>
+          ))}
+        </div>
+        <span className={styles.preview}>{copy.unitPreview.replace("{n}", formatMoney(12000, cleanUnit(unit, unit), localeTag))}</span>
+      </div>
+      <small>{copy.unitHint}</small>
     </div>
   );
 }

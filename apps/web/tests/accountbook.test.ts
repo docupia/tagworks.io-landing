@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { ACCOUNT_BOOK_COPY } from "../app/accountbook/copy";
 import {
-  addMonths, bookBalance, ensureMisc, entriesOf, envelope, monthsOf, monthSummary, newBook, parseAmount,
+  addMonths, bookBalance, cleanUnit, ensureMisc, formatMoney, entriesOf, envelope, monthsOf, monthSummary, newBook, parseAmount,
   parseBook, recordCheck, reconcile, removeEntry, setMiscBudget, type Book, type EntryKind,
 } from "../app/accountbook/ledger";
 
@@ -19,11 +19,28 @@ test("amounts: separators and 원 are fine; zero and minus only where allowed", 
   assert.equal(parseAmount("0", { allowZero: true }), 0);
   assert.equal(parseAmount("-5,000"), null);
   assert.equal(parseAmount("-5,000", { allowNegative: true }), -5000);
-  assert.equal(parseAmount("12.5"), null);
+  assert.equal(parseAmount("1.200.000"), 1_200_000, "German and Spanish group with dots");
+  assert.equal(parseAmount("RM 12,000"), 12000);
   assert.equal(parseAmount("abc"), null);
   assert.equal(parseAmount("9".repeat(16)), null);
   assert.equal(addMonths("2026-12", 1), "2027-01");
   assert.equal(addMonths("2027-01", -1), "2026-12");
+});
+
+test("the money unit is the person's own, before or after the amount", () => {
+  assert.equal(formatMoney(12000, { symbol: "원", position: "after" }, "ko-KR"), "12,000원");
+  assert.equal(formatMoney(12000, { symbol: "$", position: "before" }, "en-US"), "$12,000");
+  assert.equal(formatMoney(-12000, { symbol: "RM", position: "before" }, "en-US"), "RM -12,000");
+  assert.equal(formatMoney(12000, { symbol: "USD", position: "after" }, "en-US"), "12,000 USD");
+  assert.equal(formatMoney(12000, { symbol: "円", position: "after" }, "ja-JP"), "12,000円");
+  assert.equal(formatMoney(12000, { symbol: "", position: "after" }, "de-DE"), "12.000");
+  const fallback = { symbol: "원", position: "after" } as const;
+  assert.deepEqual(cleanUnit({ symbol: "  R M 12 ", position: "before" }, fallback), { symbol: "R M", position: "before" });
+  assert.deepEqual(cleanUnit({ symbol: "ABCDEFGHIJ", position: "sideways" as never }, fallback), { symbol: "ABCDEF", position: "after" });
+  assert.deepEqual(cleanUnit(undefined, fallback), fallback);
+  const book = newBook(0, "2026-12-01", 0, { symbol: "RM", position: "before" });
+  assert.deepEqual(parseBook(JSON.parse(JSON.stringify(book)))?.unit, { symbol: "RM", position: "before" });
+  assert.equal(parseBook({ ...book, unit: undefined })?.unit, undefined, "older books have no unit yet");
 });
 
 test("the month's misc budget is booked as spent when the book starts, once", () => {
