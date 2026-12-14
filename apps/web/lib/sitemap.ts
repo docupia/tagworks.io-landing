@@ -7,7 +7,6 @@
 // page, run `npm run sitemap` (tests/sitemap.test.ts fails until you do).
 
 import { BLOG_POSTS } from "./blog-posts";
-import { BETA_PATH } from "./notes/beta";
 import { WORKS } from "./works";
 
 export const SITE_ORIGIN = "https://tagworks.io";
@@ -24,10 +23,9 @@ export function sitemapEntries(): SitemapEntry[] {
 
   return [
     { path: "/", lastmod: latest(SITE_UPDATED, newestPost) },
-    // Labs: the list, each work (hosting, notes, bambooecho…) and the Notes beta form.
+    // Labs: the list and each work (hosting, notes, bambooecho…). The Notes beta form closed when Notes went live.
     { path: "/labs", lastmod: SITE_UPDATED },
     ...WORKS.map((work) => ({ path: `/labs/${work.slug}`, lastmod: SITE_UPDATED })),
-    { path: BETA_PATH, lastmod: SITE_UPDATED },
     // Hosting opens without logging in. (/notes is noindex, so it is not listed.)
     { path: "/hosting", lastmod: SITE_UPDATED },
     { path: "/bambooecho", lastmod: SITE_UPDATED },

@@ -337,6 +337,55 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p>답답한 날 한번 들러서 몇 장 넘겨 보고, 하고 싶은 말이 있으면 아무 말이나 남겨 주세요. <a href="/bambooecho">Bamboo Echo 열기 →</a></p>`,
   },
   {
+    // Notes: People and Places views + quick person/place tagging; Notes leaves beta (2026-12-14).
+    slug: "tagworks-notes-people-places",
+    kind: "story",
+    lang: "ko",
+    work: "notes",
+    tag: "TagWorks Notes",
+    tags: ["TagWorks Notes", "만들기", "제작기", "메모"],
+    short: "Notes에 인물·장소 탭이 생겼어요",
+    card: "메모에 붙인 @사람과 📍장소를 한곳에 모아 보는 인물·장소 탭, 버튼 하나로 붙이는 태그와 이름 추천. 그리고 Notes가 베타를 마치고 정식으로 열렸어요.",
+    title: "TagWorks Notes에 인물·장소 탭이 생겼어요 (그리고 베타를 마쳤어요)",
+    description: "TagWorks Notes에서 @인물·📍장소 태그를 버튼으로 쉽게 붙이고, 상단 인물·장소 탭에서 사람과 장소별로 메모를 모아 보는 방법. Notes는 이번 업데이트와 함께 베타를 마치고 정식 서비스가 됐어요.",
+    h1: "Notes에 인물·장소 탭이 생겼어요",
+    lead: "“이 얘기 누구랑 했더라?”, “그 가게 어디였지?” 메모를 뒤지다 보면 결국 사람과 장소로 찾게 돼요. 그래서 Notes에 인물과 장소를 따로 모아 보는 탭을 만들었어요.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    readMinutes: 3,
+    faq: [],
+    body: `<p><a href="/notes">TagWorks Notes</a>는 원래부터 <code>@민수</code>는 사람, <code>📍강남역</code>은 장소로 알아보는 태그가 있었어요. 다만 이걸 아는 사람이 거의 없었고, 붙여 둔 사람과 장소를 다시 모아 볼 방법도 없었어요. 이번 업데이트는 그 두 가지를 고쳤어요.</p>
+
+<h2>버튼으로 붙이는 인물·장소 태그</h2>
+<p>메모를 쓸 때 태그 칸 아래에 <strong>@ 인물</strong>, <strong>📍 장소</strong> 버튼이 생겼어요.</p>
+<ol>
+<li>“@ 인물”을 누르면 태그 칸에 <code>@</code>가 미리 들어가요. 이름만 쓰고 Enter를 누르면 끝이에요.</li>
+<li>“📍 장소”도 같아요. <code>장소: 판교</code>처럼 써도 장소 태그가 돼요.</li>
+<li>몇 글자만 쳐도 다른 메모에서 이미 쓴 이름이 칩으로 떠요. 눌러서 붙이면 철자가 똑같이 맞춰져서, 같은 사람이 “민수”와 “민 수”로 갈라지지 않아요.</li>
+</ol>
+<p>본문에 바로 <code>@지영</code>, <code>📍판교</code>라고 써도 예전처럼 태그가 돼요. 버튼은 그걸 모르는 사람을 위한 지름길이에요.</p>
+
+<h2>상단에 생긴 인물·장소 탭</h2>
+<p>위쪽 탭이 <strong>메모 · 일정 · 인물 · 장소</strong> 네 개가 됐어요.</p>
+<ul>
+<li><strong>인물</strong> 탭에는 태그한 사람이 최근에 쓴 순서대로 모여요. 사람마다 메모가 몇 개인지와 최근 메모 세 개가 보이고, 누르면 바로 열려요.</li>
+<li><strong>장소</strong> 탭도 같고, 장소 옆의 “지도 ↗”를 누르면 지도에서 바로 찾아 줘요.</li>
+<li>“모두 보기”를 누르면 그 사람이나 장소가 들어간 메모만 검색해서 보여 줘요.</li>
+</ul>
+<p>휴대폰에서는 탭이 네 개라 한 줄에 다 들어가지 않아서, 탭을 제목 아래 한 줄로 내렸어요. 엄지로 누르기도 더 편해요.</p>
+
+<h2>베타를 마쳤어요</h2>
+<p>이번 업데이트와 함께 Notes는 베타를 마치고 정식 서비스가 됐어요. 메모는 지금처럼 기기에 먼저 저장되고, 원하면 계정 동기화를 켜서 여러 기기에서 쓸 수 있어요. 베타 동안 써 보고 의견을 주신 분들께 고마워요. 이미 베타 테스터로 신청하신 분의 혜택은 그대로예요.</p>
+
+<h2>이렇게 써 보세요</h2>
+<ul>
+<li>회의 메모에 참석자를 <code>@</code>로 붙여 두면, 다음 회의 전에 인물 탭에서 그 사람과 나눈 이야기를 한 번에 볼 수 있어요.</li>
+<li>맛집이나 가게를 <code>📍</code>로 남겨 두면 장소 탭이 나만의 지도 목록이 돼요.</li>
+<li><code>@민수 #[내일 7시] 📍강남역</code>처럼 사람·시간·장소를 같이 붙이면 일정 탭과 인물·장소 탭에 모두 나타나요.</li>
+</ul>
+<p><a href="/notes">TagWorks Notes 열기 →</a> · 처음이라면 <a href="/blog/tagworks-notes-guide">사용법</a>부터 읽어 보세요.</p>`,
+  },
+  {
     // Draft (first post of the personal brand, brand decision 2026-12-10). Written by Claude from the
     // decision document only; fill the ✍️ parts in your own words and check the career facts.
     // To publish: remove draft, set published/updated to the day, run `npm run sitemap`.

@@ -83,7 +83,7 @@ export default async function AccountPage() {
               <span className={styles.plan}>
                 {notes && effectivePlan(notes) === BETA_TESTER_PLAN
                   ? tx("Beta tester", "베타 테스터")
-                  : notes && effectivePlan(notes) !== "free" ? effectivePlan(notes) : tx("Free · beta", "무료 · 베타")}
+                  : notes && effectivePlan(notes) !== "free" ? effectivePlan(notes) : tx("Free", "무료")}
               </span>
             </div>
             <p className={styles.meta}>
@@ -95,11 +95,10 @@ export default async function AccountPage() {
             </p>
             <div className={styles.links}>
               <Link prefetch={false} href="/notes">{tx("Open Notes", "노트 열기")}</Link>
+              {/* Notes is live (2026-12-14): beta recruiting is closed; people who applied can still edit. */}
               {beta?.status === "applied"
                 ? <Link prefetch={false} href={BETA_PATH}>{tx("Beta application sent · edit", "베타 신청 완료 · 수정")}</Link>
-                : !beta || beta.status === "withdrawn"
-                  ? <Link prefetch={false} href={BETA_PATH}>{tx("Become a beta tester", "베타 테스터 신청")}</Link>
-                  : null}
+                : null}
             </div>
           </li>
         </ul>

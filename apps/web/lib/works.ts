@@ -96,12 +96,12 @@ export const WORKS: Work[] = [
     slug: "notes",
     name: "TagWorks Notes",
     href: "/notes",
-    status: "beta",
+    status: "live",
     kind: "app",
     tags: ["만들기", "메모", "일정", "PWA"],
     pinned: true,
     art: { from: "#7c3aed", to: "#ec4899", mark: "#" },
-    homePost: "tagworks-notes-guide",
+    homePost: "tagworks-notes-people-places",
     started: "2026-12",
     summary: [
       "Notes whose tags know what they are: a date tag puts the note on your agenda and reminds you, an amount tag adds up.",
@@ -118,7 +118,6 @@ export const WORKS: Work[] = [
       ["Turn on account sync to use the same notes on your other devices.", "계정 동기화를 켜면 다른 기기에서도 같은 메모를 써요."],
     ],
     open: ["Open TagWorks Notes", "TagWorks Notes 열기"],
-    recruiting: "/labs/notes/beta",
   },  {
     // Live since 2026-12-14: anonymous text posts read one at a time in a shuffled order.
     // (The voice and AI review in the plan, /blog/bamboo-echo-plan, come later.)

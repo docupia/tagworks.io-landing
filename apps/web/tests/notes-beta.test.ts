@@ -24,12 +24,14 @@ test("beta applications need a device and a use case", () => {
   assert.deepEqual(parseBetaApplication(form([["devices", "other"], ["use_case", "x".repeat(1001)]]), "en"), { ok: false, error: "use_case" });
 });
 
-test("the apply page is a login destination and linked from Notes' work page and sitemap", () => {
+test("the apply page stays a login destination; recruiting closed when Notes went live (2026-12-14)", () => {
   assert.equal(carriedDestination(BETA_PATH), BETA_PATH);
   assert.ok(ALLOWED_DESTINATIONS.has(BETA_PATH));
-  assert.equal(WORKS.find((work) => work.slug === "notes")?.recruiting, BETA_PATH);
+  const notes = WORKS.find((work) => work.slug === "notes");
+  assert.equal(notes?.status, "live");
+  assert.equal(notes?.recruiting, undefined);
   const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes(`<loc>https://tagworks.io${BETA_PATH}</loc>`));
+  assert.ok(!sitemap.includes(`<loc>https://tagworks.io${BETA_PATH}</loc>`));
 });
 
 test("the admin email carries the application and replies to the applicant", () => {

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
 import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
@@ -918,7 +917,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   return (
     <div className={styles.app}>
       <div className={`${bar.bar} ${styles.notesBar}`}>
-        <h1 className={`${bar.title} ${styles.title}`}>{tx("Notes", "노트")} <span className={bar.badge}>{tx("Beta", "베타")}</span></h1>
+        <h1 className={`${bar.title} ${styles.title}`}>{tx("Notes", "노트")}</h1>
         <nav className={styles.tabs} aria-label={tx("View", "보기")}>
           <button type="button" aria-pressed={view === "notes" && !settingsOpen} onClick={() => { setView("notes"); setSettingsOpen(false); }}>{tx("Notes", "메모")}</button>
           <button type="button" aria-pressed={view === "agenda" && !settingsOpen} onClick={() => { setView("agenda"); setSettingsOpen(false); }}>{tx("Agenda", "일정")}</button>
@@ -997,9 +996,6 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
           {installPrompt ? <button type="button" className={styles.secondary} onClick={install}>{tx("Install app", "앱으로 설치")}</button> : null}
         </div>
-        <p>
-          <Link prefetch={false} href="/labs/notes/beta">{tx("Become a beta tester: one year free once paid features arrive", "베타 테스터 신청하기: 나중에 유료 기능 1년 무료")}</Link>
-        </p>
         {iosHint ? <p>{tx("On iPhone, tap Share → Add to Home Screen to use Notes like an app.", "iPhone에서는 공유 → 홈 화면에 추가를 누르면 앱처럼 쓸 수 있어요.")}</p> : null}
           </section>
         ) : null}
