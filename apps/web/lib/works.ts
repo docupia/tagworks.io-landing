@@ -156,6 +156,7 @@ export const WORKS: Work[] = [
     kind: "app",
     tags: ["만들기", "가계부", "돈관리"],
     art: { from: "#b45309", to: "#ca8a04", mark: "₩" },
+    homePost: "accountbook-misc-envelope-mvp",
     started: "2026-12",
     summary: [
       "A household account book that doesn't need every purchase: the month's misc budget is set aside as spent, and a quick bank check shows what's really left.",
