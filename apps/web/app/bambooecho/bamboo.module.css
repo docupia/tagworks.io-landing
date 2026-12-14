@@ -1,0 +1,236 @@
+/* Bamboo Echo: one anonymous post at a time on a quiet green page. */
+.mark {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  margin-right: 2px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #15803d, #4d7c0f);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.main {
+  width: min(720px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 20px 0 64px;
+}
+
+.lead {
+  margin: 4px 4px 14px;
+  color: var(--tw-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.stage:focus-visible .viewport { outline: 2px solid #15803d; outline-offset: 4px; border-radius: var(--tw-radius); }
+
+/* Clips the slide-in; the padding leaves room for the card's shadow. */
+.viewport {
+  min-width: 0;
+  min-height: 320px;
+  margin: -8px -8px -20px;
+  padding: 8px 8px 20px;
+  overflow: hidden;
+}
+
+.card {
+  display: flex;
+  min-height: 320px;
+  flex-direction: column;
+  padding: 28px 28px 18px;
+  border: 1px solid #d9e7d4;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(240, 253, 244, 0.9), #fff 40%),
+    #fff;
+  box-shadow: 0 10px 30px rgba(21, 128, 61, 0.08);
+  animation: slide-from-right 0.28s ease-out;
+}
+
+.card[data-direction="prev"] { animation-name: slide-from-left; }
+
+@keyframes slide-from-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slide-from-left {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
+
+.body {
+  flex: 1;
+  max-height: 60vh;
+  margin: 0;
+  overflow-y: auto;
+  color: var(--tw-ink);
+  font-size: 1.08rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed #d9e7d4;
+  color: var(--tw-muted);
+  font-size: 0.8rem;
+}
+
+.arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--tw-line);
+  border-radius: 999px;
+  background: #fff;
+  color: #15803d;
+  cursor: pointer;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.arrow:hover:not(:disabled) { border-color: #15803d; background: #f0fdf4; }
+.arrow:disabled { opacity: 0.35; cursor: default; }
+
+.status {
+  display: grid;
+  min-height: 320px;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1px dashed #cfe3c8;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--tw-text);
+  text-align: center;
+}
+
+.status p { margin: 0; }
+
+.hint {
+  margin: 12px 0 0;
+  color: var(--tw-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* Composer, opened with + in the bar (like Notes) */
+.composer {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #cfe3c8;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.composer h2 {
+  margin: 0;
+  color: var(--tw-ink);
+  font-size: 1rem;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px 14px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 10px;
+  color: var(--tw-ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.textarea:focus { outline: 2px solid #15803d; outline-offset: 1px; }
+
+.composerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+
+.meta {
+  margin-right: auto;
+  color: var(--tw-muted);
+  font-size: 0.8rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--tw-text);
+  font-size: 0.92rem;
+}
+
+.note a { color: #15803d; font-weight: 700; }
+
+.send,
+.ghost,
+.remove {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.send { border: 0; background: #15803d; color: #fff; }
+.send:disabled { opacity: 0.5; cursor: default; }
+.ghost { border: 1px solid var(--tw-line-strong); background: #fff; color: var(--tw-ink); }
+.remove { min-height: 30px; padding: 0 12px; border: 1px solid #fecaca; background: #fff; color: #b91c1c; font-size: 0.78rem; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 20;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--tw-ink);
+  color: #fff;
+  font-size: 0.88rem;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 560px) {
+  /* Phones: swipe, or use the arrows under the card. */
+  .stage { grid-template-columns: 1fr 1fr; grid-template-areas: "view view" "prev next"; }
+  .viewport { grid-area: view; }
+  .arrowPrev { grid-area: prev; justify-self: start; }
+  .arrowNext { grid-area: next; justify-self: end; }
+  .card { padding: 22px 20px 14px; }
+  .body { font-size: 1.02rem; }
+}
