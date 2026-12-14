@@ -6,7 +6,7 @@
 
 import { tagKey } from "./blog-pillars";
 
-export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook";
+export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine";
 type Copy = [english: string, korean: string];
 
 /** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
@@ -173,6 +173,32 @@ export const WORKS: Work[] = [
       ["No account needed. The book stays on your device, with a backup file to export.", "계정 없이 써요. 가계부는 기기에 저장되고, 백업 파일로 내보낼 수 있어요."],
     ],
     open: ["Open Account Book", "가계부 열기"],
+  },
+  {
+    // MVP since 2026-12-15: daily routines (check or count, each at a time of day) and the morning weight.
+    slug: "healthroutine",
+    name: "TagWorks Health Routine",
+    href: "/healthroutine",
+    status: "beta",
+    kind: "app",
+    tags: ["만들기", "운동", "건강"],
+    art: { from: "#e11d48", to: "#f97316", mark: "♥" },
+    started: "2026-12",
+    summary: [
+      "Daily exercise routines and your morning weight in one place: tick off or count each routine at its time, and watch the scale change.",
+      "매일 하는 운동 루틴과 아침 몸무게를 한곳에서. 정해진 시간에 루틴을 체크하거나 갯수를 적고, 몸무게 변화를 한눈에 봐요.",
+    ],
+    why: [
+      "Habits stick when doing them and seeing the result happen in the same place. So the routines you do every day and the weight you check every morning share one screen, and a two-week grid shows whether the routine is really becoming a habit.",
+      "습관은 하는 일과 그 결과를 같은 자리에서 볼 때 붙어요. 그래서 매일 하는 루틴과 매일 아침 재는 몸무게를 한 화면에 두고, 2주 달성표로 루틴이 정말 습관이 되고 있는지 보여 줘요.",
+    ],
+    features: [
+      ["Add routines as done / not done or as a count with a daily target, each at its own time.", "루틴을 \"했다/안 했다\" 또는 하루 목표가 있는 갯수로, 각자 시간과 함께 등록해요."],
+      ["Today's list runs in time order and marks what's past its time; you can fill in earlier days too.", "오늘 화면은 시간 순으로 보여 주고 시간이 지난 루틴을 표시해요. 지난 날도 돌아가서 채울 수 있어요."],
+      ["Log your weight every morning and see the change since last time, a week ago and the start, with a 30-day chart.", "매일 아침 몸무게를 적으면 지난번·일주일 전·처음과 비교한 변화와 30일 그래프를 보여 줘요."],
+      ["Streaks and a two-week grid; no account needed, with a backup file to export.", "연속 달성일과 2주 달성표. 계정 없이 쓰고, 백업 파일로 내보낼 수 있어요."],
+    ],
+    open: ["Open Health Routine", "건강루틴 관리기 열기"],
   },
 ];
 
