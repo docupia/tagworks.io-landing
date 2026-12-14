@@ -50,9 +50,12 @@
   min-height: 320px;
   flex-direction: column;
   padding: 28px 28px 18px;
+  /* A pencil sketch of bamboo in the right margin; the padding keeps text clear of it. */
+  padding-right: 168px;
   border: 1px solid #d9e7d4;
   border-radius: 18px;
   background:
+    url("./bamboo-side.svg") right bottom / 150px 100% no-repeat,
     linear-gradient(180deg, rgba(240, 253, 244, 0.9), #fff 40%),
     #fff;
   box-shadow: 0 10px 30px rgba(21, 128, 61, 0.08);
@@ -231,6 +234,13 @@
   .viewport { grid-area: view; }
   .arrowPrev { grid-area: prev; justify-self: start; }
   .arrowNext { grid-area: next; justify-self: end; }
-  .card { padding: 22px 20px 14px; }
+  /* Phones: the bamboo moves to a band under the footer, below all the text. */
+  .card {
+    padding: 22px 20px 100px;
+    background:
+      url("./bamboo-band.svg") center bottom / 100% 96px no-repeat,
+      linear-gradient(180deg, rgba(240, 253, 244, 0.9), #fff 40%),
+      #fff;
+  }
   .body { font-size: 1.02rem; }
 }
