@@ -100,6 +100,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
             label={tx("Confirm password", "비밀번호 확인")}
             showLabel={tx("Show", "표시")}
             hideLabel={tx("Hide", "숨기기")}
+            matchId="signup-password"
+            mismatchMessage={tx("The passwords don't match.", "비밀번호가 일치하지 않아요.")}
           />
           <AuthSubmitButton pendingLabel={tx("Creating account…", "처리 중…")}>{tx("Create free account", "무료 계정 만들기")}</AuthSubmitButton>
         </form>

@@ -212,6 +212,16 @@
   font-weight: 500;
 }
 
+.fieldError {
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.fieldError:empty {
+  display: none;
+}
+
 .honeypot {
   position: absolute;
   left: -10000px;
