@@ -10,7 +10,7 @@ export type Crumb = { label: ReactNode; href?: string; lang?: string };
  * Consulting, Subscribe…): breadcrumb from Home, optional kicker, title, lead,
  * then whatever the page adds (facts, buttons, filters) as children.
  */
-export function PageHeader({ locale, crumbs, kicker, title, lead, lang, children }: {
+export function PageHeader({ locale, crumbs, kicker, title, lead, lang, wide = false, children }: {
   locale: Locale;
   /** Path after Home; the last one is the current page (no link). */
   crumbs: Crumb[];
@@ -19,10 +19,12 @@ export function PageHeader({ locale, crumbs, kicker, title, lead, lang, children
   lead?: ReactNode;
   /** Language of title and lead when it differs from the page (e.g. a Korean post). */
   lang?: string;
+  /** Let a short title and lead run the full page width, so each stays on one line on a PC (Blog). */
+  wide?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <header className={styles.header}>
+    <header className={wide ? `${styles.header} ${styles.wide}` : styles.header}>
       <nav className={styles.crumbs} aria-label={text(locale, "Breadcrumb", "이동 경로")}>
         <ol>
           <li><Link prefetch={false} href="/">{text(locale, "Home", "홈")}</Link></li>

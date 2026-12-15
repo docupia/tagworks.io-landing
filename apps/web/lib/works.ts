@@ -183,6 +183,7 @@ export const WORKS: Work[] = [
     kind: "app",
     tags: ["만들기", "운동", "건강"],
     art: { from: "#e11d48", to: "#f97316", mark: "♥" },
+    homePost: "health-routine-mvp",
     started: "2026-12",
     summary: [
       "Daily exercise routines and your morning weight in one place: tick off or count each routine at its time, and watch the scale change.",

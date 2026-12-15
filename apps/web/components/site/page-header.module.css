@@ -61,6 +61,11 @@
   word-break: keep-all;
 }
 
+.header.wide .title,
+.header.wide .lead {
+  max-width: none;
+}
+
 /* Section headers */
 .sectionHeader {
   display: flex;

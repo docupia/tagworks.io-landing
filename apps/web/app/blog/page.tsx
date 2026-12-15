@@ -43,7 +43,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
     <div className={home.page}>
       <main id="main" className={styles.blog}>
         <div className={styles.wrap}>
-          <PageHeader locale={locale} crumbs={[{ label: tx("Blog", "블로그") }]}
+          <PageHeader locale={locale} wide crumbs={[{ label: tx("Blog", "블로그") }]}
             title={tx("How things get made, and how to use them", "만드는 이야기와 쓰는 방법")}
             lead={tx(
               "Stories about the things I build, and practical guides for publishing AI-made pages with TagWorks Hosting.",
