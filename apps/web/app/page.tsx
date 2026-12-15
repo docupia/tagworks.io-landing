@@ -11,7 +11,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
-import { projectsInOrder, sortWorks } from "@/lib/works";
+import { getWork, projectsInOrder, sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
 // TagWorks home, by project (2026-12-10): one block per project (what it is, how to
@@ -57,6 +57,9 @@ export default async function BrandHomePage({ searchParams }: {
     post: work.homePost ? BLOG_POSTS.find((post) => post.slug === work.homePost) : undefined,
   }));
   const cases = CONSULTING_CASES.slice(0, 2);
+  // Hosting sign-up right under the search box, so new visitors don't have to scroll past
+  // every newer project to find it (가입 점검 2026-12-15). Same link as the Hosting card.
+  const hostingStart = getWork("hosting")?.start;
 
   return (
     <div className={styles.page}>
@@ -68,6 +71,14 @@ export default async function BrandHomePage({ searchParams }: {
             placeholder={tx("#tag or a title", "#태그 또는 제목으로 검색")} />
           <button type="submit">{tx("Search", "검색")}</button>
         </form>
+        {hostingStart ? (
+          <p className={`${styles.inner} ${styles.homeStart}`}>
+            <Link prefetch={false} href={user ? hostingStart.signedInHref : hostingStart.href}>
+              {pick(user ? hostingStart.signedInLabel : hostingStart.label)}
+              <span aria-hidden="true"> →</span>
+            </Link>
+          </p>
+        ) : null}
         <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="projects-title">
           <SectionHeader id="projects-title" title={tx("Projects", "프로젝트")}
             lead={tx("What I'm building and running now, one project at a time.", "지금 만들고 운영하는 것들이에요. 프로젝트마다 바로 써 보고, 관련 글도 읽어 보세요.")}
