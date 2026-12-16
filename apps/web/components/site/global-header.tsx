@@ -6,7 +6,7 @@ import { GlobalHeaderLink } from "./global-header-link";
 import styles from "./global-header.module.css";
 
 // The one header of tagworks.io, rendered by the root layout on every page
-// (brand pages, hosting, notes, account, admin): logo, Works, Blog, language, log in / account.
+// (brand pages, hosting, notes, account, admin): logo, the public menu, language, log in / account.
 // App-specific menus (hosting, notes) sit below it as their own bars. There is no shared footer.
 export function GlobalHeader({ locale, signedIn }: { locale: Locale; signedIn: boolean }) {
   const tx = (english: string, korean: string) => text(locale, english, korean);
@@ -17,6 +17,10 @@ export function GlobalHeader({ locale, signedIn }: { locale: Locale; signedIn: b
         <span className={styles.wordmark}>TagWorks</span>
       </Link>
       <nav className={styles.nav} aria-label={tx("Main navigation", "주요 메뉴")}>
+        {/* Public menu (2026-12-16): Hosting | Everyday Apps | Labs | Blog | Consulting. Hosting, the paid
+            product, is reached directly, not through Labs. */}
+        <GlobalHeaderLink href="/hosting" className={styles.link}>{tx("Hosting", "호스팅")}</GlobalHeaderLink>
+        <GlobalHeaderLink href="/everyday-apps" className={styles.link}>{tx("Everyday Apps", "생활 앱")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/labs" className={styles.link}>{tx("Labs", "랩스")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/blog" className={styles.link}>{tx("Blog", "블로그")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/consulting" className={styles.link}>{tx("Consulting", "컨설팅")}</GlobalHeaderLink>

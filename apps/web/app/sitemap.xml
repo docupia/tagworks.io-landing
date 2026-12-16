@@ -2,39 +2,43 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://tagworks.io/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://tagworks.io/everyday-apps</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/hosting</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/notes</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/bambooecho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/accountbook</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/labs/healthroutine</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/hosting</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/bambooecho</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/blog</loc>
@@ -86,14 +90,14 @@
   </url>
   <url>
     <loc>https://tagworks.io/consulting</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/hosting/contact</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://tagworks.io/subscribe</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
 </urlset>

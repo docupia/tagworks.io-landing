@@ -57,6 +57,40 @@ export function WorkCard({ work, locale, headingLevel = 3, signedIn = false }: {
   );
 }
 
+/**
+ * One card on /everyday-apps: the whole card opens the app itself (not its Labs page).
+ * Same WORKS entry as Labs; only betas carry a status badge. "About" goes to the Labs page.
+ */
+export function EverydayAppCard({ work, locale, headingLevel = 2 }: { work: Work; locale: Locale; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const art = { "--art-from": work.art.from, "--art-to": work.art.to } as CSSProperties;
+  return (
+    <article className={`${styles.card} ${styles.linked}`}>
+      {work.image
+        ? <img className={styles.thumb} src={work.image} alt="" loading="lazy" />
+        : <span className={`${styles.thumb} ${styles.art}`} style={art} aria-hidden="true"><span>{work.art.mark}</span></span>}
+      <span className={styles.body}>
+        <span className={styles.meta}>
+          {work.status === "beta"
+            ? <span className={styles.status} data-status="beta">{workStatusLabel(locale, "beta")}</span>
+            : null}
+          <span>{workKindLabel(locale, work.kind)}</span>
+        </span>
+        <Heading className={styles.title}>
+          <Link prefetch={false} href={work.href} className={styles.cardLink}>{work.name}</Link>
+        </Heading>
+        {work.everyday ? <span className={styles.tagline}>{text(locale, ...work.everyday)}</span> : null}
+        {work.everydayExample ? <span className={styles.summary}>{text(locale, ...work.everydayExample)}</span> : null}
+        <span className={styles.actions}>
+          <span className={styles.more} aria-hidden="true">{text(locale, ...work.open)} →</span>
+          <Link prefetch={false} className={styles.about} href={`/labs/${work.slug}`}
+            aria-label={`${text(locale, "About", "소개")}: ${work.name}`}>{text(locale, "About", "소개")}</Link>
+        </span>
+      </span>
+    </article>
+  );
+}
+
 /** The dashed "next on the shelf" card that ends a list of works. */
 export function NextWorkCard({ locale, headingLevel = 3 }: { locale: Locale; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";

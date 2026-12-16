@@ -7,10 +7,10 @@ import { projectsInOrder } from "@/lib/works";
 import { AccountNav, type NavApp } from "./account-nav";
 import styles from "./account-shell.module.css";
 
-/** Labs apps people can use: live or in beta. */
+/** Labs apps people can use: live, in beta, or an open experiment (Bamboo Echo, shown as an experiment since 2026-12-16). */
 export function myApps(): NavApp[] {
   return projectsInOrder()
-    .filter((work) => work.status === "live" || work.status === "beta")
+    .filter((work) => work.status === "live" || work.status === "beta" || work.status === "experiment")
     .map((work) => ({
       slug: work.slug,
       name: work.name.replace(/^TagWorks /, ""),

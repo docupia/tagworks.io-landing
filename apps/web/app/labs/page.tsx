@@ -6,7 +6,7 @@ import { NextWorkCard, WorkCard, workKindLabel } from "@/components/site/work-ca
 import { tagKey } from "@/lib/blog-pillars";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
-import { filterWorks, isWorkKind, sortWorks, WORK_KINDS, WORKS, workTags } from "@/lib/works";
+import { filterWorks, isWorkKind, LABS_STATUS_ORDER, sortWorks, WORK_KINDS, WORKS, type WorkStatus, workTags } from "@/lib/works";
 import home from "../brand-home.module.css";
 import styles from "./labs.module.css";
 
@@ -53,6 +53,24 @@ export default async function WorksPage({ searchParams }: { searchParams: Search
   const filtered = Boolean(kind || tag);
   const kinds = WORK_KINDS.filter((value) => all.some((work) => work.kind === value));
   const chip = (active: boolean) => `${styles.chip}${active ? ` ${styles.chipActive}` : ""}`;
+  // Unfiltered, Labs is grouped by status so betas, experiments and works in progress each stand out
+  // (2026-12-16). The cards and their /labs/<slug> pages are the same as before.
+  const groupCopy: Record<WorkStatus, { title: string; lead: string }> = {
+    beta: { title: tx("Beta", "베타"), lead: tx("Usable now, still changing.", "지금 쓸 수 있지만 아직 바뀌고 있어요.") },
+    experiment: { title: tx("Experiments", "실험"), lead: tx("Try-outs, put out early to see how they get used.", "어떻게 쓰이는지 보려고 먼저 내놓은 시도예요.") },
+    live: { title: tx("Released", "정식 운영"), lead: tx("Running for real users.", "실제 사용자를 위해 운영 중이에요.") },
+  };
+  const groups = LABS_STATUS_ORDER.map((status) => ({ status, works: all.filter((work) => work.status === status) }))
+    .filter((group) => group.works.length);
+  const renderGroup = ({ status, works }: (typeof groups)[number]) => (
+    <section key={status} className={styles.group} aria-labelledby={`labs-${status}`}>
+      <h2 id={`labs-${status}`} className={styles.groupTitle}>{groupCopy[status].title}</h2>
+      <p className={styles.groupLead}>{groupCopy[status].lead}</p>
+      <ul className={grid.grid}>
+        {works.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} headingLevel={3} /></li>)}
+      </ul>
+    </section>
+  );
 
   return (
     <div className={home.page}>
@@ -96,10 +114,22 @@ export default async function WorksPage({ searchParams }: { searchParams: Search
               <Link prefetch={false} href="/labs">{tx("Show all", "전체 보기")}</Link>
             </p>
           ) : null}
-          <ul className={grid.grid}>
-            {shown.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} headingLevel={2} /></li>)}
-            {filtered ? null : <li><NextWorkCard locale={locale} headingLevel={2} /></li>}
-          </ul>
+          {filtered ? (
+            <ul className={grid.grid}>
+              {shown.map((work) => <li key={work.slug}><WorkCard work={work} locale={locale} headingLevel={2} /></li>)}
+            </ul>
+          ) : (
+            <>
+              {groups.filter((group) => group.status !== "live").map(renderGroup)}
+              {/* Works in progress sit between the betas and experiments and the released works. */}
+              <section className={styles.group} aria-labelledby="labs-next">
+                <h2 id="labs-next" className={styles.groupTitle}>{tx("In development", "개발 중")}</h2>
+                <p className={styles.groupLead}>{tx("What I'm building next. It shows up on the blog first.", "다음에 내놓을 것들이에요. 블로그에 먼저 올라와요.")}</p>
+                <ul className={grid.grid}><li><NextWorkCard locale={locale} headingLevel={3} /></li></ul>
+              </section>
+              {groups.filter((group) => group.status === "live").map(renderGroup)}
+            </>
+          )}
         </section>
       </main>
     </div>

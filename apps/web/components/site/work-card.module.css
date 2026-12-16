@@ -183,3 +183,24 @@
   border-style: dashed;
   background: var(--tw-soft);
 }
+
+/* EverydayAppCard (/everyday-apps): the one-line job of the app, and a link to its Labs page above the card link. */
+.tagline {
+  color: var(--tw-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.about {
+  position: relative;
+  z-index: 1;
+  color: var(--tw-muted);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about:hover {
+  color: var(--tw-ink);
+}

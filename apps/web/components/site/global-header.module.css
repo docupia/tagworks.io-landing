@@ -99,6 +99,7 @@
       "brand end"
       "nav nav";
     gap: 0 12px;
+    padding-inline: 12px;
   }
 
   .brand {
@@ -111,9 +112,11 @@
     height: 28px;
   }
 
+  /* Five menu items share the row: spread them out, and tighten the gaps so English fits a 360px phone (longer translations scroll sideways). */
   .nav {
     grid-area: nav;
-    gap: 22px;
+    gap: 10px;
+    justify-content: space-between;
     align-self: stretch;
     border-top: 1px solid var(--tw-line);
   }
@@ -126,6 +129,10 @@
   .link,
   .account {
     font-size: 0.92rem;
+  }
+
+  .link {
+    font-size: 0.84rem;
   }
 }
 

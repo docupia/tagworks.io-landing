@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { translate } from "../lib/translations";
-import { filterWorks, sortWorks, WORK_KINDS, WORK_STATUSES, WORKS, workTags } from "../lib/works";
+import { everydayApps, filterWorks, LABS_STATUS_ORDER, sortWorks, WORK_KINDS, WORK_STATUSES, WORKS, workTags } from "../lib/works";
 import { CONSULTING_SERVICES } from "../lib/consulting";
 
 const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
@@ -99,4 +99,35 @@ test("each project's home post is published, and projects run in start order", a
     if (work.homePost) assert.ok(BLOG_POSTS.some((post) => post.slug === work.homePost), `${work.slug}: ${work.homePost} is not published`);
   }
   assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes", "bambooecho", "accountbook", "healthroutine"]);
+});
+
+test("Everyday Apps lists Notes, Account Book and Health Routine, each opening the app", () => {
+  const apps = everydayApps();
+  assert.deepEqual(apps.map((work) => work.slug), ["notes", "accountbook", "healthroutine"]);
+  assert.deepEqual(apps.map((work) => work.href), ["/notes", "/accountbook", "/healthroutine"]);
+  assert.deepEqual(apps.map((work) => work.everyday?.[0]), ["Write it down", "See what’s left to spend", "Check off today’s routine"]);
+  // Same entries as Labs, so a beta reads the same in both places.
+  for (const work of apps) assert.equal(work, WORKS.find((item) => item.slug === work.slug));
+  for (const work of apps) {
+    for (const [english, korean] of [work.everyday, work.everydayExample].filter((copy) => copy !== undefined)) {
+      assert.ok(english.trim() && korean.trim(), work.slug);
+      for (const locale of ["ja", "es", "de", "zh"] as const) assert.notEqual(translate(locale, english), english, `${locale}: ${english}`);
+    }
+  }
+  assert.ok(sitemap.includes("<loc>https://tagworks.io/everyday-apps</loc>"));
+});
+
+test("Labs groups every status, and every work falls in one group", () => {
+  assert.deepEqual([...LABS_STATUS_ORDER].sort(), [...WORK_STATUSES].sort());
+  assert.equal(WORKS.find((work) => work.slug === "bambooecho")?.status, "experiment");
+});
+
+test("the public menu runs Hosting | Everyday Apps | Labs | Blog | Consulting, with no Korea Research", () => {
+  const root = join(__dirname, "..");
+  const header = readFileSync(join(root, "components", "site", "global-header.tsx"), "utf8");
+  const hrefs = [...header.matchAll(/<GlobalHeaderLink href="([^"]+)" className=\{styles\.link\}/g)].map((match) => match[1]);
+  assert.deepEqual(hrefs, ["/hosting", "/everyday-apps", "/labs", "/blog", "/consulting"]);
+  for (const file of [header, readFileSync(join(root, "app", "page.tsx"), "utf8"), sitemap]) {
+    assert.doesNotMatch(file, /korea[\s-]?research/i);
+  }
 });

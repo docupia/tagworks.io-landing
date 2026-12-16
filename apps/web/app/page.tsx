@@ -11,11 +11,13 @@ import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
-import { getWork, projectsInOrder, sortWorks } from "@/lib/works";
+import { everydayApps, getWork, projectsInOrder, sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
 // TagWorks home, by project (2026-12-10): one block per project (what it is, how to
 // start, one blog post about it) → consulting → e-mail subscription → links.
+// Since 2026-12-16 it opens with "Small tools for everyday life." and two buttons side by side:
+// Everyday Apps and Hosting (the paid product, reached without going through Labs).
 // No self-introduction here (that goes in a blog post). A section with nothing to show is left out. The HTML hosting service
 // lives at /hosting. Copy lives here; works, posts and services come from lib/.
 
@@ -64,17 +66,25 @@ export default async function BrandHomePage({ searchParams }: {
   return (
     <div className={styles.page}>
       <main id="main">
-        <h1 className={styles.srOnly}>{tx("TagWorks: latest writing and apps", "TagWorks: 최신 글과 앱")}</h1>
+        <section className={`${styles.inner} ${styles.homeHero}`} aria-labelledby="home-title">
+          <h1 id="home-title">{tx("Small tools for everyday life.", "일상을 위한 작은 도구들.")}</h1>
+          <p className={styles.lead}>{tx("Take notes, track spending, and stay on top of your routines.", "메모하고, 지출을 관리하고, 매일의 루틴을 챙기세요.")}</p>
+          <div className={styles.heroActions}>
+            <Link prefetch={false} className={styles.primary} href="/everyday-apps">{tx("Explore everyday apps", "생활 앱 둘러보기")}</Link>
+            {/* Visitors see the Hosting page (pricing, Start free); members go straight to the upload. */}
+            <Link prefetch={false} className={styles.secondary} href={user ? "/hosting/pages/new" : "/hosting"}>{tx("Publish an HTML page", "HTML 페이지 공개하기")}</Link>
+          </div>
+        </section>
         <form className={`${styles.inner} ${styles.homeSearch}`} action="/search" method="get" role="search">
           <label className={styles.srOnly} htmlFor="home-search">{tx("Search public notes and pages", "공개 메모와 페이지 검색")}</label>
           <input id="home-search" type="search" name="q" maxLength={100} autoComplete="off"
             placeholder={tx("#tag or a title", "#태그 또는 제목으로 검색")} />
           <button type="submit">{tx("Search", "검색")}</button>
         </form>
-        {hostingStart ? (
+        {hostingStart && !user ? (
           <p className={`${styles.inner} ${styles.homeStart}`}>
-            <Link prefetch={false} href={user ? hostingStart.signedInHref : hostingStart.href}>
-              {pick(user ? hostingStart.signedInLabel : hostingStart.label)}
+            <Link prefetch={false} href={hostingStart.href}>
+              {pick(hostingStart.label)}
               <span aria-hidden="true"> →</span>
             </Link>
           </p>
@@ -160,16 +170,30 @@ export default async function BrandHomePage({ searchParams }: {
         </section>
 
         <nav className={`${styles.inner} ${styles.links}`} aria-label={tx("More of TagWorks", "TagWorks 둘러보기")}>
+          {/* Same order as the header menu: Hosting | Everyday Apps | Labs | Blog | Consulting. */}
+          <div>
+            <h2>{tx("Hosting", "호스팅")}</h2>
+            <ul>
+              <li><Link prefetch={false} href="/hosting">TagWorks Hosting</Link></li>
+              <li><Link prefetch={false} href="/hosting/pricing">{tx("Pricing", "요금")}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{tx("Everyday Apps", "생활 앱")}</h2>
+            <ul>
+              {everydayApps().map((work) => <li key={work.slug}><Link prefetch={false} href={work.href}>{work.name}</Link></li>)}
+              <li><Link prefetch={false} href="/everyday-apps">{tx("All everyday apps", "생활 앱 전체")}</Link></li>
+            </ul>
+          </div>
           <div>
             <h2>{tx("Labs", "랩스")}</h2>
             <ul>
-              <li><Link prefetch={false} href="/hosting">TagWorks Hosting</Link></li>
-              <li><Link prefetch={false} href="/notes">TagWorks Notes</Link></li>
+              <li><Link prefetch={false} href="/bambooecho">Bamboo Echo</Link></li>
               <li><Link prefetch={false} href="/labs">{tx("All of Labs", "랩스 전체")}</Link></li>
             </ul>
           </div>
           <div>
-            <h2>{tx("Writing", "글")}</h2>
+            <h2>{tx("Blog", "블로그")}</h2>
             <ul>
               <li><Link prefetch={false} href="/blog">{tx("Blog", "블로그")}</Link></li>
               <li><Link prefetch={false} href="/subscribe">{tx("Get new posts by email", "새 글을 메일로 받기")}</Link></li>

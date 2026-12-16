@@ -51,6 +51,27 @@
   font-weight: 800;
 }
 
+/* /labs: one group per status (beta, experiments, in development, released). */
+.group {
+  margin-top: 36px;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--tw-ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.groupLead {
+  margin: 4px 0 0;
+  color: var(--tw-muted);
+}
+
+.group > ul {
+  margin-top: 16px;
+}
+
 .empty {
   margin: 16px 0 0;
   color: var(--tw-muted);

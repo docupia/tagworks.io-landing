@@ -12,7 +12,7 @@ import { WORKS } from "./works";
 export const SITE_ORIGIN = "https://tagworks.io";
 
 /** When the site's page structure last changed (home, Labs, Hosting outline…). */
-export const SITE_UPDATED = "2026-12-12";
+export const SITE_UPDATED = "2026-12-16";
 
 export interface SitemapEntry { path: string; lastmod: string }
 
@@ -23,6 +23,8 @@ export function sitemapEntries(): SitemapEntry[] {
 
   return [
     { path: "/", lastmod: latest(SITE_UPDATED, newestPost) },
+    // Everyday Apps: the apps people can use today (each card opens the app; the apps are noindex or listed below).
+    { path: "/everyday-apps", lastmod: SITE_UPDATED },
     // Labs: the list and each work (hosting, notes, bambooecho…). The Notes beta form closed when Notes went live.
     { path: "/labs", lastmod: SITE_UPDATED },
     ...WORKS.map((work) => ({ path: `/labs/${work.slug}`, lastmod: SITE_UPDATED })),

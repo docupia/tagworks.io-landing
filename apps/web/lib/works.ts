@@ -48,6 +48,10 @@ export interface Work {
   start?: WorkStart;
   /** Blog post linked from this work's project block on the home page (a published slug; tests check it). */
   homePost?: string;
+  /** One-line card copy on /everyday-apps (the work is listed there when this is set). */
+  everyday?: Copy;
+  /** A short "try this" line under the /everyday-apps card. Only what the app does today. */
+  everydayExample?: Copy;
 }
 
 /** A card button: one target for visitors, another for signed-in members. */
@@ -118,13 +122,20 @@ export const WORKS: Work[] = [
       ["Turn on account sync to use the same notes on your other devices.", "계정 동기화를 켜면 다른 기기에서도 같은 메모를 써요."],
     ],
     open: ["Open TagWorks Notes", "TagWorks Notes 열기"],
+    everyday: ["Write it down", "적어 두기"],
+    // A tag the user adds, read on the Notes agenda. No sentence parsing, no outside calendar sync.
+    everydayExample: [
+      "Try it: write “Call Sam”, add “tomorrow 3pm” in the tag box, and find it on your agenda in Notes.",
+      "이렇게 써 보세요: “Call Sam”이라고 적고 태그 칸에 “tomorrow 3pm”을 추가하면 Notes의 일정에서 볼 수 있어요.",
+    ],
   },  {
     // Live since 2026-12-14: anonymous text posts read one at a time in a shuffled order.
     // (The voice and AI review in the plan, /blog/bamboo-echo-plan, come later.)
     slug: "bambooecho",
     name: "Bamboo Echo",
     href: "/bambooecho",
-    status: "live",
+    // Shown as an experiment in Labs (menu and home rework, 2026-12-16).
+    status: "experiment",
     kind: "app",
     tags: ["만들기", "대나무숲", "익명"],
     art: { from: "#15803d", to: "#0d9488", mark: "竹" },
@@ -173,6 +184,8 @@ export const WORKS: Work[] = [
       ["No account needed. The book stays on your device, with a backup file to export.", "계정 없이 써요. 가계부는 기기에 저장되고, 백업 파일로 내보낼 수 있어요."],
     ],
     open: ["Open Account Book", "가계부 열기"],
+    // Don't promise cent-exact bank matching until decimal amounts are confirmed in the app.
+    everyday: ["See what’s left to spend", "쓸 수 있는 돈이 얼마나 남았는지 보기"],
   },
   {
     // MVP since 2026-12-15: daily routines (check or count, each at a time of day) and the morning weight.
@@ -200,8 +213,19 @@ export const WORKS: Work[] = [
       ["Streaks and a two-week grid; no account needed, with a backup file to export.", "연속 달성일과 2주 달성표. 계정 없이 쓰고, 백업 파일로 내보낼 수 있어요."],
     ],
     open: ["Open Health Routine", "건강루틴 관리기 열기"],
+    everyday: ["Check off today’s routine", "오늘의 루틴 체크하기"],
   },
 ];
+
+/** /everyday-apps: apps people can use today, in this order. Same WORKS entries as Labs. */
+export const EVERYDAY_APP_SLUGS: WorkSlug[] = ["notes", "accountbook", "healthroutine"];
+
+export function everydayApps(): Work[] {
+  return EVERYDAY_APP_SLUGS.map((slug) => WORKS.find((work) => work.slug === slug)).filter((work): work is Work => Boolean(work?.everyday));
+}
+
+/** /labs groups works by status: beta first, then experiments, then released ones. */
+export const LABS_STATUS_ORDER: WorkStatus[] = ["beta", "experiment", "live"];
 
 export function getWork(slug: string): Work | undefined {
   return WORKS.find((work) => work.slug === slug);
