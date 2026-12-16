@@ -33,6 +33,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   // The home footer's shared "Create an account" link carries next=/account: that visitor may want
   // any TagWorks app, so the intro names the account and its apps instead of the hosting pitch.
   const general = next === "/account";
+  // The notes sync link carries next=/notes: that visitor wants their notes on every device,
+  // so the intro talks about syncing notes instead of the hosting pitch.
+  const notes = next === "/notes";
   const loginHref = next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}${plan ? `&plan=${plan}` : ""}`;
 
   return (
@@ -45,6 +48,11 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
           <>
             <h1 className={styles.title}>{tx("Create your TagWorks account", "TagWorks 계정 만들기")}</h1>
             <p className={styles.freeNote}>{tx("One free account for TagWorks Hosting and TagWorks Notes.", "무료 계정 하나로 TagWorks Hosting과 TagWorks Notes를 함께 쓸 수 있어요.")}</p>
+          </>
+        ) : notes ? (
+          <>
+            <h1 className={styles.title}>{tx("Use your notes on every device", "노트를 여러 기기에서 쓰세요")}</h1>
+            <p className={styles.freeNote}>{tx("Create a free account to sync your notes.", "무료 계정을 만들어 메모를 동기화하세요.")}</p>
           </>
         ) : (
           <>

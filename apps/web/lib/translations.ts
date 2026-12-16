@@ -840,6 +840,8 @@ const translations: Record<string, Translation> = {
   "Create your free account": ["無料アカウントを作成しましょう", "Crea tu cuenta gratis", "Erstelle dein kostenloses Konto", "创建你的免费账户"],
   "Create your TagWorks account": ["TagWorksアカウントを作成", "Crea tu cuenta de TagWorks", "Erstelle dein TagWorks-Konto", "创建你的 TagWorks 账户"],
   "One free account for TagWorks Hosting and TagWorks Notes.": ["無料アカウントひとつでTagWorks HostingとTagWorks Notesを使えます。", "Una cuenta gratuita para TagWorks Hosting y TagWorks Notes.", "Ein kostenloses Konto für TagWorks Hosting und TagWorks Notes.", "一个免费账户即可使用 TagWorks Hosting 和 TagWorks Notes。"],
+  "Use your notes on every device": ["メモをすべてのデバイスで使いましょう", "Usa tus notas en todos tus dispositivos", "Nutze deine Notizen auf allen Geräten", "在所有设备上使用你的笔记"],
+  "Create a free account to sync your notes.": ["無料アカウントを作成してメモを同期しましょう。", "Crea una cuenta gratuita para sincronizar tus notas.", "Erstelle ein kostenloses Konto, um deine Notizen zu synchronisieren.", "创建免费账户即可同步你的笔记。"],
   "Publish your first page free. No card required.": ["最初のページは無料で公開できます。カード登録も不要です。", "Publica tu primera página gratis. Sin tarjeta.", "Veröffentliche deine erste Seite kostenlos. Keine Karte nötig.", "第一个页面可免费发布，无需绑卡。"],
   "Confirm password": ["パスワード確認", "Confirmar contraseña", "Passwort bestätigen", "确认密码"],
   "Creating account…": ["アカウント作成中…", "Creando cuenta…", "Konto wird erstellt…", "正在创建账户…"],
