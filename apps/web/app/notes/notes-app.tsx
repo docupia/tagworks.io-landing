@@ -12,7 +12,15 @@ import {
   addTag, boxTags, createNote, exportNotes, ImportError, MAX_BODY_LENGTH, MAX_TAGS, mergeNotes, parseBackup, removeTag, sortNotes,
   updateNote, withInlineTags, type Note,
 } from "@/lib/notes/model";
-import { deleteNote, getSyncState, isStorageAvailable, loadNotes, requestPersistentStorage, saveNote, saveNotes, type SyncState } from "@/lib/notes/store";
+import {
+  deleteNote, getSyncState, isStorageAvailable, loadBoards, loadNotes, requestPersistentStorage, saveBoard, saveCard, saveNote, saveNotes,
+  type SyncState,
+} from "@/lib/notes/store";
+import {
+  addCard, BOARD_STATUSES, boardColumns, createBoard, isCardStatus, MAX_BOARD_NAME, MAX_BOARDS, moveCard, notesOffBoard, removeCard, renameBoard,
+  sortBoards, type Board, type BoardCard, type CardStatus,
+} from "@/lib/notes/boards";
+import { runBoardSync } from "@/lib/notes/boards-client";
 import { disableSync, enableSync, fetchSyncUser, runSync, switchAccount, type SyncUser } from "@/lib/notes/sync-client";
 import { SYNC_NOTE_LIMITS } from "@/lib/notes/sync";
 import { listPublicNotes, publishNote, unpublishNote } from "@/lib/notes/public-client";
@@ -28,7 +36,7 @@ import { GearIcon } from "@/components/app/app-frame";
 import bar from "@/components/app/app-bar.module.css";
 import styles from "./notes.module.css";
 
-type View = "notes" | "agenda" | "people" | "places";
+type View = "notes" | "agenda" | "people" | "places" | "boards";
 type AgendaRange = "upcoming" | "week" | "month" | "all";
 type Status = "loading" | "ready" | "unavailable";
 type Toast = { message: string; undo?: Note };
@@ -88,6 +96,12 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   /** Public notes of the signed-in account: note id → slug of tagworks.io/n/<slug>. */
   const [publicNotes, setPublicNotes] = useState<ReadonlyMap<string, string>>(new Map());
   const [sharingId, setSharingId] = useState<string | null>(null);
+  // Boards (kanban): boards and each note's card, stored apart from the notes.
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [cards, setCards] = useState<ReadonlyMap<string, BoardCard>>(new Map());
+  const [boardId, setBoardId] = useState<string | null>(null);
+  const [boardForm, setBoardForm] = useState<{ mode: "new" | "rename"; name: string } | null>(null);
+  const [pickingNotes, setPickingNotes] = useState(false);
   const syncTimer = useRef<number | null>(null);
   const syncOwner = useRef<string | null>(null);
 
@@ -117,7 +131,14 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
         setStatus("ready");
       })
       .catch(() => setStatus("unavailable"));
-  }, []);
+    // Boards load on their own, so a problem there never keeps the notes from opening.
+    loadBoards().then(showBoards).catch(() => undefined);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function showBoards(loaded: { boards: Board[]; cards: BoardCard[] }) {
+    setBoards(sortBoards(loaded.boards));
+    setCards(new Map(loaded.cards.map((card) => [card.noteId, card])));
+  }
 
   // Offline support. Registered only in production builds so local development never serves stale files.
   useEffect(() => {
@@ -209,7 +230,12 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setSyncPhase("busy");
     const outcome = await runSync(owner);
     if (syncOwner.current !== owner) return; // turned off or switched meanwhile
+    // Boards follow the notes on their own endpoint; if that fails, the notes sync result still stands
+    // and the board changes stay queued for the next run.
+    if (outcome.status === "ok") await runBoardSync(owner);
+    if (syncOwner.current !== owner) return;
     await reloadNotes().catch(() => undefined);
+    await loadBoards().then(showBoards).catch(() => undefined);
     setSyncStateView(await getSyncState().catch(() => null));
     if (outcome.status === "ok") {
       setSyncPhase("on");
@@ -336,6 +362,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
       return;
     }
     setNotes([]);
+    showBoards({ boards: [], cards: [] });
     closeComposer();
     syncOwner.current = user.id;
     await sync();
@@ -574,17 +601,70 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     setToast({ message: tx("The note is private. Its link no longer opens.", "메모를 비공개로 바꿨어요. 이제 링크로 열리지 않아요.") });
   }
 
-  function startEdit(note: Note) {
+  /** Opens a note in the composer. From a board, the board stays in view (stay = true). */
+  function startEdit(note: Note, stay = false) {
     setEditingId(note.id);
     setBody(note.body);
     setTags(boxTags(note, context));
     setTagInput("");
     setTagNotice(null);
     setFormNotice(null);
-    setView("notes");
+    if (!stay) setView("notes");
     setSettingsOpen(false);
     setComposerOpen(true);
     focusComposer();
+  }
+
+  // ---- Boards ----------------------------------------------------------------
+  // Only where a note sits is saved here; the note's text and tags are never changed.
+
+  const storageError = () => setToast({ message: tx("Could not save. Check your browser's storage settings.", "저장하지 못했어요. 브라우저 저장소 설정을 확인해 주세요.") });
+  const currentBoard = boards.find((board) => board.id === boardId) ?? boards[0] ?? null;
+
+  async function submitBoardForm(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!boardForm) return;
+    const board = boardForm.mode === "rename" && currentBoard
+      ? renameBoard(currentBoard, boardForm.name)
+      : createBoard(boardForm.name, crypto.randomUUID());
+    if (!board) return;
+    if (boardForm.mode === "new" && boards.length >= MAX_BOARDS) {
+      setToast({ message: fill(tx("You can have up to {count} boards.", "보드는 {count}개까지 만들 수 있어요."), { count: MAX_BOARDS }) });
+      return;
+    }
+    if (board !== currentBoard) {
+      try { await saveBoard(board); } catch { storageError(); return; }
+      setBoards((current) => sortBoards([...current.filter((item) => item.id !== board.id), board]));
+      scheduleSync();
+    }
+    setBoardId(board.id);
+    setBoardForm(null);
+    if (boardForm.mode === "new") setPickingNotes(true);
+  }
+
+  async function storeCard(card: BoardCard) {
+    try { await saveCard(card); } catch { storageError(); return false; }
+    setCards((current) => new Map(current).set(card.noteId, card));
+    scheduleSync();
+    return true;
+  }
+
+  async function addToBoard(note: Note) {
+    if (!currentBoard) return;
+    const card = addCard(cards.get(note.id), note.id, currentBoard.id);
+    if (card !== cards.get(note.id)) await storeCard(card);
+  }
+
+  async function changeStatus(card: BoardCard, value: string) {
+    if (!isCardStatus(value)) return;
+    const next = moveCard(card, value);
+    if (next !== card) await storeCard(next);
+  }
+
+  async function takeOffBoard(card: BoardCard) {
+    if (await storeCard(removeCard(card))) {
+      setToast({ message: tx("Removed from the board. The note is still in your notes.", "보드에서 뺐어요. 메모는 그대로 남아 있어요.") });
+    }
   }
 
   async function remove(note: Note) {
@@ -822,6 +902,123 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     );
   }
 
+  function statusLabel(status: CardStatus): string {
+    switch (status) {
+      case "todo": return tx("To do", "할 일");
+      case "in_progress": return tx("In progress", "진행 중");
+      case "in_review": return tx("In review", "검토 대기");
+      case "done": return tx("Done", "완료");
+    }
+  }
+
+  /** Boards: pick or make a board, put existing notes on it and move them through four columns. */
+  function boardsView() {
+    const board = currentBoard;
+    const byId = new Map(notes.map((note) => [note.id, note]));
+    const columns = board ? boardColumns(board.id, cards.values(), byId) : [];
+    // The note picker follows the search box, like the other views.
+    const candidates = board ? notesOffBoard(filtered, cards) : [];
+    const form = boardForm ? (
+      <form className={styles.boardForm} onSubmit={submitBoardForm}
+        onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setBoardForm(null); } }}>
+        <label className={styles.srOnly} htmlFor="board-name">{tx("Board name", "보드 이름")}</label>
+        <input id="board-name" value={boardForm.name} maxLength={MAX_BOARD_NAME} autoComplete="off" autoFocus
+          placeholder={tx("Board name, e.g. Work", "보드 이름 (예: 업무)")}
+          onChange={(event) => setBoardForm({ ...boardForm, name: event.target.value })} />
+        <button type="submit" className={styles.primary} disabled={!boardForm.name.trim()}>
+          {boardForm.mode === "rename" ? tx("Save name", "이름 저장") : tx("Create board", "보드 만들기")}
+        </button>
+        <button type="button" className={styles.secondary} onClick={() => setBoardForm(null)}>{tx("Cancel", "취소")}</button>
+      </form>
+    ) : null;
+    return (
+      <section aria-label={tx("Boards", "보드")}>
+        <p className={styles.directoryHint}>
+          {tx("Put notes on a board and move them from To do to Done. The notes themselves stay as they are.", "메모를 보드에 올리고 할 일에서 완료까지 옮겨 보세요. 메모 내용은 그대로예요.")}
+        </p>
+        {!board ? (
+          form ?? (
+            <div className={styles.emptyCard}>
+              <p className={styles.emptyTitle}>{tx("No boards yet.", "아직 보드가 없어요.")}</p>
+              <button type="button" className={styles.primary} onClick={() => setBoardForm({ mode: "new", name: "" })}>+ {tx("New board", "새 보드")}</button>
+            </div>
+          )
+        ) : (
+          <>
+            <div className={styles.boardBar}>
+              <label className={styles.boardPicker}>
+                <span className={styles.srOnly}>{tx("Board", "보드")}</span>
+                <select value={board.id} onChange={(event) => { setBoardId(event.target.value); setBoardForm(null); setPickingNotes(false); }}>
+                  {boards.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <button type="button" className={styles.secondary} onClick={() => setBoardForm({ mode: "rename", name: board.name })}>{tx("Rename", "이름 바꾸기")}</button>
+              <button type="button" className={styles.secondary} onClick={() => setBoardForm({ mode: "new", name: "" })}>+ {tx("New board", "새 보드")}</button>
+              <button type="button" className={styles.primary} aria-expanded={pickingNotes} aria-controls="board-picker"
+                onClick={() => setPickingNotes((open) => !open)}>{pickingNotes ? tx("Done adding", "추가 끝내기") : `+ ${tx("Add notes", "메모 추가")}`}</button>
+            </div>
+            {form}
+            {pickingNotes ? (
+              <div id="board-picker" className={styles.boardPickerList}>
+                <p className={styles.meta}>{tx("Notes that are not on a board yet. Use the search box to narrow them down.", "아직 보드에 없는 메모예요. 검색창으로 좁혀 볼 수 있어요.")}</p>
+                {candidates.length === 0 ? (
+                  <p className={styles.empty}>{notes.length ? tx("Every note here is already on a board.", "보여 줄 메모가 모두 보드에 올라가 있어요.") : tx("You have no notes yet.", "아직 등록된 메모가 없어요.")}</p>
+                ) : (
+                  <ul className={styles.directoryNotes}>
+                    {candidates.map((note) => (
+                      <li key={note.id} className={styles.pickRow}>
+                        <span>{noteTitle(note.body) || tx("(no text)", "(내용 없음)")}</span>
+                        <button type="button" className={styles.link} onClick={() => void addToBoard(note)}
+                          aria-label={fill(tx("Add “{note}” to the board", "“{note}”을(를) 보드에 추가"), { note: noteTitle(note.body, 40) || tx("(no text)", "(내용 없음)") })}>
+                          + {tx("Add", "추가")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
+            <div className={styles.kanban}>
+              {columns.map((column) => (
+                <section key={column.status} className={styles.column} aria-labelledby={`column-${column.status}`}>
+                  <h2 id={`column-${column.status}`} className={styles.columnTitle}>
+                    {statusLabel(column.status)} <span className={styles.meta}>{column.items.length}</span>
+                  </h2>
+                  {column.items.length === 0 ? <p className={styles.columnEmpty}>{tx("No cards", "카드 없음")}</p> : (
+                    <ul className={styles.cards}>
+                      {column.items.map(({ note, card }) => {
+                        const title = noteTitle(note.body) || tx("(no text)", "(내용 없음)");
+                        return (
+                          <li key={card.noteId} className={`${styles.card}${note.id === editingId ? ` ${styles.noteEditing}` : ""}`}>
+                            <button type="button" className={styles.cardOpen} onClick={() => startEdit(note, true)}
+                              aria-label={fill(tx("Open “{note}”", "“{note}” 열기"), { note: title })}>{title}</button>
+                            {note.tags.length ? (
+                              <p className={styles.cardTags}>{note.tags.slice(0, 4).map((key) => describeTag(readStoredTag(key))).join(" · ")}</p>
+                            ) : null}
+                            <div className={styles.cardActions}>
+                              <label>
+                                <span className={styles.srOnly}>{fill(tx("Status of “{note}”", "“{note}” 상태"), { note: title })}</span>
+                                <select value={card.status} onChange={(event) => void changeStatus(card, event.target.value)}>
+                                  {BOARD_STATUSES.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}
+                                </select>
+                              </label>
+                              <button type="button" className={styles.link} onClick={() => void takeOffBoard(card)}
+                                aria-label={fill(tx("Remove “{note}” from the board", "“{note}”을(를) 보드에서 빼기"), { note: title })}>{tx("Remove", "빼기")}</button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    );
+  }
+
   function syncSection() {
     const user = syncUser && syncUser !== "offline" ? syncUser : null;
     const account = user?.email ?? syncState?.email ?? "";
@@ -923,6 +1120,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           <button type="button" aria-pressed={view === "agenda" && !settingsOpen} onClick={() => { setView("agenda"); setSettingsOpen(false); }}>{tx("Agenda", "일정")}</button>
           <button type="button" aria-pressed={view === "people" && !settingsOpen} onClick={() => { setView("people"); setSettingsOpen(false); }}>{tx("People", "인물")}</button>
           <button type="button" aria-pressed={view === "places" && !settingsOpen} onClick={() => { setView("places"); setSettingsOpen(false); }}>{tx("Places", "장소")}</button>
+          <button type="button" aria-pressed={view === "boards" && !settingsOpen} onClick={() => { setView("boards"); setSettingsOpen(false); }}>{tx("Boards", "보드")}</button>
         </nav>
         <button type="button" className={bar.primary} onClick={openComposer} disabled={status !== "ready"}
           aria-controls="note-composer" aria-expanded={composerOpen} aria-label={tx("New note", "새 메모")}>
@@ -1158,6 +1356,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
           </section>
         ) : view === "people" || view === "places" ? (
           directoryView(view === "people" ? "person" : "place", view === "people" ? people : places)
+        ) : view === "boards" ? (
+          boardsView()
         ) : (
           <section aria-label={tx("Agenda", "일정")}>
             <div className={styles.rangeTabs} role="group" aria-label={tx("Period", "기간")}>

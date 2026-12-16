@@ -735,8 +735,8 @@ button.chipActive:hover {
   }
 }
 
-/* Toolbar: components/app/app-bar.module.css. Notes only adds this: with four views
-   (Notes, Agenda, People, Places), phones put the view tabs on their own full-width row
+/* Toolbar: components/app/app-bar.module.css. Notes only adds this: with five views
+   (Notes, Agenda, People, Places, Boards), phones put the view tabs on their own full-width row
    under the title, + and Settings. */
 .title {
   min-width: 0;
@@ -756,7 +756,11 @@ button.chipActive:hover {
 
   .notesBar .tabs button {
     flex: 1;
+    min-width: 0;
     padding: 6px 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -874,3 +878,146 @@ button.chipActive:hover {
 }
 
 .directoryNote time { flex: none; }
+
+/* Boards (2026-12-16): a kanban of existing notes. Four columns side by side,
+   stacked on phones; every move is a <select>, so it works by touch and keyboard. */
+.boardBar,
+.boardForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.boardPicker select,
+.boardForm input,
+.cardActions select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tw-ink);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.boardPicker select { max-width: 240px; font-weight: 650; }
+.boardForm input { flex: 1 1 220px; min-width: 0; }
+
+.boardPickerList {
+  max-height: 320px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--tw-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.boardPickerList > .meta { margin: 0 0 6px; }
+
+.pickRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 4px;
+  font-size: 0.92rem;
+}
+
+.pickRow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickRow button { flex: none; }
+
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.column {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.columnTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.columnEmpty {
+  margin: 0;
+  padding: 8px 2px;
+  color: var(--tw-muted);
+  font-size: 0.82rem;
+}
+
+.cards {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--tw-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.cardOpen {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tw-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.cardOpen:hover { text-decoration: underline; }
+
+.cardTags {
+  margin: 0;
+  color: var(--tw-muted);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cardActions label { min-width: 0; flex: 1 1 110px; }
+.cardActions select { width: 100%; min-height: 32px; font-size: 0.82rem; }
+
+@media (max-width: 640px) {
+  .kanban { grid-template-columns: 1fr; }
+  .boardPicker { flex: 1 1 100%; }
+  .boardPicker select { width: 100%; max-width: none; }
+}
