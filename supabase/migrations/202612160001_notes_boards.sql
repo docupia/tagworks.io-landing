@@ -1,10 +1,11 @@
 -- TagWorks Notes boards (/notes → Boards), synced like the notes themselves.
 --
--- A board has its own id, so renaming it keeps its cards. A card is a note's
--- place on a board (board id + column), one row per (owner, note id): a note
--- can never be on a board twice. Taking a note off a board keeps the row with
--- board_id null so other devices learn about it. Cards are stored apart from
--- public.notes_items, whose sync (notes_sync) is unchanged.
+-- A board shows the notes tagged with its name (worked out on the device, from
+-- the notes' tags). A card is a note's column on one board, one row per
+-- (owner, board id, note id): a note is never twice on the same board. A note
+-- without a card is in "To do". Cards belong to the board id, so a rename keeps
+-- them. They are stored apart from public.notes_items, whose sync (notes_sync)
+-- is unchanged.
 --
 -- The newer updated_at wins for the same board or card. Both tables share one
 -- revision sequence so a device pulls them with one cursor; syncs of one owner
@@ -27,15 +28,15 @@ create table public.notes_boards (
 
 create table public.notes_board_cards (
   owner_id uuid not null references auth.users(id) on delete cascade,
+  board_id text not null,
   note_id text not null,
-  board_id text,
   status text not null default 'todo',
   updated_at timestamptz not null,
   revision bigint not null default nextval('public.notes_boards_revision_seq'),
   synced_at timestamptz not null default now(),
-  primary key (owner_id, note_id),
+  primary key (owner_id, board_id, note_id),
   constraint notes_board_cards_note check (length(note_id) between 1 and 100 and note_id !~ '[[:cntrl:]]'),
-  constraint notes_board_cards_board check (board_id is null or (length(board_id) between 1 and 100 and board_id !~ '[[:cntrl:]]')),
+  constraint notes_board_cards_board check (length(board_id) between 1 and 100 and board_id !~ '[[:cntrl:]]'),
   constraint notes_board_cards_status check (status in ('todo', 'in_progress', 'in_review', 'done'))
 );
 
@@ -49,7 +50,7 @@ revoke all on public.notes_boards, public.notes_board_cards from public, anon, a
 revoke all on sequence public.notes_boards_revision_seq from public, anon, authenticated;
 
 -- Applies a device's board and card changes, then returns one page of rows newer than since_revision.
---   boards: [{ id, name, createdAt, updatedAt }]; cards: [{ noteId, boardId, status, updatedAt }] (200 together at most)
+--   boards: [{ id, name, createdAt, updatedAt }]; cards: [{ boardId, noteId, status, updatedAt }] (200 together at most)
 -- Result: { applied, rejected: [{ kind, id, reason }], boards: [...], cards: [...], cursor, more }
 create function public.notes_boards_sync(
   target_owner_id uuid, since_revision bigint, boards jsonb, cards jsonb, max_boards integer, page_limit integer
@@ -128,7 +129,7 @@ begin
       item_status := item->>'status';
       item_updated := (item->>'updatedAt')::timestamptz;
       if item_id is null or length(item_id) not between 1 and 100 or item_id ~ '[[:cntrl:]]'
-        or (item_board is not null and (length(item_board) not between 1 and 100 or item_board ~ '[[:cntrl:]]'))
+        or item_board is null or length(item_board) not between 1 and 100 or item_board ~ '[[:cntrl:]]'
         or item_status is null or item_status not in ('todo', 'in_progress', 'in_review', 'done')
         or item_updated is null or item_updated > now() + interval '1 day' then
         raise exception 'invalid';
@@ -139,13 +140,12 @@ begin
     end;
 
     select c.updated_at into existing_updated from public.notes_board_cards c
-    where c.owner_id = target_owner_id and c.note_id = item_id;
+    where c.owner_id = target_owner_id and c.board_id = item_board and c.note_id = item_id;
     if found and existing_updated >= item_updated then continue; end if;
 
-    insert into public.notes_board_cards as c (owner_id, note_id, board_id, status, updated_at)
-    values (target_owner_id, item_id, item_board, item_status, item_updated)
-    on conflict (owner_id, note_id) do update set
-      board_id = excluded.board_id,
+    insert into public.notes_board_cards as c (owner_id, board_id, note_id, status, updated_at)
+    values (target_owner_id, item_board, item_id, item_status, item_updated)
+    on conflict (owner_id, board_id, note_id) do update set
       status = excluded.status,
       updated_at = excluded.updated_at,
       revision = nextval('public.notes_boards_revision_seq'),

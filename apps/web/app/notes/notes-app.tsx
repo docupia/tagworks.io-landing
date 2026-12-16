@@ -17,7 +17,7 @@ import {
   type SyncState,
 } from "@/lib/notes/store";
 import {
-  addCard, BOARD_STATUSES, boardColumns, createBoard, isCardStatus, MAX_BOARD_NAME, MAX_BOARDS, moveCard, notesOffBoard, removeCard, renameBoard,
+  BOARD_STATUSES, boardColumns, boardTag, cardId, createBoard, isCardStatus, MAX_BOARD_NAME, MAX_BOARDS, renameBoard, setCardStatus,
   sortBoards, type Board, type BoardCard, type CardStatus,
 } from "@/lib/notes/boards";
 import { runBoardSync } from "@/lib/notes/boards-client";
@@ -50,6 +50,7 @@ const SYNC_DEBOUNCE_MS = 1500;
 const SYNC_INTERVAL_MS = 60_000;
 const LOGIN_FOR_SYNC = "/account/login?next=%2Fnotes";
 const SIGNUP_FOR_SYNC = "/account/signup?next=%2Fnotes";
+const BOARD_COLUMN_LIMIT = 30;
 
 function agendaRange(range: AgendaRange, today: string): DateRange | undefined {
   switch (range) {
@@ -101,7 +102,8 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
   const [cards, setCards] = useState<ReadonlyMap<string, BoardCard>>(new Map());
   const [boardId, setBoardId] = useState<string | null>(null);
   const [boardForm, setBoardForm] = useState<{ mode: "new" | "rename"; name: string } | null>(null);
-  const [pickingNotes, setPickingNotes] = useState(false);
+  /** Columns showing every card (long columns show the first BOARD_COLUMN_LIMIT). */
+  const [openColumns, setOpenColumns] = useState<ReadonlySet<CardStatus>>(new Set());
   const syncTimer = useRef<number | null>(null);
   const syncOwner = useRef<string | null>(null);
 
@@ -137,7 +139,7 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
 
   function showBoards(loaded: { boards: Board[]; cards: BoardCard[] }) {
     setBoards(sortBoards(loaded.boards));
-    setCards(new Map(loaded.cards.map((card) => [card.noteId, card])));
+    setCards(new Map(loaded.cards.map((card) => [cardId(card.boardId, card.noteId), card])));
   }
 
   // Offline support. Registered only in production builds so local development never serves stale files.
@@ -639,32 +641,26 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     }
     setBoardId(board.id);
     setBoardForm(null);
-    if (boardForm.mode === "new") setPickingNotes(true);
+    setOpenColumns(new Set());
   }
 
-  async function storeCard(card: BoardCard) {
-    try { await saveCard(card); } catch { storageError(); return false; }
-    setCards((current) => new Map(current).set(card.noteId, card));
-    scheduleSync();
-    return true;
-  }
-
-  async function addToBoard(note: Note) {
-    if (!currentBoard) return;
-    const card = addCard(cards.get(note.id), note.id, currentBoard.id);
-    if (card !== cards.get(note.id)) await storeCard(card);
-  }
-
-  async function changeStatus(card: BoardCard, value: string) {
+  async function changeStatus(board: Board, note: Note, value: string) {
     if (!isCardStatus(value)) return;
-    const next = moveCard(card, value);
-    if (next !== card) await storeCard(next);
+    const key = cardId(board.id, note.id);
+    const card = setCardStatus(cards.get(key), board.id, note.id, value);
+    if (!card || card === cards.get(key)) return;
+    try { await saveCard(card); } catch { storageError(); return; }
+    setCards((current) => new Map(current).set(key, card));
+    scheduleSync();
   }
 
-  async function takeOffBoard(card: BoardCard) {
-    if (await storeCard(removeCard(card))) {
-      setToast({ message: tx("Removed from the board. The note is still in your notes.", "보드에서 뺐어요. 메모는 그대로 남아 있어요.") });
-    }
+  /** A new note that already carries the board's tag; the board stays in view. */
+  function writeOnBoard(tagKey: string) {
+    resetComposer();
+    setTags([tagKey]);
+    setSettingsOpen(false);
+    setComposerOpen(true);
+    focusComposer();
   }
 
   async function remove(note: Note) {
@@ -911,19 +907,20 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     }
   }
 
-  /** Boards: pick or make a board, put existing notes on it and move them through four columns. */
+  /** Boards: each board shows the notes tagged with its name, in four columns. */
   function boardsView() {
     const board = currentBoard;
-    const byId = new Map(notes.map((note) => [note.id, note]));
-    const columns = board ? boardColumns(board.id, cards.values(), byId) : [];
-    // The note picker follows the search box, like the other views.
-    const candidates = board ? notesOffBoard(filtered, cards) : [];
+    const tag = board ? boardTag(board.name) : null;
+    const tagLabel = tag ? describeTag(tag) : "";
+    // Like People and Places, a board reads all notes (the search box does not narrow it).
+    const columns = board ? boardColumns(board, notes, cards) : [];
+    const total = columns.reduce((sum, column) => sum + column.items.length, 0);
     const form = boardForm ? (
       <form className={styles.boardForm} onSubmit={submitBoardForm}
         onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setBoardForm(null); } }}>
         <label className={styles.srOnly} htmlFor="board-name">{tx("Board name", "보드 이름")}</label>
         <input id="board-name" value={boardForm.name} maxLength={MAX_BOARD_NAME} autoComplete="off" autoFocus
-          placeholder={tx("Board name, e.g. Work", "보드 이름 (예: 업무)")}
+          placeholder={tx("Board name = tag, e.g. work", "보드 이름 = 태그 (예: 업무)")}
           onChange={(event) => setBoardForm({ ...boardForm, name: event.target.value })} />
         <button type="submit" className={styles.primary} disabled={!boardForm.name.trim()}>
           {boardForm.mode === "rename" ? tx("Save name", "이름 저장") : tx("Create board", "보드 만들기")}
@@ -934,7 +931,9 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
     return (
       <section aria-label={tx("Boards", "보드")}>
         <p className={styles.directoryHint}>
-          {tx("Put notes on a board and move them from To do to Done. The notes themselves stay as they are.", "메모를 보드에 올리고 할 일에서 완료까지 옮겨 보세요. 메모 내용은 그대로예요.")}
+          {board && tag
+            ? fill(tx("Notes tagged {tag} show up here. Move them from To do to Done; to take a note off, remove {tag} from it.", "{tag} 태그가 붙은 메모가 여기에 모여요. 할 일에서 완료까지 옮기고, 보드에서 빼려면 메모에서 {tag} 태그를 지우세요."), { tag: tagLabel })
+            : tx("A board collects the notes tagged with its name. Name a board “work” and every note tagged #work shows up on it.", "보드는 이름과 같은 태그가 붙은 메모를 모아 보여 줘요. 보드 이름을 “업무”로 만들면 #업무 메모가 모두 보여요.")}
         </p>
         {!board ? (
           form ?? (
@@ -948,71 +947,68 @@ export function NotesApp({ locale, vapidPublicKey }: { locale: Locale; vapidPubl
             <div className={styles.boardBar}>
               <label className={styles.boardPicker}>
                 <span className={styles.srOnly}>{tx("Board", "보드")}</span>
-                <select value={board.id} onChange={(event) => { setBoardId(event.target.value); setBoardForm(null); setPickingNotes(false); }}>
+                <select value={board.id} onChange={(event) => { setBoardId(event.target.value); setBoardForm(null); setOpenColumns(new Set()); }}>
                   {boards.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </label>
               <button type="button" className={styles.secondary} onClick={() => setBoardForm({ mode: "rename", name: board.name })}>{tx("Rename", "이름 바꾸기")}</button>
               <button type="button" className={styles.secondary} onClick={() => setBoardForm({ mode: "new", name: "" })}>+ {tx("New board", "새 보드")}</button>
-              <button type="button" className={styles.primary} aria-expanded={pickingNotes} aria-controls="board-picker"
-                onClick={() => setPickingNotes((open) => !open)}>{pickingNotes ? tx("Done adding", "추가 끝내기") : `+ ${tx("Add notes", "메모 추가")}`}</button>
+              {tag ? (
+                <button type="button" className={styles.primary} onClick={() => writeOnBoard(tag.key)}>
+                  + {fill(tx("Note with {tag}", "{tag} 메모 쓰기"), { tag: tagLabel })}
+                </button>
+              ) : null}
             </div>
             {form}
-            {pickingNotes ? (
-              <div id="board-picker" className={styles.boardPickerList}>
-                <p className={styles.meta}>{tx("Notes that are not on a board yet. Use the search box to narrow them down.", "아직 보드에 없는 메모예요. 검색창으로 좁혀 볼 수 있어요.")}</p>
-                {candidates.length === 0 ? (
-                  <p className={styles.empty}>{notes.length ? tx("Every note here is already on a board.", "보여 줄 메모가 모두 보드에 올라가 있어요.") : tx("You have no notes yet.", "아직 등록된 메모가 없어요.")}</p>
-                ) : (
-                  <ul className={styles.directoryNotes}>
-                    {candidates.map((note) => (
-                      <li key={note.id} className={styles.pickRow}>
-                        <span>{noteTitle(note.body) || tx("(no text)", "(내용 없음)")}</span>
-                        <button type="button" className={styles.link} onClick={() => void addToBoard(note)}
-                          aria-label={fill(tx("Add “{note}” to the board", "“{note}”을(를) 보드에 추가"), { note: noteTitle(note.body, 40) || tx("(no text)", "(내용 없음)") })}>
-                          + {tx("Add", "추가")}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+            {total === 0 ? (
+              <div className={styles.emptyCard}>
+                <p className={styles.emptyTitle}>{fill(tx("No notes tagged {tag} yet.", "아직 {tag} 태그가 붙은 메모가 없어요."), { tag: tagLabel })}</p>
+                <p>{fill(tx("Add {tag} to a note, or write a new one from here.", "메모에 {tag} 태그를 붙이거나 여기서 새 메모를 써 보세요."), { tag: tagLabel })}</p>
               </div>
-            ) : null}
-            <div className={styles.kanban}>
-              {columns.map((column) => (
-                <section key={column.status} className={styles.column} aria-labelledby={`column-${column.status}`}>
-                  <h2 id={`column-${column.status}`} className={styles.columnTitle}>
-                    {statusLabel(column.status)} <span className={styles.meta}>{column.items.length}</span>
-                  </h2>
-                  {column.items.length === 0 ? <p className={styles.columnEmpty}>{tx("No cards", "카드 없음")}</p> : (
-                    <ul className={styles.cards}>
-                      {column.items.map(({ note, card }) => {
-                        const title = noteTitle(note.body) || tx("(no text)", "(내용 없음)");
-                        return (
-                          <li key={card.noteId} className={`${styles.card}${note.id === editingId ? ` ${styles.noteEditing}` : ""}`}>
-                            <button type="button" className={styles.cardOpen} onClick={() => startEdit(note, true)}
-                              aria-label={fill(tx("Open “{note}”", "“{note}” 열기"), { note: title })}>{title}</button>
-                            {note.tags.length ? (
-                              <p className={styles.cardTags}>{note.tags.slice(0, 4).map((key) => describeTag(readStoredTag(key))).join(" · ")}</p>
-                            ) : null}
-                            <div className={styles.cardActions}>
-                              <label>
-                                <span className={styles.srOnly}>{fill(tx("Status of “{note}”", "“{note}” 상태"), { note: title })}</span>
-                                <select value={card.status} onChange={(event) => void changeStatus(card, event.target.value)}>
-                                  {BOARD_STATUSES.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}
-                                </select>
-                              </label>
-                              <button type="button" className={styles.link} onClick={() => void takeOffBoard(card)}
-                                aria-label={fill(tx("Remove “{note}” from the board", "“{note}”을(를) 보드에서 빼기"), { note: title })}>{tx("Remove", "빼기")}</button>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </section>
-              ))}
-            </div>
+            ) : (
+              <div className={styles.kanban}>
+                {columns.map((column) => {
+                  const open = openColumns.has(column.status);
+                  const shown = open ? column.items : column.items.slice(0, BOARD_COLUMN_LIMIT);
+                  return (
+                    <section key={column.status} className={styles.column} aria-labelledby={`column-${column.status}`}>
+                      <h2 id={`column-${column.status}`} className={styles.columnTitle}>
+                        {statusLabel(column.status)} <span className={styles.meta}>{column.items.length}</span>
+                      </h2>
+                      {column.items.length === 0 ? <p className={styles.columnEmpty}>{tx("No cards", "카드 없음")}</p> : (
+                        <ul className={styles.cards}>
+                          {shown.map(({ note, status }) => {
+                            const title = noteTitle(note.body) || tx("(no text)", "(내용 없음)");
+                            const otherTags = note.tags.filter((key) => key.toLocaleLowerCase() !== tag?.key.toLocaleLowerCase()).slice(0, 4);
+                            return (
+                              <li key={note.id} className={`${styles.card}${note.id === editingId ? ` ${styles.noteEditing}` : ""}`}>
+                                <button type="button" className={styles.cardOpen} onClick={() => startEdit(note, true)}
+                                  aria-label={fill(tx("Open “{note}”", "“{note}” 열기"), { note: title })}>{title}</button>
+                                {otherTags.length ? (
+                                  <p className={styles.cardTags}>{otherTags.map((key) => describeTag(readStoredTag(key))).join(" · ")}</p>
+                                ) : null}
+                                <label className={styles.cardActions}>
+                                  <span className={styles.srOnly}>{fill(tx("Status of “{note}”", "“{note}” 상태"), { note: title })}</span>
+                                  <select value={status} onChange={(event) => void changeStatus(board, note, event.target.value)}>
+                                    {BOARD_STATUSES.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}
+                                  </select>
+                                </label>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                      {column.items.length > BOARD_COLUMN_LIMIT ? (
+                        <button type="button" className={`${styles.link} ${styles.columnMore}`} aria-expanded={open}
+                          onClick={() => setOpenColumns((current) => { const next = new Set(current); if (open) next.delete(column.status); else next.add(column.status); return next; })}>
+                          {open ? tx("Show fewer", "접기") : fill(tx("Show all {count}", "{count}개 모두 보기"), { count: column.items.length })}
+                        </button>
+                      ) : null}
+                    </section>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </section>

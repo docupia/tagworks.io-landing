@@ -2,14 +2,18 @@
 // storage lives in store.ts, the network in boards-client.ts, the database in
 // supabase/migrations/202612160001_notes_boards.sql.
 //
-// A board is a name with its own id, so renaming keeps its cards. A card is not
-// a copy of a note: it is the note's place on a board ("which board, which
-// column"), kept apart from the note's body and tags. One note sits on at most
-// one board. Taking a note off a board keeps the card row with boardId null, so
-// other devices learn about it; the note itself is never touched.
+// A board shows the notes that carry the tag with its name: board "업무" shows
+// every note tagged #업무, so nothing has to be picked one by one. Renaming a
+// board shows the notes with the new name's tag; the notes are never changed.
+// To take a note off a board, remove the tag from the note.
 //
-// Nothing here starts any automatic work: adding or moving a card only records
-// where the note is. A later API can call these same functions.
+// A card is a note's column on one board (board id + note id → status), kept
+// apart from the note's body and tags. A note without a card is in "To do".
+// The card belongs to the board id, so renaming a board back finds the same
+// columns again. Moving a card only records its column; nothing else runs.
+// A later API can call these same functions.
+
+import { classifyTag, type Tag } from "../tags";
 
 export const BOARD_STATUSES = ["todo", "in_progress", "in_review", "done"] as const;
 export type CardStatus = (typeof BOARD_STATUSES)[number];
@@ -26,12 +30,10 @@ export interface Board {
 }
 
 export interface BoardCard {
-  /** The note this card shows; one card per note. */
+  boardId: string;
   noteId: string;
-  /** null once the note was taken off its board. */
-  boardId: string | null;
   status: CardStatus;
-  /** When the card was added, moved or taken off (not when the note was edited). */
+  /** When the card was last moved (not when the note was edited). */
   updatedAt: string;
 }
 
@@ -44,10 +46,18 @@ export function cleanBoardName(name: string): string {
   return name.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_BOARD_NAME).trim();
 }
 
+/**
+ * The tag a board collects, read literally ("#" + name): "업무" → #업무,
+ * "@민수" → the person @민수, and "내일" stays the word, never a date.
+ */
+export function boardTag(name: string): Tag | null {
+  return classifyTag(`#${name}`, { today: "1970-01-01" });
+}
+
 /** Returns null for an empty name. */
 export function createBoard(name: string, id: string, now: Date = new Date()): Board | null {
   const clean = cleanBoardName(name);
-  if (!clean) return null;
+  if (!clean || !boardTag(clean)) return null;
   const at = now.toISOString();
   return { id, name: clean, createdAt: at, updatedAt: at };
 }
@@ -55,7 +65,7 @@ export function createBoard(name: string, id: string, now: Date = new Date()): B
 /** Returns null for an empty name, the same board when nothing changes. */
 export function renameBoard(board: Board, name: string, now: Date = new Date()): Board | null {
   const clean = cleanBoardName(name);
-  if (!clean) return null;
+  if (!clean || !boardTag(clean)) return null;
   return clean === board.name ? board : { ...board, name: clean, updatedAt: now.toISOString() };
 }
 
@@ -64,54 +74,49 @@ export function sortBoards(boards: readonly Board[]): Board[] {
   return [...boards].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
+/** One card per note per board. */
+export function cardId(boardId: string, noteId: string): string {
+  return JSON.stringify([boardId, noteId]);
+}
+
+/** Moves a note to a column of a board; the same card when it is already there. */
+export function setCardStatus(
+  current: BoardCard | undefined, boardId: string, noteId: string, status: CardStatus, now: Date = new Date(),
+): BoardCard | undefined {
+  if ((current?.status ?? "todo") === status && (current || status === "todo")) return current;
+  return { boardId, noteId, status, updatedAt: now.toISOString() };
+}
+
+export interface BoardItem<T> { note: T; status: CardStatus; card?: BoardCard }
+export interface BoardColumn<T> { status: CardStatus; items: BoardItem<T>[] }
+
+/** True when the note carries the board's tag. */
+export function onBoard(note: { tags: readonly string[] }, board: Pick<Board, "name">): boolean {
+  const key = boardTag(board.name)?.key.toLocaleLowerCase();
+  return Boolean(key) && note.tags.some((tag) => tag.toLocaleLowerCase() === key);
+}
+
 /**
- * Puts a note on a board in "To do". A note already on this board keeps its
- * card (no duplicate); a note on another board moves here and starts over.
+ * The board's four columns: every note with the board's tag, in its column
+ * ("To do" when never moved). Most recently moved or edited first.
  */
-export function addCard(current: BoardCard | undefined, noteId: string, boardId: string, now: Date = new Date()): BoardCard {
-  if (current && current.boardId === boardId) return current;
-  return { noteId, boardId, status: "todo", updatedAt: now.toISOString() };
-}
-
-/** Moves a card to another column; the same card when it is already there. */
-export function moveCard(card: BoardCard, status: CardStatus, now: Date = new Date()): BoardCard {
-  if (!card.boardId || card.status === status) return card;
-  return { ...card, status, updatedAt: now.toISOString() };
-}
-
-/** Takes the note off its board. The note, its text and tags stay as they are. */
-export function removeCard(card: BoardCard, now: Date = new Date()): BoardCard {
-  if (!card.boardId) return card;
-  return { ...card, boardId: null, status: "todo", updatedAt: now.toISOString() };
-}
-
-export interface BoardColumn<T> {
-  status: CardStatus;
-  items: { note: T; card: BoardCard }[];
-}
-
-/** The board's four columns. Cards whose note is gone (deleted) are left out; most recently moved first. */
-export function boardColumns<T extends { id: string }>(
-  boardId: string,
-  cards: Iterable<BoardCard>,
-  notes: ReadonlyMap<string, T>,
+export function boardColumns<T extends { id: string; updatedAt: string; tags: readonly string[] }>(
+  board: Board,
+  notes: readonly T[],
+  cards: ReadonlyMap<string, BoardCard>,
 ): BoardColumn<T>[] {
-  const columns = BOARD_STATUSES.map((status) => ({ status, items: [] as { note: T; card: BoardCard }[] }));
-  for (const card of cards) {
-    if (card.boardId !== boardId) continue;
-    const note = notes.get(card.noteId);
-    if (!note) continue;
-    columns[BOARD_STATUSES.indexOf(card.status)].items.push({ note, card });
+  const columns = BOARD_STATUSES.map((status) => ({ status, items: [] as BoardItem<T>[] }));
+  const key = boardTag(board.name)?.key.toLocaleLowerCase();
+  if (!key) return columns;
+  for (const note of notes) {
+    if (!note.tags.some((tag) => tag.toLocaleLowerCase() === key)) continue;
+    const card = cards.get(cardId(board.id, note.id));
+    const status = card?.status ?? "todo";
+    columns[BOARD_STATUSES.indexOf(status)].items.push({ note, status, card });
   }
-  for (const column of columns) {
-    column.items.sort((a, b) => b.card.updatedAt.localeCompare(a.card.updatedAt) || a.card.noteId.localeCompare(b.card.noteId));
-  }
+  const at = (item: BoardItem<T>) => (item.card && item.card.updatedAt > item.note.updatedAt ? item.card.updatedAt : item.note.updatedAt);
+  for (const column of columns) column.items.sort((a, b) => at(b).localeCompare(at(a)) || a.note.id.localeCompare(b.note.id));
   return columns;
-}
-
-/** Notes that are not on any board, in the given order. */
-export function notesOffBoard<T extends { id: string }>(notes: readonly T[], cards: ReadonlyMap<string, BoardCard>): T[] {
-  return notes.filter((note) => !cards.get(note.id)?.boardId);
 }
 
 // ---- Sync ---------------------------------------------------------------------
@@ -125,21 +130,21 @@ export const BOARD_SYNC_BATCH_MAX = 200;
 export const BOARD_SYNC_PAGE_LIMIT = 500;
 export const BOARD_SYNC_BODY_LIMIT = 256 * 1024;
 
-/** A local change waiting to be sent. key is "board:<id>" or "card:<noteId>". */
+/** A local change waiting to be sent. key is "board:<id>" or "card:" + cardId(board, note). */
 export interface BoardPending {
   key: string;
   updatedAt: string;
 }
 
 export const boardKey = (id: string) => `board:${id}`;
-export const cardKey = (noteId: string) => `card:${noteId}`;
+export const cardKey = (boardId: string, noteId: string) => `card:${cardId(boardId, noteId)}`;
 
 export function boardPending(board: Board): BoardPending {
   return { key: boardKey(board.id), updatedAt: board.updatedAt };
 }
 
 export function cardPending(card: BoardCard): BoardPending {
-  return { key: cardKey(card.noteId), updatedAt: card.updatedAt };
+  return { key: cardKey(card.boardId, card.noteId), updatedAt: card.updatedAt };
 }
 
 export interface BoardSyncPush {
@@ -169,7 +174,7 @@ export function pendingToBoardChanges(
       const board = boards.get(item.key.slice(6));
       if (board) out.boards.push(board);
     } else if (item.key.startsWith("card:")) {
-      const card = cards.get(item.key.slice(5));
+      const card = cards.get(item.key.slice(5)); // cards are keyed by cardId
       if (card) out.cards.push(card);
     }
   }
@@ -202,10 +207,11 @@ export interface BoardRemotePlan {
 /**
  * Decides what pulled rows do on this device. A row replaces the local copy
  * unless this device holds a newer change that is still waiting to be sent.
- * Cards are keyed by note id, so a note can never show up twice.
+ * Cards are keyed by board and note, so a note never shows up twice on a board.
  */
 export function planRemoteBoards(
   rows: { boards: readonly Board[]; cards: readonly BoardCard[] },
+  /** cards keyed by cardId(boardId, noteId). */
   local: { boards: ReadonlyMap<string, Board>; cards: ReadonlyMap<string, BoardCard> },
   pending: ReadonlyMap<string, BoardPending>,
 ): BoardRemotePlan {
@@ -221,7 +227,7 @@ export function planRemoteBoards(
     consider(boardKey(row.id), row, local.boards.get(row.id), (a, b) => a.name === b.name, plan.boards);
   }
   for (const row of rows.cards) {
-    consider(cardKey(row.noteId), row, local.cards.get(row.noteId), (a, b) => a.boardId === b.boardId && a.status === b.status, plan.cards);
+    consider(cardKey(row.boardId, row.noteId), row, local.cards.get(cardId(row.boardId, row.noteId)), (a, b) => a.status === b.status, plan.cards);
   }
   return plan;
 }
@@ -252,10 +258,10 @@ export function readCard(value: unknown): BoardCard {
   const item = value as Partial<BoardCard> | null;
   if (!item || typeof item !== "object" || Array.isArray(item)) throw new InvalidBoardSyncRequest("Each card must be an object.");
   if (!validId(item.noteId)) throw new InvalidBoardSyncRequest("Invalid note id.");
-  if (item.boardId !== null && !validId(item.boardId)) throw new InvalidBoardSyncRequest("Invalid board id.");
+  if (!validId(item.boardId)) throw new InvalidBoardSyncRequest("Invalid board id.");
   if (!isCardStatus(item.status)) throw new InvalidBoardSyncRequest("Invalid status.");
   if (typeof item.updatedAt !== "string" || !ISO.test(item.updatedAt)) throw new InvalidBoardSyncRequest("Invalid updatedAt.");
-  return { noteId: item.noteId, boardId: item.boardId ?? null, status: item.status, updatedAt: item.updatedAt };
+  return { boardId: item.boardId, noteId: item.noteId, status: item.status, updatedAt: item.updatedAt };
 }
 
 /** Validates a POST /api/notes/boards body: { cursor, boards, cards }. */

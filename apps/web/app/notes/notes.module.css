@@ -879,8 +879,8 @@ button.chipActive:hover {
 
 .directoryNote time { flex: none; }
 
-/* Boards (2026-12-16): a kanban of existing notes. Four columns side by side,
-   stacked on phones; every move is a <select>, so it works by touch and keyboard. */
+/* Boards (2026-12-16): the notes tagged with a board's name, in four columns side by
+   side (stacked on phones). Every move is a <select>, so it works by touch and keyboard. */
 .boardBar,
 .boardForm {
   display: flex;
@@ -905,35 +905,6 @@ button.chipActive:hover {
 
 .boardPicker select { max-width: 240px; font-weight: 650; }
 .boardForm input { flex: 1 1 220px; min-width: 0; }
-
-.boardPickerList {
-  max-height: 320px;
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  overflow-y: auto;
-  border: 1px solid var(--tw-line);
-  border-radius: 12px;
-  background: #fff;
-}
-
-.boardPickerList > .meta { margin: 0 0 6px; }
-
-.pickRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 4px;
-  font-size: 0.92rem;
-}
-
-.pickRow span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pickRow button { flex: none; }
 
 .kanban {
   display: grid;
@@ -1013,8 +984,12 @@ button.chipActive:hover {
   gap: 6px;
 }
 
-.cardActions label { min-width: 0; flex: 1 1 110px; }
 .cardActions select { width: 100%; min-height: 32px; font-size: 0.82rem; }
+
+.columnMore {
+  margin-top: 8px;
+  font-size: 0.82rem;
+}
 
 @media (max-width: 640px) {
   .kanban { grid-template-columns: 1fr; }

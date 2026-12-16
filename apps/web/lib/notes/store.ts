@@ -9,14 +9,15 @@
 // text; keep that store's name and shape.
 //
 // Boards (boards.ts) live in their own stores ("boards", "cards" and
-// "boardPending", added in version 3), apart from the notes' text and tags.
+// "boardPending"), apart from the notes' text and tags. Version 4 keys cards by
+// [boardId, noteId]; version 3 (only on test branches) keyed them by note id.
 
 import type { Note } from "./model";
 import type { PendingChange, RemotePlan } from "./sync";
-import { boardPending, cardPending, type Board, type BoardCard, type BoardPending, type BoardRemotePlan } from "./boards";
+import { boardPending, cardKey, cardPending, type Board, type BoardCard, type BoardPending, type BoardRemotePlan } from "./boards";
 
 export const NOTES_DB_NAME = "tagworks-notes";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const NOTES = "notes";
 const PENDING = "pending";
 const META = "meta";
@@ -58,7 +59,12 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(PENDING)) db.createObjectStore(PENDING, { keyPath: "id" });
       if (!db.objectStoreNames.contains(META)) db.createObjectStore(META);
       if (!db.objectStoreNames.contains(BOARDS)) db.createObjectStore(BOARDS, { keyPath: "id" });
-      if (!db.objectStoreNames.contains(CARDS)) db.createObjectStore(CARDS, { keyPath: "noteId" });
+      // Version 3 cards (one per note) do not fit per-board columns: start them over.
+      if (db.objectStoreNames.contains(CARDS) && !Array.isArray(request.transaction?.objectStore(CARDS).keyPath)) {
+        db.deleteObjectStore(CARDS);
+        if (db.objectStoreNames.contains(BOARD_PENDING)) db.deleteObjectStore(BOARD_PENDING);
+      }
+      if (!db.objectStoreNames.contains(CARDS)) db.createObjectStore(CARDS, { keyPath: ["boardId", "noteId"] });
       if (!db.objectStoreNames.contains(BOARD_PENDING)) db.createObjectStore(BOARD_PENDING, { keyPath: "key" });
     };
     request.onsuccess = () => {
@@ -273,7 +279,7 @@ export async function saveBoard(board: Board): Promise<void> {
   });
 }
 
-/** Saves a card (added, moved or taken off its board) and queues it for sync. */
+/** Saves a card (a note moved to another column) and queues it for sync. */
 export async function saveCard(card: BoardCard): Promise<void> {
   await transact([CARDS, BOARD_PENDING], "readwrite", (s) => {
     s[CARDS].put(card);
@@ -326,7 +332,7 @@ export async function applyRemoteBoards(plan: BoardRemotePlan, cursor: number): 
       };
     };
     for (const board of plan.boards) keep(`board:${board.id}`, board.updatedAt, () => s[BOARDS].put(board));
-    for (const card of plan.cards) keep(`card:${card.noteId}`, card.updatedAt, () => s[CARDS].put(card));
+    for (const card of plan.cards) keep(cardKey(card.boardId, card.noteId), card.updatedAt, () => s[CARDS].put(card));
     settleBoards(s[BOARD_PENDING], plan.settle);
     s[META].put(cursor, BOARD_CURSOR_KEY);
     return () => undefined;

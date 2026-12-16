@@ -2,7 +2,7 @@
 // (sync-client.ts) for the same account; see boards.ts for the rules.
 
 import {
-  batchBoardChanges, pendingToBoardChanges, planRemoteBoards, readBoard, readCard, type BoardPending, type BoardSyncResponse,
+  batchBoardChanges, cardId, cardKey, pendingToBoardChanges, planRemoteBoards, readBoard, readCard, type BoardPending, type BoardSyncResponse,
 } from "./boards";
 import { applyRemoteBoards, getBoardCursor, getSyncState, loadBoardPending, loadBoards, settleBoardPending } from "./store";
 
@@ -47,7 +47,7 @@ async function syncOnce(owner: string): Promise<BoardSyncOutcome> {
   const changes = pendingToBoardChanges(
     pending,
     new Map(local.boards.map((board) => [board.id, board])),
-    new Map(local.cards.map((card) => [card.noteId, card])),
+    new Map(local.cards.map((card) => [cardId(card.boardId, card.noteId), card])),
   );
   const batches = batchBoardChanges(changes);
 
@@ -57,16 +57,17 @@ async function syncOnce(owner: string): Promise<BoardSyncOutcome> {
   for (let round = 0; (round < batches.length || more) && round < MAX_ROUNDS; round += 1) {
     const batch = batches[round] ?? { boards: [], cards: [] };
     const response = await post(owner, { cursor, ...batch });
-    const kept = new Set(response.rejected.filter((item) => item.reason === "limit").map((item) => `${item.kind}:${item.id}`));
+    // Only new boards can hit the plan limit; those stay queued.
+    const kept = new Set(response.rejected.filter((item) => item.reason === "limit" && item.kind === "board").map((item) => `board:${item.id}`));
     limited += kept.size;
-    const sent = [...batch.boards.map((board) => `board:${board.id}`), ...batch.cards.map((card) => `card:${card.noteId}`)];
+    const sent = [...batch.boards.map((board) => `board:${board.id}`), ...batch.cards.map((card) => cardKey(card.boardId, card.noteId))];
     await settleBoardPending(sent.filter((key) => !kept.has(key))
       .map((key) => pendingByKey.get(key)).filter((item): item is BoardPending => Boolean(item)));
 
     const [current, currentPending] = await Promise.all([loadBoards(), loadBoardPending()]);
     const plan = planRemoteBoards(
       response,
-      { boards: new Map(current.boards.map((board) => [board.id, board])), cards: new Map(current.cards.map((card) => [card.noteId, card])) },
+      { boards: new Map(current.boards.map((board) => [board.id, board])), cards: new Map(current.cards.map((card) => [cardId(card.boardId, card.noteId), card])) },
       new Map(currentPending.map((item) => [item.key, item])),
     );
     cursor = Number(response.cursor);

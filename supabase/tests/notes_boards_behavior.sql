@@ -50,10 +50,16 @@ begin
   select count(*) into n from public.notes_board_cards c where c.owner_id = a;
   if n <> 1 then raise exception 'duplicate cards: %', n; end if;
 
-  -- Taking the note off the board keeps a row with board_id null.
+  -- The same note on a second board (two board tags) has its own column there.
   result := public.notes_boards_sync(a, (result->>'cursor')::bigint, '[]'::jsonb,
-    '[{"noteId":"n1","boardId":null,"status":"todo","updatedAt":"2026-12-16T03:00:00.000Z"}]'::jsonb, 100, 500);
-  if result->'cards'->0->'boardId' <> 'null'::jsonb then raise exception 'remove failed: %', result; end if;
+    '[{"noteId":"n1","boardId":"b2","status":"done","updatedAt":"2026-12-16T03:00:00.000Z"}]'::jsonb, 100, 500);
+  if (result->>'applied')::int <> 1 or result->'cards'->0->>'boardId' <> 'b2' then raise exception 'second board failed: %', result; end if;
+  select count(*) into n from public.notes_board_cards c where c.owner_id = a and c.note_id = 'n1';
+  if n <> 2 then raise exception 'expected one card per board: %', n; end if;
+  -- A card without a board is refused.
+  result := public.notes_boards_sync(a, (result->>'cursor')::bigint, '[]'::jsonb,
+    '[{"noteId":"n1","boardId":null,"status":"todo","updatedAt":"2026-12-16T04:00:00.000Z"}]'::jsonb, 100, 500);
+  if result->'rejected'->0->>'reason' <> 'invalid' then raise exception 'null board accepted: %', result; end if;
 
   -- A fresh device pulls everything from 0, one row per board and card, in pages.
   result := public.notes_boards_sync(a, 0, '[]'::jsonb, '[]'::jsonb, 100, 1);
@@ -61,7 +67,7 @@ begin
     raise exception 'paging failed: %', result;
   end if;
   result := public.notes_boards_sync(a, (result->>'cursor')::bigint, '[]'::jsonb, '[]'::jsonb, 100, 500);
-  if jsonb_array_length(result->'boards') + jsonb_array_length(result->'cards') <> 1 or (result->>'more')::boolean then
+  if jsonb_array_length(result->'boards') + jsonb_array_length(result->'cards') <> 2 or (result->>'more')::boolean then
     raise exception 'paging rest failed: %', result;
   end if;
 
