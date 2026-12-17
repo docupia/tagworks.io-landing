@@ -41,3 +41,59 @@ test("motion helpers are deterministic", () => {
   const b = seeded(7);
   assert.deepEqual([a(), a(), a()], [b(), b(), b()]);
 });
+
+// 0002 — comic playground physics
+import { advanceDemo, createWorld, demoWorldAt, FLOOR_Y, IDLE_INPUT, step } from "../components/webdesign/toon/physics";
+
+const WORDS = { thud: "THUD!", bam: "BAM!", tok: "TOK!", boing: "BOING!", bonk: "BONK!" };
+const CHIPS = [{ label: "#Making", color: "#bfdbfe" }];
+
+test("0002 demo replays to the same frame every time", () => {
+  const a = demoWorldAt(WORDS, CHIPS, 9.3);
+  const b = createWorld(WORDS, CHIPS);
+  advanceDemo(b, 4);
+  advanceDemo(b, 9.3);
+  assert.deepEqual([a.hero.x, a.hero.y, a.hero.vx, a.hero.vy, a.score], [b.hero.x, b.hero.y, b.hero.vx, b.hero.vy, b.score]);
+  assert.deepEqual(a.log, b.log);
+});
+
+test("0002 demo shows every collision effect", () => {
+  const world = demoWorldAt(WORDS, CHIPS, 16);
+  const kinds = new Set(world.log.map((item) => item.kind));
+  for (const kind of ["jump", "airJump", "tok", "thud", "bam", "boing", "collect"] as const) assert.ok(kinds.has(kind), kind);
+  // Nothing escapes the room.
+  assert.ok(world.hero.x >= 20 && world.hero.x + world.hero.w <= 1900 && world.hero.y + world.hero.h <= FLOOR_Y);
+});
+
+test("0002 gravity lands a dropped hero on the floor with a THUD", () => {
+  const world = createWorld(WORDS, CHIPS);
+  world.hero.x = 1100;
+  world.hero.y = 100;
+  for (let i = 0; i < 120; i += 1) step(world, IDLE_INPUT);
+  assert.equal(world.hero.y + world.hero.h, FLOOR_Y);
+  assert.ok(world.hero.onGround);
+  assert.ok(world.log.some((item) => item.kind === "thud"));
+});
+
+test("0002 pointing at the edge runs the hero into the wall (BAM), close by only walks", () => {
+  const world = createWorld(WORDS, CHIPS);
+  world.hero.x = 1000;
+  for (let i = 0; i < 10; i += 1) step(world, { ...IDLE_INPUT, targetX: 1250 });
+  assert.equal(world.hero.mode, "walk");
+  world.hero.x = 450;
+  for (let i = 0; i < 120; i += 1) step(world, { ...IDLE_INPUT, targetX: 5 });
+  assert.ok(world.log.some((item) => item.kind === "bam"));
+});
+
+test("0002 platforms are one-way: jump up through, land on top", () => {
+  const world = createWorld(WORDS, CHIPS);
+  world.hero.x = 420; // under the first platform (300…620, top 720)
+  // A standing jump falls short of 240 px; the air jump gets there.
+  step(world, { ...IDLE_INPUT, jumpPressed: true, jumpHeld: true });
+  for (let i = 0; i < 15; i += 1) step(world, { ...IDLE_INPUT, jumpHeld: true });
+  step(world, { ...IDLE_INPUT, jumpPressed: true, jumpHeld: true });
+  for (let i = 0; i < 25; i += 1) step(world, { ...IDLE_INPUT, jumpHeld: true });
+  for (let i = 0; i < 60; i += 1) step(world, IDLE_INPUT);
+  assert.ok(world.hero.onGround);
+  assert.equal(world.hero.y + world.hero.h, 720);
+});

@@ -115,3 +115,16 @@
     width: calc(100% - 24px);
   }
 }
+
+.controls {
+  padding-bottom: 0;
+}
+
+.controlList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--tw-body);
+  line-height: 1.6;
+}

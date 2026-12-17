@@ -79,3 +79,20 @@
   font-size: 14px;
   text-align: right;
 }
+
+.replay {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--tw-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tw-body);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.range:disabled {
+  opacity: 0.4;
+}

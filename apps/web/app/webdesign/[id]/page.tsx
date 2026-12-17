@@ -51,9 +51,20 @@ export default async function WebdesignPage({ params }: Props) {
             lead={tx(...item.summary)} />
         </section>
         <section className={styles.stageWrap}>
-          <WebdesignStage id={item.id} duration={item.duration} poster={item.poster} locale={locale}
-            labels={{ play: tx("Play", "재생"), pause: tx("Pause", "일시정지"), timeline: tx("Timeline", "타임라인") }} />
+          <WebdesignStage id={item.id} duration={item.duration} poster={item.poster} locale={locale} interactive={item.interactive}
+            labels={{
+              play: tx("Play", "재생"), pause: tx("Pause", "일시정지"), timeline: tx("Timeline", "타임라인"),
+              live: tx("Playing live", "직접 조종 중"), replay: tx("Replay demo", "데모 다시 보기"),
+            }} />
         </section>
+        {item.controls ? (
+          <section className={`${home.inner} ${styles.howto} ${styles.controls}`} aria-labelledby="webdesign-controls">
+            <h2 id="webdesign-controls" className={styles.howtoTitle}>{tx("How to play", "조작 방법")}</h2>
+            <ul className={styles.controlList}>
+              {item.controls.map((line) => <li key={line[0]}>{tx(...line)}</li>)}
+            </ul>
+          </section>
+        ) : null}
         <section className={`${home.inner} ${styles.howto}`} aria-labelledby="webdesign-howto">
           <h2 id="webdesign-howto" className={styles.howtoTitle}>{tx("Use it as video material", "영상 재료로 쓰기")}</h2>
           <dl className={styles.howtoList}>
