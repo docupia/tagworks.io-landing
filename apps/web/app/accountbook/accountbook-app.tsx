@@ -3,15 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { GearIcon } from "@/components/app/app-frame";
 import bar from "@/components/app/app-bar.module.css";
+import { ResetButtons, SyncPanel } from "@/components/app/sync-panel";
+import type { SyncCopy } from "@/lib/app-sync/copy";
+import { useAppSync, type AppSync } from "@/lib/app-sync/use-app-sync";
 import type { AccountBookCopy } from "./copy";
 import {
   addMonths, bookBalance, cleanMemo, cleanUnit, formatMoney, MAX_UNIT, UNIT_PRESETS, entriesOf, envelope, monthOf, monthSummary, newBook, newId,
   parseAmount, parseBook, recordCheck, reconcile, removeEntry, setMiscBudget, ensureMisc,
   type Book, type Entry, type EntryKind, type MoneyUnit,
 } from "./ledger";
+import { accountBookAdapter } from "./records";
 import styles from "./accountbook.module.css";
 
 const STORAGE_KEY = "tagworks-accountbook";
+const LOGIN_FOR_SYNC = "/account/login?next=%2Faccountbook";
 type ComposerKind = Extract<EntryKind, "income" | "expense" | "miscUse">;
 
 function localToday(): string {
@@ -29,6 +34,16 @@ function loadBook(): Book | null {
   }
 }
 
+/** Writes the book now (records pulled from the account); no book left means none is saved. */
+function saveBook(book: Book | null) {
+  try {
+    if (book) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(book));
+    else window.localStorage.removeItem(STORAGE_KEY);
+  } catch { /* storage full or blocked */ }
+}
+
+const emptyBook = () => null;
+
 /** A saved book this version can't read is set aside, never overwritten by a new one. */
 function keepUnreadable(saved: string): null {
   try { window.localStorage.setItem(`${STORAGE_KEY}-unreadable-${Date.now()}`, saved); } catch { /* ignore */ }
@@ -43,7 +58,7 @@ function groupDigits(value: string, localeTag: string, allowNegative = false): s
   return `${negative ? "-" : ""}${new Intl.NumberFormat(localeTag).format(Number(digits))}`;
 }
 
-export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; localeTag: string }) {
+export function AccountBookApp({ copy, syncCopy, localeTag }: { copy: AccountBookCopy; syncCopy: SyncCopy; localeTag: string }) {
   // undefined while reading the device; null when there is no book yet (setup).
   const [book, setBook] = useState<Book | null | undefined>(undefined);
   const [today, setToday] = useState("");
@@ -57,9 +72,21 @@ export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; loc
     const day = localToday();
     setToday(day);
     setMonth(monthOf(day));
-    const saved = loadBook();
-    setBook(saved ? ensureMisc(saved, monthOf(day)) : null);
+    setBook(loadBook());
   }, []);
+
+  // Books this month's misc budget once the book is there (also after records arrive from the account).
+  useEffect(() => {
+    if (!book || !today) return;
+    const next = ensureMisc(book, monthOf(today));
+    if (next !== book) setBook(next);
+  }, [book, today]);
+
+  // Opt-in account sync (settings): every change below is sent as record changes when it is on.
+  const sync = useAppSync<Book | null>({
+    app: "accountbook", storageKey: STORAGE_KEY, state: book, setState: setBook, adapter: accountBookAdapter,
+    empty: emptyBook, load: loadBook, save: saveBook,
+  });
 
   useEffect(() => {
     // Only a book is written; the saved copy is removed only by "Delete everything".
@@ -108,6 +135,9 @@ export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; loc
             const day = today || localToday();
             setBook(newBook(start, day, budget, chosen));
           }} />
+          {/* A book kept in the account (from another device) can be brought here before starting a new one. */}
+          <SyncPanel copy={syncCopy} sync={sync} loginHref={LOGIN_FOR_SYNC} localeTag={localeTag}
+            styles={{ group: `${styles.card} ${styles.syncCard}`, note: styles.note, actions: styles.actions, button: styles.button, ghost: styles.ghost }} />
         </main>
       </div>
     );
@@ -132,7 +162,7 @@ export function AccountBookApp({ copy, localeTag }: { copy: AccountBookCopy; loc
   };
 
   const settings = (
-    <Settings copy={copy} localeTag={localeTag} book={book} unit={unit}
+    <Settings copy={copy} syncCopy={syncCopy} sync={sync} localeTag={localeTag} book={book} unit={unit}
       onSave={(start, startDate, budget, chosen) => {
         setBook(setMiscBudget({ ...book, startBalance: start, startDate, unit: chosen }, budget, currentMonth));
         say(copy.saved);
@@ -422,8 +452,8 @@ function Reconcile({ copy, localeTag, book, money, signed, dayName, onRecord }: 
   );
 }
 
-function Settings({ copy, localeTag, book, unit: savedUnit, onSave, onImport, onReset, onError }: {
-  copy: AccountBookCopy; localeTag: string; book: Book; unit: MoneyUnit;
+function Settings({ copy, syncCopy, sync, localeTag, book, unit: savedUnit, onSave, onImport, onReset, onError }: {
+  copy: AccountBookCopy; syncCopy: SyncCopy; sync: AppSync; localeTag: string; book: Book; unit: MoneyUnit;
   onSave: (start: number, startDate: string, budget: number, unit: MoneyUnit) => void;
   onImport: (book: Book) => void; onReset: () => void; onError: (message: string) => void;
 }) {
@@ -484,6 +514,9 @@ function Settings({ copy, localeTag, book, unit: savedUnit, onSave, onImport, on
         <div className={styles.actions}><button className={styles.button}>{copy.save}</button></div>
       </form>
 
+      <SyncPanel copy={syncCopy} sync={sync} loginHref={LOGIN_FOR_SYNC} localeTag={localeTag}
+        styles={{ group: styles.settingsGroup, note: styles.note, actions: styles.actions, button: styles.button, ghost: styles.ghost }} />
+
       <div className={styles.settingsGroup}>
         <h3>{copy.backup}</h3>
         <p className={styles.note}>{copy.storageNote}</p>
@@ -495,7 +528,7 @@ function Settings({ copy, localeTag, book, unit: savedUnit, onSave, onImport, on
       </div>
 
       <div className={styles.settingsGroup}>
-        <button type="button" className={styles.danger} onClick={() => { if (window.confirm(copy.resetConfirm)) onReset(); }}>{copy.reset}</button>
+        <ResetButtons copy={syncCopy} sync={sync} resetConfirm={copy.resetConfirm} resetLabel={copy.reset} className={styles.danger} onReset={onReset} />
       </div>
     </div>
   );

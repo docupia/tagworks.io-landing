@@ -391,3 +391,7 @@
   .row { gap: 8px; }
   .kind { min-width: 0; padding: 3px 6px; font-size: 0.68rem; }
 }
+
+/* Account sync on the setup screen (a book kept in the account can be brought here). */
+.syncCard { gap: 8px; }
+.syncCard h3 { margin: 0; font-size: 0.95rem; }

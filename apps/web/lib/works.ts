@@ -159,7 +159,7 @@ export const WORKS: Work[] = [
   },
   {
     // MVP since 2026-12-15: the month's misc budget is booked as spent up front, and a bank
-    // check shows what is really left of it. The book is kept on the device.
+    // check shows what is really left of it. The book is kept on the device; account sync is opt-in.
     slug: "accountbook",
     name: "TagWorks Account Book",
     href: "/accountbook",
@@ -181,7 +181,7 @@ export const WORKS: Work[] = [
       ["Set a monthly misc budget once; it's booked as spent on the 1st of every month.", "매달 잡비 예산을 한 번 정하면 매월 1일에 미리 지출로 잡혀요."],
       ["Record only the bigger income and spending. Logging misc purchases is optional and only shrinks the envelope.", "큰 수입과 지출만 적으면 돼요. 잡비 사용은 적어도 되고 안 적어도 되며, 적으면 봉투만 줄어요."],
       ["Type in your bank balance: the gap is the misc money really left, and one tap sets the book to the bank.", "통장 잔고를 넣으면 그 차이가 실제로 남은 잡비예요. 버튼 하나로 장부를 통장에 맞출 수 있어요."],
-      ["No account needed. The book stays on your device, with a backup file to export.", "계정 없이 써요. 가계부는 기기에 저장되고, 백업 파일로 내보낼 수 있어요."],
+      ["No account needed: the book stays on your device, with a backup file to export. Log in to sync it across your devices if you want.", "계정 없이 써요. 가계부는 기기에 저장되고 백업 파일로 내보낼 수 있어요. 원하면 로그인해서 여러 기기에서 동기화할 수 있어요."],
     ],
     open: ["Open Account Book", "가계부 열기"],
     // Don't promise cent-exact bank matching until decimal amounts are confirmed in the app.
@@ -210,7 +210,7 @@ export const WORKS: Work[] = [
       ["Add routines as done / not done or as a count with a daily target, each at its own time.", "루틴을 \"했다/안 했다\" 또는 하루 목표가 있는 갯수로, 각자 시간과 함께 등록해요."],
       ["Today's list runs in time order and marks what's past its time; you can fill in earlier days too.", "오늘 화면은 시간 순으로 보여 주고 시간이 지난 루틴을 표시해요. 지난 날도 돌아가서 채울 수 있어요."],
       ["Log your weight every morning and see the change since last time, a week ago and the start, with a 30-day chart.", "매일 아침 몸무게를 적으면 지난번·일주일 전·처음과 비교한 변화와 30일 그래프를 보여 줘요."],
-      ["Streaks and a two-week grid; no account needed, with a backup file to export.", "연속 달성일과 2주 달성표. 계정 없이 쓰고, 백업 파일로 내보낼 수 있어요."],
+      ["Streaks and a two-week grid; no account needed, with a backup file to export. Log in to sync across your devices if you want.", "연속 달성일과 2주 달성표. 계정 없이 쓰고, 백업 파일로 내보낼 수 있어요. 원하면 로그인해서 여러 기기에서 동기화할 수 있어요."],
     ],
     open: ["Open Health Routine", "건강루틴 관리기 열기"],
     everyday: ["Check off today’s routine", "오늘의 루틴 체크하기"],

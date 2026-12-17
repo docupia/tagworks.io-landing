@@ -3,15 +3,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { GearIcon } from "@/components/app/app-frame";
 import bar from "@/components/app/app-bar.module.css";
+import { ResetButtons, SyncPanel } from "@/components/app/sync-panel";
+import type { SyncCopy } from "@/lib/app-sync/copy";
+import { useAppSync, type AppSync } from "@/lib/app-sync/use-app-sync";
 import type { RoutineCopy } from "./copy";
 import {
   addDays, addRoutine, dayRate, displayWeight, dueState, emptyStore, isDone, lastDays, MAX_COUNT, MAX_NAME, MAX_UNIT,
   parseCount, parseStore, parseWeight, WEIGHT_SYMBOLS, WEIGHT_UNITS, routinesOn, setValue, setWeight, stopRoutine, streak, updateRoutine, valueOf,
   weightChange, weightSeries, type Routine, type RoutineInput, type RoutineKind, type Store, type WeightUnit,
 } from "./routine";
+import { healthRoutineAdapter } from "./records";
 import styles from "./routine.module.css";
 
 const STORAGE_KEY = "tagworks-healthroutine";
+const LOGIN_FOR_SYNC = "/account/login?next=%2Fhealthroutine";
+
+/** Writes the store now (records pulled from the account). */
+function saveStore(store: Store) {
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch { /* storage full or blocked */ }
+}
 type FormState = { mode: "new" } | { mode: "edit"; id: string } | null;
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -36,7 +46,7 @@ function loadStore(): Store {
   return emptyStore();
 }
 
-export function RoutineApp({ copy, localeTag }: { copy: RoutineCopy; localeTag: string }) {
+export function RoutineApp({ copy, syncCopy, localeTag }: { copy: RoutineCopy; syncCopy: SyncCopy; localeTag: string }) {
   const [store, setStore] = useState<Store | undefined>(undefined);
   const [time, setTime] = useState({ today: "", now: "" });
   const [date, setDate] = useState("");
@@ -65,6 +75,12 @@ export function RoutineApp({ copy, localeTag }: { copy: RoutineCopy; localeTag: 
     if (!store) return;
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch { /* storage full or blocked */ }
   }, [store]);
+
+  // Opt-in account sync (settings): every change below is sent as record changes when it is on.
+  const sync = useAppSync<Store>({
+    app: "healthroutine", storageKey: STORAGE_KEY, state: store, setState: setStore, adapter: healthRoutineAdapter,
+    empty: emptyStore, load: loadStore, save: saveStore,
+  });
 
   const say = useCallback((message: string) => {
     setNotice(message);
@@ -116,7 +132,7 @@ export function RoutineApp({ copy, localeTag }: { copy: RoutineCopy; localeTag: 
           <h2 id="app-settings-title" className={bar.settingsTitle}>{copy.settings}</h2>
           <button type="button" className={bar.close} onClick={() => setSettingsOpen(false)} aria-label={copy.close}>×</button>
         </div>
-        <Settings copy={copy} store={store} decimal={decimal}
+        <Settings copy={copy} syncCopy={syncCopy} sync={sync} localeTag={localeTag} store={store} decimal={decimal}
           onSave={(settings) => { setStore({ ...store, settings }); setSettingsOpen(false); say(copy.saved); }}
           onImport={(next) => { setStore(next); setSettingsOpen(false); say(copy.imported); }}
           onReset={() => { setStore(emptyStore()); setSettingsOpen(false); }}
@@ -473,8 +489,8 @@ function RoutineForm({ copy, routine, onSave, onCancel, onStop }: {
   );
 }
 
-function Settings({ copy, store, decimal, onSave, onImport, onReset, onError }: {
-  copy: RoutineCopy; store: Store; decimal: Intl.NumberFormat;
+function Settings({ copy, syncCopy, sync, localeTag, store, decimal, onSave, onImport, onReset, onError }: {
+  copy: RoutineCopy; syncCopy: SyncCopy; sync: AppSync; localeTag: string; store: Store; decimal: Intl.NumberFormat;
   onSave: (settings: Store["settings"]) => void; onImport: (store: Store) => void; onReset: () => void; onError: (message: string) => void;
 }) {
   const [unit, setUnit] = useState<WeightUnit>(store.settings.weightUnit);
@@ -535,6 +551,9 @@ function Settings({ copy, store, decimal, onSave, onImport, onReset, onError }: 
         <div className={styles.actions}><button className={styles.button}>{copy.save}</button></div>
       </form>
 
+      <SyncPanel copy={syncCopy} sync={sync} loginHref={LOGIN_FOR_SYNC} localeTag={localeTag}
+        styles={{ group: styles.settingsGroup, note: styles.note, actions: styles.actions, button: styles.button, ghost: styles.ghost }} />
+
       <div className={styles.settingsGroup}>
         <h3>{copy.backup}</h3>
         <p className={styles.note}>{copy.storageNote}</p>
@@ -546,11 +565,11 @@ function Settings({ copy, store, decimal, onSave, onImport, onReset, onError }: 
       </div>
 
       <div className={styles.settingsGroup}>
-        <button type="button" className={styles.danger} onClick={() => {
-          if (!window.confirm(copy.resetConfirm)) return;
-          try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
-          onReset();
-        }}>{copy.reset}</button>
+        <ResetButtons copy={syncCopy} sync={sync} resetConfirm={copy.resetConfirm} resetLabel={copy.reset} className={styles.danger}
+          onReset={() => {
+            try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+            onReset();
+          }} />
       </div>
     </div>
   );

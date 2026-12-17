@@ -12,6 +12,9 @@ export const CARRIED_DESTINATIONS = {
   "/account": "account",
   "/notes": "notes",
   "/labs/notes/beta": "notes-beta",
+  // Account sync in the everyday apps (opt-in, from each app's settings).
+  "/accountbook": "accountbook",
+  "/healthroutine": "healthroutine",
 } as const;
 
 export type CarriedDestination = keyof typeof CARRIED_DESTINATIONS;
