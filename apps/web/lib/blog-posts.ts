@@ -226,6 +226,85 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p>Notes는 지금 베타예요. 평소처럼 써 보면서 불편한 점과 바라는 점을 알려 주실 분을 <a href="/labs/notes/beta">베타 테스터</a>로 모집하고 있어요. 나중에 유료 기능이 생기면 테스터는 1년 동안 무료예요.</p>`,
   },
   {
+    // English edition of the Notes guide, rewritten for English readers and the app as of
+    // 2026-12-17 (People/Places tabs, boards, public notes, out of beta). Its own post and URL.
+    slug: "how-to-use-tagworks-notes",
+    kind: "guide",
+    lang: "en",
+    work: "notes",
+    tag: "TagWorks Notes",
+    tags: ["TagWorks Notes", "Notes app", "만들기", "Calendar"],
+    short: "How to use TagWorks Notes",
+    card: "Write a note, add tags, and dates, amounts, people and places sort themselves out. From your first note to boards, reminders, search and syncing devices.",
+    title: "How to use TagWorks Notes: tags that turn notes into plans, spending, people and places",
+    description: "TagWorks Notes guide: tags that read “tomorrow 3pm” as a date and “$12.50” as an amount, plus Agenda, People and Places tabs, boards, reminders, search and sync.",
+    h1: "How to use TagWorks Notes",
+    lead: "Write a note, add a few tags, and each tag works out what it is. “tomorrow 3pm” becomes a date, “$12.50” an amount, “@Sam” a person. You can start without an account.",
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    readMinutes: 6,
+    faq: [
+      ["Do I need an account?", "No. Open tagworks.io/notes and start writing; notes are saved in this browser. To see the same notes on other devices, sign in with a free account and turn on Account sync in Settings."],
+      ["Are my notes uploaded to a server?", "Not unless you turn on Account sync. Schedule reminders store only the times of your notes on the server, never their text."],
+      ["Is it free?", "Yes. TagWorks Notes is free to use, including sync, reminders and boards."],
+    ],
+    body: `<p><a href="/notes">TagWorks Notes</a> is a notes app where the tags do the sorting. Instead of choosing first whether something is a note, an event or an expense, you write it down in one place and tag it. Tags that look like dates, amounts, people or places are recognized automatically, and the app builds your agenda, totals and lists from them.</p>
+
+<h2>Write your first note</h2>
+<p>Open <a href="/notes">tagworks.io/notes</a> and tap <strong>New note</strong>. Write anything, type a tag in the tag box below and press Enter to add it, then tap <strong>Save note</strong>.</p>
+<p>Your notes are saved in this browser on this device. You don't need to sign in, and nothing you write is sent anywhere.</p>
+
+<h2>Four kinds of tags it recognizes</h2>
+<ul>
+<li><strong>Dates and times</strong>: “tomorrow 3pm”, “next Monday”, “Dec 24 7:00pm”, “2026-12-24”. The date is fixed the moment you save, so “tomorrow” still means the right day when you read the note next week. An hour from 1 to 6 without am/pm is read as afternoon.</li>
+<li><strong>Amounts</strong>: “$12.50”, “10 dollars”, “€9”, “£4”, “1500 yen”, “12,000원”. The total of the notes you are looking at appears above the list.</li>
+<li><strong>People</strong>: “@Sam”. For a name with a space, use brackets: “@[Sam Lee]”.</li>
+<li><strong>Places</strong>: “📍Central Station” or “place: Central Station”. Tap a place tag to open it on a map.</li>
+</ul>
+<p>Anything else (travel, work, ideas) is a plain tag. If a word looks like a date but you want it as a plain tag, put # in front: “#tomorrow” stays the word, not a date.</p>
+<p>Under the tag box, <strong>@ Person</strong> and <strong>📍 Place</strong> buttons add those tags with one tap and suggest names you have used before.</p>
+
+<h2>Tag right in the text</h2>
+<p>You can skip the tag box and tag inside the note itself: <code>#travel</code>, <code>@Sam</code>. Wrap anything with spaces in brackets: <code>#[tomorrow 3pm]</code>, <code>#[$12.50]</code>, <code>📍[Gate 2, Central Station]</code>. They become tags when you save. A # or @ inside a web address or an email address is left alone.</p>
+
+<h2>Agenda, People and Places</h2>
+<ul>
+<li><strong>Agenda</strong> lists every note with a date tag in date order, so today's and tomorrow's plans are in one place.</li>
+<li><strong>People</strong> lists everyone you have tagged, with how many notes mention them and the latest one. Handy for “when did I last talk to Sam about this?”</li>
+<li><strong>Places</strong> does the same for places, with a map link for each.</li>
+</ul>
+
+<h2>Boards</h2>
+<p>A board collects the notes tagged with its name. Create a board called “work” and every note tagged <code>#work</code> appears on it, in four columns: <strong>To do</strong>, <strong>In progress</strong>, <strong>In review</strong> and <strong>Done</strong>. Change a card's column from its menu; this works on phones and with a keyboard too.</p>
+<ul>
+<li>Use <strong>+ #work note</strong> on the board to write a new note that already has the board's tag.</li>
+<li>To take a note off the board, remove the tag from the note. The note itself stays.</li>
+<li>Open a card to edit the original note without leaving the board.</li>
+</ul>
+
+<h2>Reminders</h2>
+<p>In Settings (top right), turn on <strong>Schedule reminders</strong> to be notified about notes with a time: on time, a few minutes, an hour or a day before. To send them, only the times of your notes are stored on the server, never their text. On iPhone, add Notes to your Home Screen first, then turn on reminders.</p>
+
+<h2>Search</h2>
+<ul>
+<li>Words separated by spaces must all match: <code>work week</code></li>
+<li><code>|</code> matches any of them: <code>cafe|restaurant</code></li>
+<li><code>-</code> excludes: <code>work -done</code></li>
+<li>Date tags: <code>today</code>, <code>tomorrow</code>, <code>week</code>, <code>month</code>, <code>2026-12</code></li>
+<li>When you wrote it: <code>created:month</code> · people: <code>@Sam</code> · places: <code>place:Central Station</code></li>
+</ul>
+<p>For example, <code>food created:month</code> shows this month's food notes and the total spent. Hover over <strong>?</strong> next to the search box to see these rules again.</p>
+
+<h2>Share a note publicly</h2>
+<p>When you're signed in, <strong>Make public</strong> on a note gives it a link at tagworks.io/n/…. Anyone with the link can read it, and it shows up in TagWorks search. <strong>Make private</strong> takes it down again.</p>
+
+<h2>Use it on several devices, and back up</h2>
+<p>Sign in and turn on <strong>Account sync</strong> in Settings to see the same notes on your other devices. From then on your notes are stored in your TagWorks account; if the same note is edited on two devices, the later edit wins. You can keep writing offline, and it catches up when you're back online.</p>
+<p>Without sync, use <strong>Export backup</strong> in Settings now and then. <strong>Import backup</strong> moves your notes to another browser.</p>
+<p>On a phone, add Notes to your Home Screen to use it like an app. On iPhone: Share → Add to Home Screen.</p>
+<p><a href="/notes">Open TagWorks Notes →</a> · <a href="/blog/tagworks-notes-guide" lang="ko" hreflang="ko">한국어로 읽기</a></p>`,
+  },
+  {
     // Project 3 introduction, from the planning document (2026-12-08). Bamboo Echo is not built yet.
     slug: "bamboo-echo-plan",
     kind: "story",
