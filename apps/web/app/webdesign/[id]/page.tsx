@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/site/page-header";
+import { WebdesignStage } from "@/components/webdesign/stage";
+import { LOCALE_TAGS, text } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { getWebdesign, WEBDESIGNS } from "@/lib/webdesign";
+import home from "../../brand-home.module.css";
+import styles from "../webdesign.module.css";
+
+type Props = { params: Promise<{ id: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return WEBDESIGNS.map((item) => ({ id: item.id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const item = getWebdesign((await params).id);
+  if (!item) return {};
+  const locale = await getLocale();
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const url = `https://tagworks.io/webdesign/${item.id}`;
+  const title = `${item.id} ${tx(...item.title)} | TagWorks`;
+  const description = tx(...item.summary);
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", siteName: "TagWorks", url, title, description },
+  };
+}
+
+export default async function WebdesignPage({ params }: Props) {
+  const item = getWebdesign((await params).id);
+  if (!item) notFound();
+  const locale = await getLocale();
+  const tx = (english: string, korean: string) => text(locale, english, korean);
+  const made = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+    .format(new Date(`${item.made}T00:00:00Z`));
+
+  return (
+    <div className={home.page}>
+      <main id="main">
+        <section className={`${home.inner} ${styles.intro}`}>
+          <PageHeader locale={locale}
+            crumbs={[{ label: tx("Web design", "웹 디자인"), href: "/webdesign" }, { label: item.id }]}
+            kicker={<><span className={styles.kickerNumber}>{item.id}</span> · <time dateTime={item.made}>{made}</time></>}
+            title={tx(...item.title)}
+            lead={tx(...item.summary)} />
+        </section>
+        <section className={styles.stageWrap}>
+          <WebdesignStage id={item.id} duration={item.duration} poster={item.poster} locale={locale}
+            labels={{ play: tx("Play", "재생"), pause: tx("Pause", "일시정지"), timeline: tx("Timeline", "타임라인") }} />
+        </section>
+        <section className={`${home.inner} ${styles.howto}`} aria-labelledby="webdesign-howto">
+          <h2 id="webdesign-howto" className={styles.howtoTitle}>{tx("Use it as video material", "영상 재료로 쓰기")}</h2>
+          <dl className={styles.howtoList}>
+            <div>
+              <dt>{tx("Freeze one moment", "한 순간에 멈추기")}</dt>
+              <dd><a href={`/webdesign/${item.id}?t=${item.poster}`}><code>?t={item.poster}</code></a></dd>
+            </div>
+            <div>
+              <dt>{tx("Full-screen 1920×1080 stage without controls", "조작 버튼 없는 1920×1080 전체 화면")}</dt>
+              <dd><a href={`/webdesign/${item.id}?capture=1`}><code>?capture=1</code></a></dd>
+            </div>
+            <div>
+              <dt>{tx("Step it frame by frame from a recorder", "녹화 도구에서 프레임 단위로 넘기기")}</dt>
+              <dd><code>window.webdesign.seek(seconds)</code></dd>
+            </div>
+          </dl>
+        </section>
+      </main>
+    </div>
+  );
+}

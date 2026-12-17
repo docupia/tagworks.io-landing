@@ -1,0 +1,117 @@
+.intro {
+  padding: 40px 0 8px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 28px 0 80px;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 20px 22px;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.item:hover {
+  border-color: var(--tw-accent-border);
+  background: var(--tw-accent-soft);
+}
+
+.number,
+.kickerNumber {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.number {
+  flex: none;
+  color: var(--tw-accent);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.itemBody {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.itemTitle {
+  color: var(--tw-ink);
+  font-size: 19px;
+}
+
+.itemSummary {
+  color: var(--tw-text);
+  line-height: 1.6;
+}
+
+.itemDate {
+  color: var(--tw-muted);
+  font-size: 14px;
+}
+
+.stageWrap {
+  width: min(1280px, calc(100% - 40px));
+  margin: 20px auto 0;
+}
+
+.howto {
+  padding: 40px 0 80px;
+}
+
+.howtoTitle {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.howtoList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.howtoList div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+}
+
+.howtoList dt {
+  color: var(--tw-body);
+}
+
+.howtoList dd {
+  margin: 0;
+}
+
+.howtoList code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--tw-soft);
+  border: 1px solid var(--tw-line);
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .item {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stageWrap {
+    width: calc(100% - 24px);
+  }
+}

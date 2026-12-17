@@ -1138,6 +1138,22 @@ const translations: Record<string, Translation> = {
   "The revised page is live.": ["修正したページが公開されました。", "La página revisada ya está publicada.", "Die überarbeitete Seite ist online.", "修改后的页面已发布。"],
   "Publish revision": ["修正版を公開", "Publicar revisión", "Überarbeitung veröffentlichen", "发布修改版"],
   "Menu": ["メニュー", "Menú", "Menü", "菜单"],
+  // Web design experiments (/webdesign, 2026-12-17)
+  "Web design": ["ウェブデザイン", "Diseño web", "Webdesign", "网页设计"],
+  "Web design experiments": ["ウェブデザイン実験", "Experimentos de diseño web", "Webdesign-Experimente", "网页设计实验"],
+  "Web design experiments | TagWorks": ["ウェブデザイン実験 | TagWorks", "Experimentos de diseño web | TagWorks", "Webdesign-Experimente | TagWorks", "网页设计实验 | TagWorks"],
+  "Moving web pages, made one experiment at a time. Each plays in the browser and can be stepped frame by frame to become video material.": ["実験ごとに作る、動くウェブページ。ブラウザで再生でき、1フレームずつ止められるので動画の素材にもなります。", "Páginas web en movimiento, un experimento cada vez. Cada una se reproduce en el navegador y puede avanzarse fotograma a fotograma para servir de material de vídeo.", "Bewegte Webseiten, ein Experiment nach dem anderen. Jede läuft im Browser und lässt sich Bild für Bild weiterschalten – als Material für Videos.", "一次一个实验的动态网页。每个都能在浏览器中播放，也能逐帧定格，用作视频素材。"],
+  "Tags gather into a page": ["タグが集まってページになる", "Las etiquetas se juntan en una página", "Tags werden zu einer Seite", "标签汇聚成页面"],
+  "Scattered tags fly together into a headline, then settle into cards on a screen that grows from one column to three.": ["散らばったタグが集まって見出しになり、1列から3列へ広がる画面のカードに収まります。", "Etiquetas dispersas vuelan hasta formar un titular y luego se acomodan en tarjetas de una pantalla que pasa de una a tres columnas.", "Verstreute Tags fliegen zu einer Überschrift zusammen und landen dann in Karten auf einem Bildschirm, der von einer auf drei Spalten wächst.", "分散的标签聚成标题，再落入卡片，屏幕从一列扩展到三列。"],
+  "Tags gather.": ["タグが集まると", "Las etiquetas se juntan.", "Tags kommen zusammen.", "标签汇聚，"],
+  "A page appears.": ["ページになる。", "Aparece una página.", "Eine Seite entsteht.", "页面成形。"],
+  "Play": ["再生", "Reproducir", "Abspielen", "播放"],
+  "Pause": ["一時停止", "Pausa", "Pause", "暂停"],
+  "Timeline": ["タイムライン", "Línea de tiempo", "Zeitleiste", "时间轴"],
+  "Use it as video material": ["動画の素材として使う", "Úsalo como material de vídeo", "Als Videomaterial nutzen", "用作视频素材"],
+  "Freeze one moment": ["一瞬で止める", "Congela un momento", "Einen Moment anhalten", "定格某一刻"],
+  "Full-screen 1920×1080 stage without controls": ["操作ボタンのない1920×1080の全画面", "Escenario 1920×1080 a pantalla completa sin controles", "Vollbild-Bühne 1920×1080 ohne Bedienelemente", "无控件的 1920×1080 全屏舞台"],
+  "Step it frame by frame from a recorder": ["録画ツールから1フレームずつ進める", "Avánzalo fotograma a fotograma desde un grabador", "Von einem Recorder aus Bild für Bild weiterschalten", "在录制工具中逐帧推进"],
 };
 
 const indexByLocale: Record<TranslationLocale, number> = { ja: 0, es: 1, de: 2, zh: 3 };
