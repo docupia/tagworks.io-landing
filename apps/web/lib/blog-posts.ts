@@ -465,6 +465,55 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p><a href="/notes">TagWorks Notes 열기 →</a> · 처음이라면 <a href="/blog/tagworks-notes-guide">사용법</a>부터 읽어 보세요.</p>`,
   },
   {
+    // English edition of the People/Places announcement, rewritten for English readers (2026-12-17).
+    slug: "tagworks-notes-people-and-places",
+    kind: "story",
+    lang: "en",
+    work: "notes",
+    tag: "TagWorks Notes",
+    tags: ["TagWorks Notes", "Notes app", "만들기", "Product update"],
+    short: "TagWorks Notes now has People and Places tabs",
+    card: "See every @person and 📍place you've tagged in one place, add those tags with a tap and pick names you've used before. And Notes is out of beta.",
+    title: "TagWorks Notes now has People and Places tabs (and it's out of beta)",
+    description: "Tag people and places in TagWorks Notes with one tap, then find notes by person or place in the new People and Places tabs. Notes is also out of beta.",
+    h1: "TagWorks Notes now has People and Places tabs",
+    lead: "“Who did I talk to about this?” “What was that shop called?” When you dig through old notes, you usually end up searching by person or place. So Notes now gathers them in tabs of their own.",
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    readMinutes: 3,
+    faq: [],
+    body: `<p><a href="/notes">TagWorks Notes</a> has always read <code>@Sam</code> as a person and <code>📍Central Station</code> as a place. But hardly anyone knew, and there was no way to see the people and places you had tagged all together. This update fixes both.</p>
+
+<h2>Tag people and places with a tap</h2>
+<p>Under the tag box, there are now two buttons: <strong>@ Person</strong> and <strong>📍 Place</strong>.</p>
+<ol>
+<li>Tap <strong>@ Person</strong> and the tag box starts with <code>@</code>. Type the name and press Enter.</li>
+<li><strong>📍 Place</strong> works the same way. Typing <code>place: Soho</code> also makes a place tag.</li>
+<li>After a few letters, names you have already used in other notes appear as chips. Pick one and the spelling matches exactly, so the same person doesn't split into “Sam” and “Sam L”.</li>
+</ol>
+<p>Writing <code>@Jane</code> or <code>📍Soho</code> straight into the note still works as before. The buttons are a shortcut for anyone who didn't know.</p>
+
+<h2>New People and Places tabs</h2>
+<p>The tabs at the top now include <strong>People</strong> and <strong>Places</strong>, next to Notes and Agenda.</p>
+<ul>
+<li><strong>People</strong> lists everyone you have tagged, most recently used first. Each person shows how many notes mention them and the latest three, which open with a tap.</li>
+<li><strong>Places</strong> works the same way, with a map link next to each place.</li>
+<li><strong>Show all</strong> runs a search for every note with that person or place.</li>
+</ul>
+<p>On phones the tabs no longer fit on one line next to the title, so they now sit in their own row below it, which is also easier to reach with a thumb.</p>
+
+<h2>Notes is out of beta</h2>
+<p>With this update, TagWorks Notes left beta and is now a regular, free service. Notes are still saved on your device first, and you can turn on Account sync to use them on several devices. Thank you to everyone who tried it during the beta and sent feedback.</p>
+
+<h2>Ways to use it</h2>
+<ul>
+<li>Tag the people at a meeting with <code>@</code>. Before the next meeting, the People tab shows everything you discussed with them.</li>
+<li>Save restaurants and shops with <code>📍</code>, and the Places tab becomes your own map list.</li>
+<li>Combine a person, a time and a place, like <code>@Sam #[tomorrow 7pm] 📍Soho</code>, and the note shows up in Agenda, People and Places at once.</li>
+</ul>
+<p><a href="/notes">Open TagWorks Notes →</a> · New to Notes? Start with <a href="/blog/how-to-use-tagworks-notes">How to use TagWorks Notes</a>. · <a href="/blog/tagworks-notes-people-places" lang="ko" hreflang="ko">한국어로 읽기</a></p>`,
+  },
+  {
     // Health Routine MVP: routines by time, morning weight (2026-12-15).
     slug: "health-routine-mvp",
     kind: "story",
