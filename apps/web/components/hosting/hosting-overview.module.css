@@ -146,6 +146,55 @@
 }
 
 .actionRow td { padding-top: 14px; padding-bottom: 16px; }
+.actionRow .sub { margin-top: 6px; }
+
+/* The price row of the chosen billing period (monthly/yearly switch above the table). */
+.table tbody tr.chosenRow > * { background: var(--tw-soft); }
+.table tbody tr.chosenRow th { box-shadow: inset 3px 0 0 var(--tw-ink); }
+
+.intervalSwitch {
+  display: flex;
+  width: fit-content;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1px solid var(--tw-line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.intervalSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--tw-text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.intervalSwitch button[aria-checked="true"] {
+  color: #fff;
+  background: var(--tw-ink);
+}
+
+.intervalSwitch button:focus-visible { outline: 2px solid var(--tw-ink); outline-offset: 2px; }
+
+.intervalSwitch span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--tw-ink);
+  background: var(--tw-soft);
+  font-size: 0.68rem;
+}
+
+.intervalSwitch button[aria-checked="true"] span { color: var(--tw-ink); background: #fff; }
 
 .tableAction {
   display: inline-flex;
@@ -272,7 +321,8 @@
 @media print {
   .tableWrap { overflow: visible; }
   .table { min-width: 0; }
-  .actionRow { display: none; }
+  .actionRow,
+  .intervalSwitch { display: none; }
 }
 
 .overview section { scroll-margin-top: calc(var(--site-header-height, 64px) + 12px); }

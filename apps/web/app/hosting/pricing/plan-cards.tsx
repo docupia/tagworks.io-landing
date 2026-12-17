@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PayPalCheckoutButton } from "@/app/components/paypal-checkout-button";
+import { billingQuery, type BillingChoice } from "@/lib/auth-destinations";
+import { billingChoiceLine } from "@/lib/billing-choice-copy";
 import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
 import { fill, formatBytes, PLANS, PUBLIC_PLAN_IDS, type BillingInterval, type PlanId } from "@/lib/plans";
 import styles from "./pricing.module.css";
@@ -11,11 +13,15 @@ export type ViewerState =
   | { kind: "guest" }
   | { kind: "member"; plan: PlanId; interval: BillingInterval | null; managed: boolean };
 
-/** The three public plan cards with a monthly/yearly switch. */
-export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerState }) {
+/**
+ * The three public plan cards with a monthly/yearly switch. `chosen` is the plan and billing
+ * period picked on a pricing table before logging in or signing up: the switch starts there
+ * and that card is marked.
+ */
+export function PlanCards({ locale, viewer, chosen = null }: { locale: Locale; viewer: ViewerState; chosen?: BillingChoice | null }) {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const [interval, setInterval] = useState<BillingInterval>(
-    viewer.kind === "member" && viewer.interval === "year" ? "year" : "month",
+    chosen ? chosen.interval : viewer.kind === "member" && viewer.interval === "year" ? "year" : "month",
   );
   const number = new Intl.NumberFormat(LOCALE_TAGS[locale]);
 
@@ -41,7 +47,7 @@ export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerSt
     if (viewer.kind === "guest") {
       return id === "free"
         ? <Link className={`${styles.action} ${styles.secondary}`} href="/account/signup">{tx("Start free", "무료로 시작하기")}</Link>
-        : <Link className={styles.action} href={`/account/login?next=/hosting/billing&plan=${id}`}>{tx("Log in to subscribe", "로그인하고 구독")}</Link>;
+        : <Link className={styles.action} href={`/account/login?next=/hosting/billing&${billingQuery({ plan: id as "starter" | "pro", interval })}`}>{tx("Log in to subscribe", "로그인하고 구독")}</Link>;
     }
     const current = viewer.plan === id && (id === "free" || viewer.interval === interval);
     if (current) return <span className={`${styles.action} ${styles.secondary}`} aria-current="true">{tx("Current plan", "현재 플랜")}</span>;
@@ -56,8 +62,15 @@ export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerSt
     return <PayPalCheckoutButton plan={plan} interval={interval} locale={locale} label={label} className={styles.paypalButton} />;
   };
 
+  const chosenHere = chosen !== null && chosen.interval === interval;
+
   return (
     <>
+      {chosen ? (
+        <p className={styles.notice}>
+          {billingChoiceLine(locale, chosen, tx("Your choice: {choice}. Continue with PayPal on that card below.", "고른 요금제: {choice}. 아래 해당 카드에서 PayPal로 이어서 결제하세요."))}
+        </p>
+      ) : null}
       <div className={styles.intervalSwitch} role="radiogroup" aria-label={tx("Billing period", "결제 주기")}>
         {(["month", "year"] as const).map((value) => (
           <button key={value} type="button" role="radio" aria-checked={interval === value} onClick={() => setInterval(value)}>
@@ -72,7 +85,10 @@ export function PlanCards({ locale, viewer }: { locale: Locale; viewer: ViewerSt
           const plan = PLANS[id];
           const yearly = interval === "year" && plan.annualPriceUsd !== null;
           return (
-            <article className={`${styles.plan} ${id === "starter" ? styles.featured : ""}`} key={id}>
+            <article
+              className={`${styles.plan} ${id === "starter" ? styles.featured : ""} ${chosenHere && chosen.plan === id ? styles.chosen : ""}`}
+              key={id}
+            >
               {id === "starter" ? <span className={styles.ribbon}>{tx("Most popular", "가장 인기")}</span> : null}
               <p className={styles.planName}>{plan.name}</p>
               <p className={styles.price}>

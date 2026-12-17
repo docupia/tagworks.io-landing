@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { PlanCards } from "@/app/hosting/pricing/plan-cards";
 import { viewerState } from "@/app/hosting/pricing/section";
 import { getReconciledAccountPlan } from "@/lib/account-plan";
+import { billingChoice, loginPathFor } from "@/lib/auth-destinations";
 import { getDatabase } from "@/lib/database";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -27,17 +28,20 @@ const messages: Record<string, [string, string]> = {
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ payment?: string; kept?: string }>;
+  searchParams: Promise<{ payment?: string; kept?: string; plan?: string; interval?: string }>;
 }) {
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/account/login?next=/hosting/billing");
+  const { payment, kept, plan, interval } = await searchParams;
+  // The plan and billing period picked on a pricing table, carried through login or sign-up.
+  // Not shown after returning from PayPal.
+  const chosen = payment ? null : billingChoice(plan, interval);
+  if (!user) redirect(loginPathFor("/hosting/billing", chosen));
 
   const account = await getReconciledAccountPlan(user.id);
   const viewer = await viewerState(user.id);
-  const { payment, kept } = await searchParams;
   const message = payment && messages[payment] ? messages[payment] : null;
   const date = (value: string | null) => value
     ? new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "short", day: "numeric" }).format(new Date(value))
@@ -123,7 +127,7 @@ export default async function BillingPage({
             <Link href="/hosting/contact">{tx("Contact us", "문의하기")}</Link>
           </div>
         ) : (
-          <PlanCards locale={locale} viewer={viewer} />
+          <PlanCards locale={locale} viewer={viewer} chosen={chosen} />
         )}
 
         {account.paypalSubscriptionId && !account.superAdmin ? (

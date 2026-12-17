@@ -4,6 +4,7 @@ import { text, LOCALE_TAGS, type Locale } from "@/lib/i18n";
 import { fill, formatBytes, PLANS, PUBLIC_PLAN_IDS } from "@/lib/plans";
 import home from "@/app/brand-home.module.css";
 import styles from "./hosting-overview.module.css";
+import { IntervalRow, PlanChoiceLink, PlanIntervalProvider, PlanIntervalSwitch } from "./plan-interval";
 
 /** Sections of /labs/hosting, in page order: the jump menu at the top uses the same list. */
 export function hostingSections(locale: Locale) {
@@ -55,12 +56,7 @@ export function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn
         ? <Link prefetch={false} className={styles.tableAction} href="/hosting">{tx("Open Hosting", "Hosting 열기")}</Link>
         : <Link prefetch={false} className={styles.tableAction} href="/account/signup">{tx("Start free", "무료로 시작하기")}</Link>;
     }
-    const href = signedIn ? `/hosting/billing?plan=${id}` : `/account/login?next=/hosting/billing&plan=${id}`;
-    return (
-      <Link prefetch={false} className={`${styles.tableAction} ${styles.tableActionPrimary}`} href={href}>
-        {id === "starter" ? tx("Choose Starter", "Starter 선택") : tx("Choose Pro", "Pro 선택")}
-      </Link>
-    );
+    return <PlanChoiceLink locale={locale} plan={id} signedIn={signedIn} />;
   };
 
   return (
@@ -106,6 +102,8 @@ export function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn
 
       <section className={`${home.inner} ${home.section}`} id="pricing" aria-labelledby="pricing-title">
         <Head number="03" id="pricing" title={tx("Compare plans at a glance", "요금제 한눈에 비교")} />
+        <PlanIntervalProvider>
+        <PlanIntervalSwitch locale={locale} />
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <caption>{tx("Prices in USD · 20% off when billed yearly", "미국 달러(USD) 기준 · 연간 결제 시 20% 할인")}</caption>
@@ -116,7 +114,7 @@ export function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn
               </tr>
             </thead>
             <tbody>
-              <tr>
+              <IntervalRow value="month">
                 <th scope="row">{tx("Monthly billing", "월간 결제")}</th>
                 {plans.map((plan) => (
                   <td key={plan.id}>
@@ -124,8 +122,8 @@ export function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn
                     {plan.priceUsd ? <> {tx("/ month", "/ 월")}</> : <span className={styles.sub}>{tx("Free", "무료")}</span>}
                   </td>
                 ))}
-              </tr>
-              <tr>
+              </IntervalRow>
+              <IntervalRow value="year">
                 <th scope="row">{tx("Yearly billing", "연간 결제")}</th>
                 {plans.map((plan) => (
                   <td key={plan.id}>
@@ -137,7 +135,7 @@ export function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn
                     ) : tx("Free", "무료")}
                   </td>
                 ))}
-              </tr>
+              </IntervalRow>
               <tr>
                 <th scope="row">{tx("Live links at once", "동시 공개 링크")}</th>
                 {plans.map((plan) => <td key={plan.id}>{fill(tx("{n} links", "{n}개"), { n: plan.maxLinks })}</td>)}
@@ -173,6 +171,7 @@ export function HostingOverview({ locale, signedIn }: { locale: Locale; signedIn
             </tbody>
           </table>
         </div>
+        </PlanIntervalProvider>
         <p className={styles.note}>
           {tx("A link is a page that is live. Unpublish or delete one to free a slot.", "공개 중인 페이지가 링크 수에 포함되며, 게시 중단 또는 삭제 시 슬롯이 비워집니다.")}{" "}
           {fill(tx("Need more than {n} links?", "링크가 {n}개보다 더 필요하세요?"), { n: PLANS.pro.maxLinks })}{" "}

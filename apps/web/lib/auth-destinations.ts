@@ -42,9 +42,50 @@ export function googleFlowName(next: string, fromSignup: boolean): string {
   return flow ?? "login";
 }
 
-/** Sign-up screen path that keeps the destination (and, for billing, the chosen plan). */
-export function signupPathFor(next: string, plan: string | null = null): string {
-  if (next === "/hosting/billing") return `/account/signup?next=/hosting/billing${plan ? `&plan=${plan}` : ""}`;
+/** A paid plan and billing period picked on a pricing table, carried through login and sign-up to billing. */
+export type BillingChoice = { plan: "starter" | "pro"; interval: "month" | "year" };
+
+/**
+ * The billing choice in a ?plan=&interval= pair, or null. Only paid plans count; a missing or
+ * unknown interval means monthly (links made before 2026-12-17 carried the plan alone).
+ */
+export function billingChoice(plan: unknown, interval: unknown = null): BillingChoice | null {
+  if (plan !== "starter" && plan !== "pro") return null;
+  return { plan, interval: interval === "year" ? "year" : "month" };
+}
+
+/** "plan=starter&interval=year", or "" without a choice. */
+export function billingQuery(choice: BillingChoice | null): string {
+  return choice ? `plan=${choice.plan}&interval=${choice.interval}` : "";
+}
+
+/** Where to go after logging in or signing up: billing keeps the chosen plan and billing period. */
+export function destinationWithChoice(next: string, choice: BillingChoice | null): string {
+  return next === "/hosting/billing" && choice ? `/hosting/billing?${billingQuery(choice)}` : next;
+}
+
+/** Cookie value carrying a billing choice through Google sign-in ("starter:year"). */
+export function billingChoiceCookie(choice: BillingChoice): string {
+  return `${choice.plan}:${choice.interval}`;
+}
+
+export function billingChoiceFromCookie(value: string | undefined): BillingChoice | null {
+  const [plan, interval] = (value ?? "").split(":");
+  return billingChoice(plan, interval);
+}
+
+/** Login screen path that keeps the destination (and, for billing, the chosen plan and period). */
+export function loginPathFor(next: string, choice: BillingChoice | null = null): string {
+  if (next === "/hosting/billing") return `/account/login?next=/hosting/billing${choice ? `&${billingQuery(choice)}` : ""}`;
+  return isCarriedDestination(next) ? `/account/login?next=${encodeURIComponent(next)}` : "/account/login";
+}
+
+/** Sign-up screen path that keeps the destination (and, for billing, the chosen plan and period). */
+export function signupPathFor(next: string, plan: string | null = null, interval: string | null = null): string {
+  if (next === "/hosting/billing") {
+    const choice = billingChoice(plan, interval);
+    return `/account/signup?next=/hosting/billing${choice ? `&${billingQuery(choice)}` : ""}`;
+  }
   return isCarriedDestination(next) ? `/account/signup?next=${encodeURIComponent(next)}` : "/account/signup";
 }
 

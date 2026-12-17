@@ -77,6 +77,12 @@
   transform: translateY(-8px);
 }
 
+/* The plan picked on a pricing table before logging in or signing up. */
+.chosen {
+  border-color: var(--olive);
+  box-shadow: 0 0 0 2px var(--olive), 0 22px 60px rgba(15, 23, 42, .17);
+}
+
 .ribbon {
   position: absolute;
   inset: 14px 14px auto auto;

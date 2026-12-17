@@ -4,7 +4,17 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { attachReferral } from "@/lib/affiliates";
-import { carriedDestination, DEFAULT_DESTINATION, googleFlowName, signupPathFor } from "@/lib/auth-destinations";
+import {
+  billingChoice,
+  billingChoiceCookie,
+  billingQuery,
+  carriedDestination,
+  destinationWithChoice,
+  googleFlowName,
+  loginPathFor,
+  signupPathFor,
+  type BillingChoice,
+} from "@/lib/auth-destinations";
 import { getSiteUrl } from "@/lib/env";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -22,14 +32,12 @@ const safeNext = (formData: FormData) => {
   return carriedDestination(next);
 };
 
-/** The paid plan a visitor picked on the pricing cards before signing up, if any. */
-const chosenPlan = (formData: FormData) => {
-  const plan = field(formData, "plan");
-  return plan === "starter" || plan === "pro" ? plan : null;
-};
+/** The paid plan and billing period a visitor picked on a pricing table before logging in or signing up, if any. */
+const chosenBilling = (formData: FormData, next: string): BillingChoice | null =>
+  next === "/hosting/billing" ? billingChoice(field(formData, "plan"), field(formData, "interval")) : null;
 
-/** Sign-up screen path that keeps the billing or affiliate destination and chosen plan. */
-const signupPath = (next: string, plan: string | null) => signupPathFor(next, plan);
+/** Sign-up screen path that keeps the billing or affiliate destination and the billing choice. */
+const signupPath = (next: string, choice: BillingChoice | null) => signupPathFor(next, choice?.plan ?? null, choice?.interval ?? null);
 
 /** Google sign-in flow name stored in a cookie so the callback knows where to continue. */
 const googleFlow = (next: string, fromSignup: boolean) => googleFlowName(next, fromSignup);
@@ -38,6 +46,7 @@ export async function signInWithGoogle(formData: FormData) {
   const locale = await getLocale();
   const next = safeNext(formData);
   const fromSignup = field(formData, "screen") === "signup";
+  const choice = chosenBilling(formData, next);
   const callback = new URL("/auth/callback", getSiteUrl());
 
   const supabase = await createClient();
@@ -47,17 +56,22 @@ export async function signInWithGoogle(formData: FormData) {
   });
 
   if (error || !data.url) {
-    const path = fromSignup ? signupPath(next, chosenPlan(formData)) : `/account/login?next=${encodeURIComponent(next)}`;
+    const path = fromSignup ? signupPath(next, choice) : loginPathFor(next, choice);
     redirect(withMessage(path, "error", text(locale, "Could not start Google sign-in.", "Google 로그인을 시작하지 못했습니다.")));
   }
 
-  (await cookies()).set("tagworks-google-flow", googleFlow(next, fromSignup), {
+  const cookieStore = await cookies();
+  const cookieOptions = {
     httpOnly: true,
     secure: callback.protocol === "https:",
-    sameSite: "lax",
+    sameSite: "lax" as const,
     path: "/auth/callback",
     maxAge: 600,
-  });
+  };
+  cookieStore.set("tagworks-google-flow", googleFlow(next, fromSignup), cookieOptions);
+  // The plan and billing period picked on a pricing table ride along to the billing screen.
+  if (choice) cookieStore.set("tagworks-billing-choice", billingChoiceCookie(choice), cookieOptions);
+  else cookieStore.delete({ name: "tagworks-billing-choice", path: "/auth/callback" });
   redirect(data.url);
 }
 
@@ -67,7 +81,8 @@ export async function signIn(formData: FormData) {
   const email = field(formData, "email").toLowerCase();
   const password = field(formData, "password");
   const next = safeNext(formData);
-  const loginPath = next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`;
+  const choice = chosenBilling(formData, next);
+  const loginPath = loginPathFor(next, choice);
 
   if (!email || !password) {
     redirect(withMessage(loginPath, "error", tx("Enter your email and password.", "이메일과 비밀번호를 입력해 주세요.")));
@@ -80,7 +95,7 @@ export async function signIn(formData: FormData) {
     redirect(withMessage(loginPath, "error", tx("Check your email and password.", "로그인 정보를 확인해 주세요.")));
   }
 
-  redirect(next);
+  redirect(destinationWithChoice(next, choice));
 }
 
 export async function signUp(formData: FormData) {
@@ -90,7 +105,8 @@ export async function signUp(formData: FormData) {
   const password = field(formData, "password");
   const passwordConfirm = field(formData, "passwordConfirm");
   const next = safeNext(formData);
-  const retryPath = signupPath(next, chosenPlan(formData));
+  const choice = chosenBilling(formData, next);
+  const retryPath = signupPath(next, choice);
 
   if (!email || email.length > 254) {
     redirect(withMessage(retryPath, "error", tx("Enter a valid email address.", "올바른 이메일을 입력해 주세요.")));
@@ -107,7 +123,7 @@ export async function signUp(formData: FormData) {
     email,
     password,
     options: {
-      emailRedirectTo: `${getSiteUrl()}/auth/callback?next=${next}`,
+      emailRedirectTo: `${getSiteUrl()}/auth/callback?next=${next}${choice ? `&${billingQuery(choice)}` : ""}`,
     },
   });
 
@@ -129,11 +145,11 @@ export async function signUp(formData: FormData) {
   }
 
   if (data.user) await attachReferral(data.user.id);
-  if (data.session) redirect(next);
+  if (data.session) redirect(destinationWithChoice(next, choice));
 
   redirect(
     withMessage(
-      next === DEFAULT_DESTINATION ? "/account/login" : `/account/login?next=${encodeURIComponent(next)}`,
+      loginPathFor(next, choice),
       "message",
       tx("We sent a confirmation email. Open its link, then log in.", "확인 이메일을 보냈습니다. 이메일의 링크를 연 뒤 로그인해 주세요."),
     ),
