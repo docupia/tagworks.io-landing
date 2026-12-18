@@ -106,3 +106,12 @@
   font-size: 15px;
   line-height: 1.6;
 }
+
+/* The short list on the home page: three lines of summary, like the project cards. */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}

@@ -11,4 +11,6 @@ export type SceneProps = {
   seekCount?: number;
   /** An interactive scene calls this when the visitor takes over. */
   onLive?: () => void;
+  /** A still for a gallery card: draw once, keep nothing running. */
+  still?: boolean;
 };

@@ -32,7 +32,7 @@ export function WebdesignPreview({ id, poster, locale }: { id: string; poster: n
       {near && Scene ? (
         <div className={styles.previewStage}
           style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, scale: String(scale), visibility: scale ? "visible" : "hidden" }}>
-          <Scene t={poster} locale={locale} playing={false} />
+          <Scene t={poster} locale={locale} playing={false} still />
         </div>
       ) : null}
     </div>

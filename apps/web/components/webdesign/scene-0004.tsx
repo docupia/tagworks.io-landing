@@ -28,7 +28,7 @@ function readSaved() {
   }
 }
 
-export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: SceneProps) {
+export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, still = false }: SceneProps) {
   const tx = useCallback((english: string, korean: string) => text(locale, english, korean), [locale]);
   const words = useMemo(() => ({ done: tx("DONE!", "끝!"), dunk: tx("IN!", "골인!") }), [tx]);
   const demoTexts = useMemo(() => [
@@ -94,7 +94,8 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
     paint();
   }, [paint, sky]);
   useEffect(() => {
-    if (playing) return; // while playing, the demo replay or the live loop paints every frame
+    // While playing, the demo replay or the live loop paints every frame; a gallery still never repaints.
+    if (playing || still) return;
     let frame = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -106,7 +107,7 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [paint, playing]);
+  }, [paint, playing, still]);
 
   const save = useCallback(() => {
     const office = officeRef.current;

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
+import grid from "@/components/site/card-grid.module.css";
 import { SectionHeader } from "@/components/site/page-header";
 import { SubscribeForm } from "@/components/site/subscribe-form";
 import { workKindLabel, workStatusLabel } from "@/components/site/work-card";
-import { BLOG_POSTS, postLang } from "@/lib/blog-posts";
+import { WebdesignGallery } from "@/components/webdesign/gallery";
 import { CONSULTING_CASES, WEBSITE_SERVICES } from "@/lib/consulting";
 import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
@@ -14,8 +15,9 @@ import { fill } from "@/lib/plans";
 import { everydayApps, projectsInOrder, sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
-// TagWorks home, by project (2026-12-10): one block per project (what it is, how to
-// start, one blog post about it) → request a website (/consulting) → e-mail subscription → links.
+// TagWorks home (2026-12-19): search → Web Design Lab (newest three experiments) → projects as
+// compact cards, three to a row (what it is, how to start) → request a website (/consulting) →
+// e-mail subscription → links.
 // Since 2026-12-16 it opens with "Small tools for everyday life." and two buttons side by side:
 // Everyday Apps and Hosting (the paid product, reached without going through Labs).
 // No self-introduction here (that goes in a blog post). A section with nothing to show is left out. The HTML hosting service
@@ -50,13 +52,11 @@ export default async function BrandHomePage({ searchParams }: {
   const pick = (pair: [string, string]) => text(locale, pair[0], pair[1]);
   const user = await getCurrentUser().catch(() => null);
 
-  // One block per project, each with one blog post.
   // Newest project first; the number stays the order they were started in.
   const started = projectsInOrder();
   const projects = sortWorks().filter((work) => work.home !== false).map((work) => ({
     work,
     number: started.indexOf(work) + 1,
-    post: work.homePost ? BLOG_POSTS.find((post) => post.slug === work.homePost) : undefined,
   }));
   const cases = CONSULTING_CASES.slice(0, 2);
 
@@ -78,12 +78,21 @@ export default async function BrandHomePage({ searchParams }: {
             placeholder={tx("#tag or a title", "#태그 또는 제목으로 검색")} />
           <button type="submit">{tx("Search", "검색")}</button>
         </form>
-        <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="projects-title">
+        <section className={`${styles.inner} ${styles.section} ${styles.first}`} aria-labelledby="webdesign-title">
+          <SectionHeader id="webdesign-title" title="Web Design Lab"
+            lead={tx("Moving web pages, one numbered experiment at a time. The newest three:", "번호를 붙여 하나씩 쌓아 가는 움직이는 웹 페이지 실험이에요. 최신 세 개를 보여 드려요.")}
+            more={{ href: "/webdesign", label: tx("All experiments", "모든 실험") }} />
+          <div className={styles.webdesign}>
+            <WebdesignGallery locale={locale} headingLevel={3} limit={3} />
+          </div>
+        </section>
+
+        <section className={`${styles.inner} ${styles.section}`} aria-labelledby="projects-title">
           <SectionHeader id="projects-title" title={tx("Projects", "프로젝트")}
-            lead={tx("What I'm building and running now, one project at a time.", "지금 만들고 운영하는 것들이에요. 프로젝트마다 바로 써 보고, 관련 글도 읽어 보세요.")}
+            lead={tx("What I'm building and running now. Try one straight away.", "지금 만들고 운영하는 것들이에요. 바로 써 볼 수 있어요.")}
             more={{ href: "/labs", label: tx("All of Labs", "랩스 전체") }} />
-          <ol className={styles.projects}>
-            {projects.map(({ work, post, number }) => {
+          <ol className={`${grid.grid} ${styles.projects}`}>
+            {projects.map(({ work, number }) => {
               const start = work.start;
               const primary = start
                 ? { href: user ? start.signedInHref : start.href, label: pick(user ? start.signedInLabel : start.label) }
@@ -104,15 +113,8 @@ export default async function BrandHomePage({ searchParams }: {
                     <p className={styles.projectSummary}>{pick(work.summary)}</p>
                     <div className={styles.projectActions}>
                       <Link prefetch={false} className={styles.primary} href={primary.href}>{primary.label}</Link>
-                      <Link prefetch={false} className={styles.secondary} href={`/labs/${work.slug}`}>{tx("Read more", "자세히 보기")}</Link>
+                      <Link prefetch={false} className={styles.projectMore} href={`/labs/${work.slug}`}>{tx("Read more", "자세히 보기")} →</Link>
                     </div>
-                    {post ? (
-                      <Link prefetch={false} className={styles.projectPost} href={`/blog/${post.slug}`}>
-                        <span className={styles.projectPostLabel}>{tx("From the blog", "블로그 글")}</span>
-                        <strong lang={postLang(post)}>{post.short}</strong>
-                        <span lang={postLang(post)}>{post.card}</span>
-                      </Link>
-                    ) : null}
                   </div>
                 </li>
               );

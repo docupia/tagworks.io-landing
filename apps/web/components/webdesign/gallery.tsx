@@ -4,14 +4,17 @@ import { webdesignsNewestFirst } from "@/lib/webdesign";
 import { WebdesignPreview } from "./preview";
 import styles from "./gallery.module.css";
 
-/** Every experiment, newest first, with a still of each. Used on /webdesign and /labs/webdesign. */
-export function WebdesignGallery({ locale, headingLevel = 2 }: { locale: Locale; headingLevel?: 2 | 3 }) {
+/**
+ * Experiments, newest first, with a still of each. Every one on /webdesign and /labs/webdesign;
+ * the newest few (`limit`) on the home page.
+ */
+export function WebdesignGallery({ locale, headingLevel = 2, limit }: { locale: Locale; headingLevel?: 2 | 3; limit?: number }) {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <ol className={styles.gallery}>
-      {webdesignsNewestFirst().map((item) => (
+      {webdesignsNewestFirst().slice(0, limit).map((item) => (
         <li key={item.id}>
           <Link prefetch={false} href={`/webdesign/${item.id}`} className={styles.card}>
             <WebdesignPreview id={item.id} poster={item.poster} locale={locale} />
@@ -22,7 +25,7 @@ export function WebdesignGallery({ locale, headingLevel = 2 }: { locale: Locale;
                 <time dateTime={item.made}>{date.format(new Date(`${item.made}T00:00:00Z`))}</time>
               </span>
               <Heading className={styles.title}>{tx(...item.title)}</Heading>
-              <span className={styles.summary}>{tx(...item.summary)}</span>
+              <span className={limit ? `${styles.summary} ${styles.clamp}` : styles.summary}>{tx(...item.summary)}</span>
             </span>
           </Link>
         </li>

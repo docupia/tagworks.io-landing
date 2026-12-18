@@ -1140,6 +1140,9 @@ const translations: Record<string, Translation> = {
   "The revised page is live.": ["修正したページが公開されました。", "La página revisada ya está publicada.", "Die überarbeitete Seite ist online.", "修改后的页面已发布。"],
   "Publish revision": ["修正版を公開", "Publicar revisión", "Überarbeitung veröffentlichen", "发布修改版"],
   "Menu": ["メニュー", "Menú", "Menü", "菜单"],
+  // Home: Web Design Lab section and compact projects (2026-12-19)
+  "Moving web pages, one numbered experiment at a time. The newest three:": ["番号をつけて一つずつ積み重ねる、動くウェブページの実験。最新の3つです。", "Páginas web en movimiento, un experimento numerado cada vez. Los tres más recientes:", "Bewegte Webseiten, ein nummeriertes Experiment nach dem anderen. Die neuesten drei:", "一次一个编号实验的动态网页。最新的三个："],
+  "What I'm building and running now. Try one straight away.": ["いま作って運営しているものです。すぐに試せます。", "Lo que estoy construyendo y manteniendo ahora. Pruébalo al momento.", "Was ich gerade baue und betreibe. Gleich ausprobieren.", "我现在正在做和运营的东西，马上就能试用。"],
   // Web design stage: full screen (2026-12-18)
   "Full screen": ["全画面", "Pantalla completa", "Vollbild", "全屏"],
   "Exit full screen": ["全画面を終了", "Salir de pantalla completa", "Vollbild beenden", "退出全屏"],
