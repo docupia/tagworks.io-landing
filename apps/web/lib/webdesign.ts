@@ -59,6 +59,23 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Keyboard: arrow keys to move, Shift to run, Space to jump", "키보드: 방향키로 이동, Shift로 달리기, 스페이스로 점프"],
       ["Run into a wall, drop from high up, hit a # block from below or land on the spring", "벽에 부딪히기, 높은 데서 떨어지기, # 블록 아래에서 머리 박기, 스프링 밟기"],
     ],
+  },  {
+    id: "0003",
+    title: ["Toon tag under your sky", "내 하늘 아래의 태기"],
+    summary: [
+      "The 0002 playground with live weather: the sky follows the weather where you are, with sun, clouds, rain or snow, and clouds that drift with the wind. Your city shows at the bottom right.",
+      "0002 놀이터에 실시간 날씨를 더했어요. 지금 접속한 곳의 날씨에 맞춰 해, 구름, 비, 눈이 하늘에 나타나고, 바람이 불면 구름이 흘러가요. 기준 도시는 오른쪽 아래에 보여요.",
+    ],
+    made: "2026-12-18",
+    duration: 16,
+    poster: 10.2,
+    interactive: true,
+    controls: [
+      ["The sky follows the weather where you are: sun when it's clear, clouds, rain or snow, and clouds drift faster in the wind. It updates about once an hour.", "하늘이 지금 있는 곳의 날씨를 따라가요. 맑으면 해, 흐리면 구름, 비나 눈이 오면 비와 눈, 바람이 세면 구름이 빨리 흘러가요. 한 시간에 한 번쯤 새로 받아요."],
+      ["Your city is estimated from your connection (IP address) and shown at the bottom right. Nothing is stored.", "도시는 접속 정보(IP 주소)로 추정해 오른쪽 아래에 보여 줘요. 따로 저장하지 않아요."],
+      ["Try any sky: add ?weather=rain (or clear, partly, cloudy, fog, snow, storm), &wind=40 and &night=1 to the address.", "다른 날씨도 볼 수 있어요. 주소에 ?weather=rain(또는 clear, partly, cloudy, fog, snow, storm), &wind=40, &night=1을 붙여 보세요."],
+      ["The character plays exactly like 0002: point to walk or run, click to jump.", "캐릭터 조작은 0002와 같아요. 마우스로 걷고 달리고, 클릭하면 점프해요."],
+    ],
   },
 ];
 

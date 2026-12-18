@@ -115,3 +115,41 @@ test("experiments page to their neighbours by number", async () => {
   assert.equal(webdesignNeighbors(ids[ids.length - 1]).next, undefined);
   if (ids.length > 1) assert.equal(webdesignNeighbors(ids[0]).next?.id, ids[1]);
 });
+
+// 0003 — live weather sky
+import { conditionFromCode, placeFromHeaders, weatherFromOpenMeteo, weatherFromQuery, DEFAULT_PLACE } from "../lib/webdesign-weather";
+
+test("0003 reads the visitor's city from Vercel's headers, rounded, with Seoul as the fallback", () => {
+  const place = placeFromHeaders(new Headers({
+    "x-vercel-ip-city": "Kuala%20Lumpur", "x-vercel-ip-latitude": "3.1412", "x-vercel-ip-longitude": "101.6865",
+  }));
+  assert.deepEqual(place, { city: "Kuala Lumpur", latitude: 3.1, longitude: 101.7 });
+  assert.deepEqual(placeFromHeaders(new Headers()), DEFAULT_PLACE);
+});
+
+test("0003 turns weather codes into skies", () => {
+  assert.equal(conditionFromCode(0).condition, "clear");
+  assert.equal(conditionFromCode(2).condition, "partly");
+  assert.equal(conditionFromCode(3).condition, "cloudy");
+  assert.equal(conditionFromCode(45).condition, "fog");
+  assert.equal(conditionFromCode(53).condition, "rain");
+  assert.equal(conditionFromCode(65).intensity, 1);
+  assert.equal(conditionFromCode(75).condition, "snow");
+  assert.equal(conditionFromCode(95).condition, "storm");
+});
+
+test("0003 reads an Open-Meteo answer and rejects anything else", () => {
+  const sky = weatherFromOpenMeteo({ current: { weather_code: 61, cloud_cover: 92, wind_speed_10m: 27.4, is_day: 0, temperature_2m: 24.6 } }, "Busan");
+  assert.deepEqual(sky, { city: "Busan", condition: "rain", intensity: 0.5, cloudCover: 92, windKmh: 27.4, isDay: false, temperature: 25, source: "open-meteo" });
+  assert.equal(weatherFromOpenMeteo({ error: true }, "Busan"), null);
+  assert.equal(weatherFromOpenMeteo(null, "Busan"), null);
+});
+
+test("0003 ?weather= shows any sky; unknown values are ignored", () => {
+  const sky = weatherFromQuery(new URLSearchParams("weather=snow&wind=45&city=Sapporo&night=1"));
+  assert.equal(sky?.condition, "snow");
+  assert.equal(sky?.windKmh, 45);
+  assert.equal(sky?.city, "Sapporo");
+  assert.equal(sky?.isDay, false);
+  assert.equal(weatherFromQuery(new URLSearchParams("weather=lava")), null);
+});

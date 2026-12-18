@@ -2,7 +2,7 @@ import { easeOutBack, progress } from "../motion";
 import { EDGE, FLOOR_Y, RUN_DISTANCE, type Body, type Burst, type Chip, type Hero, type Solid, type World } from "./physics";
 
 /** Comic-book drawing for 0002: flat colors, thick ink outlines, halftone dots. */
-const INK = "#1b1b1f";
+export const INK = "#1b1b1f";
 const CREAM = "#fff6e0";
 const YELLOW = "#ffd23f";
 const RED = "#ff4d4d";
@@ -41,7 +41,7 @@ function shadowed(ctx: CanvasRenderingContext2D, path: () => void, fill: string,
   inked(ctx, fill, width);
 }
 
-function cloud(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+export function cloud(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, fill = "#ffffff") {
   const puffs: [number, number, number][] = [[-70, 10, 42], [-25, -22, 52], [30, -14, 46], [72, 12, 38], [0, 18, 46]];
   ctx.beginPath();
   for (const [dx, dy, r] of puffs) {
@@ -51,27 +51,15 @@ function cloud(ctx: CanvasRenderingContext2D, x: number, y: number, scale: numbe
   ctx.lineWidth = 12 * scale;
   ctx.strokeStyle = INK;
   ctx.stroke();
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = fill;
   ctx.fill();
 }
 
-/** Everything that never moves, drawn once. */
-export function drawBackground(ctx: CanvasRenderingContext2D, world: World) {
-  ctx.fillStyle = "#bfe6ff";
-  ctx.fillRect(0, 0, 1920, 1080);
-  // Halftone: dots grow toward the horizon.
-  ctx.fillStyle = "#9fd4f7";
-  for (let y = 12; y < FLOOR_Y; y += 24) {
-    const r = 0.6 + 4.2 * (y / FLOOR_Y) ** 2;
-    for (let x = (y / 24) % 2 ? 12 : 24; x < 1920; x += 24) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  // Sun with rays
+/** The comic sun; `turn` spins its rays (radians). */
+export function drawSun(ctx: CanvasRenderingContext2D, x: number, y: number, turn = 0) {
   ctx.save();
-  ctx.translate(1560, 220);
+  ctx.translate(x, y);
+  ctx.rotate(turn);
   for (let i = 0; i < 12; i += 1) {
     ctx.rotate(Math.PI / 6);
     ctx.beginPath();
@@ -85,9 +73,37 @@ export function drawBackground(ctx: CanvasRenderingContext2D, world: World) {
   ctx.arc(0, 0, 78, 0, Math.PI * 2);
   inked(ctx, YELLOW, 7);
   ctx.restore();
+}
+
+/**
+ * Everything that never moves, drawn once. With `sky: false` the sky, sun and clouds
+ * are left out (transparent), for scenes that draw a live sky behind (0003).
+ */
+export function drawBackground(ctx: CanvasRenderingContext2D, world: World, { sky = true }: { sky?: boolean } = {}) {
+  if (sky) drawStaticSky(ctx);
+  drawGround(ctx, world);
+}
+
+function drawStaticSky(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#bfe6ff";
+  ctx.fillRect(0, 0, 1920, 1080);
+  // Halftone: dots grow toward the horizon.
+  ctx.fillStyle = "#9fd4f7";
+  for (let y = 12; y < FLOOR_Y; y += 24) {
+    const r = 0.6 + 4.2 * (y / FLOOR_Y) ** 2;
+    for (let x = (y / 24) % 2 ? 12 : 24; x < 1920; x += 24) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  drawSun(ctx, 1560, 220);
   cloud(ctx, 1020, 170, 0.9);
   cloud(ctx, 300, 330, 0.7);
   cloud(ctx, 1260, 380, 0.6);
+}
+
+function drawGround(ctx: CanvasRenderingContext2D, world: World) {
   // Hills
   ctx.beginPath();
   ctx.moveTo(0, FLOOR_Y);
@@ -473,9 +489,17 @@ function drawHud(ctx: CanvasRenderingContext2D, world: World, hud: Hud) {
   ctx.fillText(`× ${world.score}`, 1804, 142);
 }
 
-export function drawWorld(ctx: CanvasRenderingContext2D, world: World, background: CanvasImageSource, hud: Hud) {
+/** Extra layers a scene can add: behind the ground, in front of the action, on top of the HUD. */
+export type Layers = {
+  behind?: (ctx: CanvasRenderingContext2D) => void;
+  front?: (ctx: CanvasRenderingContext2D) => void;
+  top?: (ctx: CanvasRenderingContext2D) => void;
+};
+
+export function drawWorld(ctx: CanvasRenderingContext2D, world: World, background: CanvasImageSource, hud: Hud, layers: Layers = {}) {
   ctx.save();
   if (world.shake) ctx.translate(Math.sin(world.frame * 12.99) * world.shake, Math.cos(world.frame * 7.23) * world.shake);
+  layers.behind?.(ctx);
   ctx.drawImage(background, 0, 0);
   for (const box of world.solids) {
     if (box.kind === "block") drawBlock(ctx, box);
@@ -528,9 +552,11 @@ export function drawWorld(ctx: CanvasRenderingContext2D, world: World, backgroun
     ctx.fillText(item.text, item.x, item.y);
   }
   ctx.globalAlpha = 1;
+  layers.front?.(ctx);
   ctx.restore();
 
   drawHud(ctx, world, hud);
+  layers.top?.(ctx);
   // In the demo a drawn pointer shows what the "mouse" is doing.
   if (!hud.live && cursor.x !== null) drawPointer(ctx, cursor.x, cursor.y, cursor.press);
 }
