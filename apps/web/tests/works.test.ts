@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { translate } from "../lib/translations";
 import { everydayApps, filterWorks, LABS_STATUS_ORDER, sortWorks, WORK_KINDS, WORK_STATUSES, WORKS, workTags } from "../lib/works";
-import { CONSULTING_SERVICES } from "../lib/consulting";
+import { WEBSITE_SERVICES } from "../lib/consulting";
 
 const sitemap = readFileSync(join(__dirname, "..", "app", "sitemap.xml"), "utf8");
 
@@ -80,9 +80,9 @@ test("works filter by kind and by tag (tag spelling doesn't matter)", () => {
   assert.equal(tags[0].count, WORKS.length);
 });
 
-test("consulting services (shown from data) are translated", () => {
+test("website request services (shown from data) are translated", () => {
   const missing: string[] = [];
-  for (const service of CONSULTING_SERVICES) {
+  for (const service of WEBSITE_SERVICES) {
     for (const [english] of [service.name, service.body]) {
       for (const locale of ["ja", "es", "de", "zh"] as const) {
         if (translate(locale, english) === english) missing.push(`${locale}: ${english}`);
@@ -122,7 +122,7 @@ test("Labs groups every status, and every work falls in one group", () => {
   assert.equal(WORKS.find((work) => work.slug === "bambooecho")?.status, "experiment");
 });
 
-test("the public menu runs Hosting | Everyday Apps | Labs | Blog | Consulting, with no Korea Research", () => {
+test("the public menu runs Hosting | Everyday Apps | Labs | Blog | Request a Website, with no Korea Research", () => {
   const root = join(__dirname, "..");
   const header = readFileSync(join(root, "components", "site", "global-header.tsx"), "utf8");
   const hrefs = [...header.matchAll(/<GlobalHeaderLink href="([^"]+)" className=\{styles\.link\}/g)].map((match) => match[1]);

@@ -159,3 +159,15 @@
     font-size: 16px;
   }
 }
+
+/* "Already have an HTML page? Publish your own HTML" under the main button (2026-12-18). */
+.hostingNote {
+  margin: 16px 0 0;
+  color: var(--tw-text);
+  word-break: keep-all;
+}
+
+.hostingNote a {
+  color: var(--tw-accent-dark);
+  font-weight: 700;
+}

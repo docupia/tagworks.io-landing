@@ -1,10 +1,12 @@
 import { PLAN_TRANSLATIONS } from "./translations-plans";
+import { WEBSITE_REQUEST_TRANSLATIONS } from "./translations-website-request";
 
 type TranslationLocale = "ja" | "es" | "de" | "zh";
 export type Translation = [japanese: string, spanish: string, german: string, chinese: string];
 
 const translations: Record<string, Translation> = {
   ...PLAN_TRANSLATIONS,
+  ...WEBSITE_REQUEST_TRANSLATIONS,
   // Home page (2026-11 simplified layout)
   "Free forever for your first link": ["最初のリンクはずっと無料", "Tu primer enlace, gratis para siempre", "Dein erster Link bleibt kostenlos", "第一个链接永久免费"],
   "Turn AI-made pages into links. See who clicks.": ["AIで作ったページをリンクに。誰がクリックしたかまで。", "Convierte páginas creadas con IA en enlaces. Descubre quién hace clic.", "Mach KI-Seiten zu Links. Sieh, wer klickt.", "把 AI 制作的页面变成链接，还能看到谁点击了。"],

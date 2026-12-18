@@ -17,13 +17,13 @@ export function GlobalHeader({ locale, signedIn }: { locale: Locale; signedIn: b
         <span className={styles.wordmark}>TagWorks</span>
       </Link>
       <nav className={styles.nav} aria-label={tx("Main navigation", "주요 메뉴")}>
-        {/* Public menu (2026-12-16): Hosting | Everyday Apps | Labs | Blog | Consulting. Hosting, the paid
-            product, is reached directly, not through Labs. */}
+        {/* Public menu (2026-12-16): Hosting | Everyday Apps | Labs | Blog | Request a Website (/consulting,
+            renamed from Consulting 2026-12-18). Hosting, the paid product, is reached directly, not through Labs. */}
         <GlobalHeaderLink href="/hosting" className={styles.link}>{tx("Hosting", "호스팅")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/everyday-apps" className={styles.link}>{tx("Everyday Apps", "생활 앱")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/labs" className={styles.link}>{tx("Labs", "랩스")}</GlobalHeaderLink>
         <GlobalHeaderLink href="/blog" className={styles.link}>{tx("Blog", "블로그")}</GlobalHeaderLink>
-        <GlobalHeaderLink href="/consulting" className={styles.link}>{tx("Consulting", "컨설팅")}</GlobalHeaderLink>
+        <GlobalHeaderLink href="/consulting" className={styles.link}>{tx("Request a Website", "웹사이트 개발 의뢰")}</GlobalHeaderLink>
       </nav>
       <div className={styles.end}>
         <LanguageSwitcher locale={locale} variant="header" />

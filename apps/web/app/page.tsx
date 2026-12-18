@@ -6,7 +6,7 @@ import { SectionHeader } from "@/components/site/page-header";
 import { SubscribeForm } from "@/components/site/subscribe-form";
 import { workKindLabel, workStatusLabel } from "@/components/site/work-card";
 import { BLOG_POSTS, postLang } from "@/lib/blog-posts";
-import { CONSULTING_CASES, CONSULTING_SERVICES } from "@/lib/consulting";
+import { CONSULTING_CASES, WEBSITE_SERVICES } from "@/lib/consulting";
 import { getCurrentUser } from "@/lib/current-user";
 import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -15,7 +15,7 @@ import { everydayApps, projectsInOrder, sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
 
 // TagWorks home, by project (2026-12-10): one block per project (what it is, how to
-// start, one blog post about it) → consulting → e-mail subscription → links.
+// start, one blog post about it) → request a website (/consulting) → e-mail subscription → links.
 // Since 2026-12-16 it opens with "Small tools for everyday life." and two buttons side by side:
 // Everyday Apps and Hosting (the paid product, reached without going through Labs).
 // No self-introduction here (that goes in a blog post). A section with nothing to show is left out. The HTML hosting service
@@ -121,15 +121,15 @@ export default async function BrandHomePage({ searchParams }: {
         </section>
 
         <section className={`${styles.inner} ${styles.section}`} aria-labelledby="consulting-title">
-          <SectionHeader id="consulting-title" title={tx("Consulting", "컨설팅")}
+          <SectionHeader id="consulting-title" title={tx("Request a Website", "웹사이트 개발 의뢰")}
             lead={tx(
-              "If an integration won't connect, a task takes too many hands, or you are not sure where AI fits, let's talk.",
-              "연동이 안 되거나, 손이 너무 많이 가거나, AI를 어디에 써야 할지 모르겠다면 이야기해 주세요.",
+              "Need a website built for you? Landing pages, sites for a small business or yourself, and redesigns of existing sites.",
+              "웹사이트가 필요하신가요? 랜딩 페이지, 소규모 사업·개인 소개 사이트, 기존 사이트 개편을 만들어 드려요.",
             )}
-            more={{ href: "/consulting", label: tx("About consulting", "컨설팅 자세히 보기") }} />
+            more={{ href: "/consulting", label: tx("About website requests", "웹사이트 개발 의뢰 자세히 보기") }} />
           <ul className={styles.services}>
-            {CONSULTING_SERVICES.map((service) => (
-              <li key={service.topic}>
+            {WEBSITE_SERVICES.map((service) => (
+              <li key={service.project}>
                 <span className={styles.serviceIcon} aria-hidden="true">{service.icon}</span>
                 <strong>{pick(service.name)}</strong>
               </li>
@@ -146,7 +146,7 @@ export default async function BrandHomePage({ searchParams }: {
             </ul>
           ) : null}
           <div className={styles.heroActions}>
-            <Link prefetch={false} className={styles.primary} href="/consulting#contact">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link>
+            <Link prefetch={false} className={styles.primary} href="/consulting#contact">{tx("Request a Website", "웹사이트 개발 의뢰하기")}</Link>
           </div>
         </section>
 
@@ -159,7 +159,7 @@ export default async function BrandHomePage({ searchParams }: {
         </section>
 
         <nav className={`${styles.inner} ${styles.links}`} aria-label={tx("More of TagWorks", "TagWorks 둘러보기")}>
-          {/* Same order as the header menu: Hosting | Everyday Apps | Labs | Blog | Consulting. */}
+          {/* Same order as the header menu: Hosting | Everyday Apps | Labs | Blog | Request a Website. */}
           <div>
             <h2>{tx("Hosting", "호스팅")}</h2>
             <ul>
@@ -189,9 +189,9 @@ export default async function BrandHomePage({ searchParams }: {
             </ul>
           </div>
           <div>
-            <h2>{tx("Consulting", "컨설팅")}</h2>
+            <h2>{tx("Request a Website", "웹사이트 개발 의뢰")}</h2>
             <ul>
-              <li><Link prefetch={false} href="/consulting">{tx("Book a free 30-minute call", "무료 30분 상담 신청")}</Link></li>
+              <li><Link prefetch={false} href="/consulting">{tx("Request a Website", "웹사이트 개발 의뢰하기")}</Link></li>
               <li><a href="mailto:info@tagworks.io">info@tagworks.io</a></li>
             </ul>
           </div>
