@@ -1,0 +1,47 @@
+/* 0006: the canvas fills the window behind everything; the page floats over it. */
+.canvas {
+  position: fixed;
+  inset: 0;
+  /* Behind everything in the page's own layer (the page wrapper has z-index 1), so every card
+     paints over it, while the see-through site header still shows it underneath. */
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.now {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 4px solid #1b1b1f;
+  border-radius: 16px;
+  background: #fff3b0;
+  box-shadow: 6px 6px 0 #1b1b1f;
+  color: #1b1b1f;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.now strong {
+  font-size: 17px;
+}
+
+/* The site header turns see-through over the beach. */
+:global(html[data-webdesign-canvas="1"]) :global(body) {
+  background: transparent;
+}
+
+:global(html[data-webdesign-canvas="1"]) :global(body > header) {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Small screens: the text is one long column over the scene, so leave the beach open
+   below the first cards; the rest of the text follows when scrolling. */
+@media (max-width: 899px) {
+  .now {
+    margin-bottom: 46vh;
+  }
+}

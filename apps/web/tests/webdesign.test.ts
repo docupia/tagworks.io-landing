@@ -260,3 +260,30 @@ test("0005 the courier crosses the window to deliver, and survives a resize", ()
   assert.equal(office.tasks.find((task) => task.id === id)?.status, "desk");
   assert.equal(office.courier.job, "wait");
 });
+
+// 0006 — beach under your sky
+import { beachMood, coverView, SCENE_H, SCENE_W } from "../components/webdesign/toon/beach";
+import { FALLBACK_WEATHER } from "../lib/webdesign-weather";
+
+test("0006 the couple's activity follows the weather", () => {
+  const sky = (patch: Partial<typeof FALLBACK_WEATHER>) => ({ ...FALLBACK_WEATHER, ...patch });
+  assert.equal(beachMood(sky({ condition: "clear" })), "sunscreen");
+  assert.equal(beachMood(sky({ condition: "rain" })), "rain");
+  assert.equal(beachMood(sky({ condition: "rain", windKmh: 50 })), "rain", "rain beats wind");
+  assert.equal(beachMood(sky({ condition: "partly", windKmh: 25 })), "stroll");
+  assert.equal(beachMood(sky({ condition: "snow" })), "snow");
+  assert.equal(beachMood(sky({ condition: "storm" })), "storm");
+  assert.equal(beachMood(sky({ condition: "fog" })), "fog");
+  assert.equal(beachMood(sky({ condition: "clear", isDay: false })), "stars");
+  assert.equal(beachMood(sky({ condition: "cloudy" })), "sandcastle");
+});
+
+test("0006 the beach fills any window and keeps the couple and the sand in view", () => {
+  for (const [w, h] of [[1440, 900], [1920, 1080], [2560, 1080], [390, 844], [1024, 1366]]) {
+    const view = coverView(w, h, 1430);
+    assert.ok(view.vw <= SCENE_W + 1e-6 && view.vh <= SCENE_H + 1e-6, `${w}×${h} inside the scene`);
+    assert.ok(Math.abs(view.vw * view.scale - w) < 1e-6 && Math.abs(view.vh * view.scale - h) < 1e-6, `${w}×${h} fills the window`);
+    assert.ok(view.y0 + view.vh >= SCENE_H - 1e-6, "the sand at the bottom is always shown");
+    assert.ok(view.x0 <= 1350 && view.x0 + view.vw >= 1510, `${w}×${h} both characters in view`);
+  }
+});

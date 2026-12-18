@@ -27,8 +27,9 @@ export type Webdesign = {
   /**
    * "overlay": the experiment runs on top of its own page instead of on a stage; the page
    * shows `article` (the stage scene is then only the still used in the galleries).
+   * "canvas": the whole window is the experiment, header included; `article` floats over it.
    */
-  layout?: "stage" | "overlay";
+  layout?: "stage" | "overlay" | "canvas";
   article?: { heading: [english: string, korean: string]; paragraphs: [english: string, korean: string][] }[];
 };
 
@@ -133,6 +134,37 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Type a task in the reception window at the bottom left and press Enter. The courier walks across the screen and puts it on the desk at the bottom right.", "왼쪽 아래 접수 창구에 할 일을 적고 Enter를 누르세요. 동료가 화면을 가로질러 오른쪽 아래 책상에 올려놓아요."],
       ["Click a paper to put it on the board, keep clicking the board to rub it out, then drag the done paper into the bin.", "서류를 누르면 보드에 적히고, 보드를 계속 누르면 지워져요. 끝난 서류는 끌어서 쓰레기통에 넣어요."],
       ["Fold the office away with ✕ and open it again with the button at the bottom right. On small screens it starts folded.", "✕로 사무실을 접고, 오른쪽 아래 버튼으로 다시 열 수 있어요. 작은 화면에서는 접힌 채로 시작해요."],
+    ],
+  },  {
+    id: "0006",
+    title: ["Two on a beach, under your sky", "내 하늘 아래 해변의 둘"],
+    summary: [
+      "Everything so far in one page. The whole window is a canvas: a beach under the real weather where you are, and two characters who act on it. Sun cream when it's sunny, umbrellas in the rain, a walk on the sand when the wind blows.",
+      "지금까지의 실험을 한 페이지에 모았어요. 브라우저 창 전체가 캔버스예요. 지금 있는 곳의 실제 날씨가 하늘에 나타나고, 두 캐릭터가 그 날씨에 맞춰 움직여요. 해가 뜨면 선크림을 발라 주고, 비가 오면 우산을 쓰고, 바람이 불면 백사장을 산책해요.",
+    ],
+    made: "2026-12-18",
+    duration: 12,
+    poster: 2.6,
+    layout: "canvas",
+    article: [
+      {
+        heading: ["What they do in each weather", "날씨마다 하는 일"],
+        paragraphs: [
+          ["Sunny: they take turns putting sun cream on each other under a beach umbrella. Rain: they walk under umbrellas, one jumping in a puddle now and then. Wind (20 km/h or more): a walk along the shore, hand in hand, leaving footprints.", "맑음: 파라솔 아래에서 번갈아 서로 선크림을 발라 줘요. 비: 우산을 쓰고 걷다가 한 명이 가끔 물웅덩이에 첨벙. 바람(시속 20km 이상): 손잡고 백사장을 산책하며 발자국을 남겨요."],
+          ["Snow: a snowball fight around their snowman. Thunderstorm: both huddle under one big umbrella and jump at every flash. Fog: one brings a lantern to find the other. A clear night: by a campfire, pointing at shooting stars. Cloudy: they build a sandcastle together.", "눈: 눈사람을 사이에 두고 눈싸움. 천둥번개: 큰 우산 하나 아래 꼭 붙어 있다가 번쩍일 때마다 깜짝. 안개: 등불을 들고 서로를 찾아요. 맑은 밤: 모닥불 옆에서 별똥별을 가리켜요. 흐림: 둘이서 모래성을 쌓아요."],
+        ],
+      },
+      {
+        heading: ["What it's made of", "무엇으로 만들었나"],
+        paragraphs: [
+          ["The characters are the tag characters from 0002, the sky is 0003's live weather (asked again about once an hour while the page is open), and the text floats over the canvas like 0005's office floated over its page. Here the page itself is the canvas, header included.", "캐릭터는 0002의 태그 캐릭터, 하늘은 0003의 실시간 날씨(페이지를 열어 두면 한 시간에 한 번쯤 다시 받아요)예요. 0005에서 사무실이 페이지 위에 떠 있었다면, 여기서는 페이지 자체가 캔버스이고 헤더까지 그 위에 얹혀 있어요."],
+          ["The beach is drawn as one 1920×1080 scene and cropped to fill your window, always keeping the sand and the two characters in view. Your city is estimated from your connection and shown at the bottom right; nothing is stored.", "해변은 1920×1080 장면 하나로 그리고, 창 크기에 맞게 잘라서 채워요. 어떤 크기에서도 모래사장과 두 캐릭터는 보이게 맞춰요. 도시는 접속 정보로 추정해 오른쪽 아래에 보여 주고, 따로 저장하지 않아요."],
+        ],
+      },
+    ],
+    controls: [
+      ["See other weather: add ?weather=rain to the address (or clear, partly, cloudy, fog, snow, storm). Add &wind=40 for a windy day and &night=1 for night.", "다른 날씨 보기: 주소에 ?weather=rain(또는 clear, partly, cloudy, fog, snow, storm)을 붙여 보세요. 바람은 &wind=40, 밤은 &night=1."],
+      ["On a wide screen this text scrolls in its own column, so the beach stays whole behind it.", "넓은 화면에서는 이 글이 왼쪽 칸 안에서 스크롤돼서, 뒤의 해변이 그대로 보여요."],
     ],
   },
 ];

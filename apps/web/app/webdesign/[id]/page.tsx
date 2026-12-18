@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/site/page-header";
+import { BeachCanvas } from "@/components/webdesign/beach-canvas";
 import { OfficeOverlay } from "@/components/webdesign/office-overlay";
 import { WebdesignStage } from "@/components/webdesign/stage";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
@@ -43,8 +44,55 @@ export default async function WebdesignPage({ params }: Props) {
   const made = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     .format(new Date(`${item.made}T00:00:00Z`));
 
-  // "overlay" experiments live on top of this page itself instead of on a stage (0005).
+  // "overlay" experiments live on top of this page itself instead of on a stage (0005);
+  // "canvas" ones are the page: a canvas fills the window and the text floats over it (0006).
   const overlay = item.layout === "overlay";
+  const canvas = item.layout === "canvas";
+  if (canvas) {
+    return (
+      <div className={styles.canvasPage}>
+        <main id="main" className={styles.canvasColumn}>
+          <div className={styles.card}>
+            <PageHeader locale={locale}
+              crumbs={[{ label: tx("Labs", "랩스"), href: "/labs" }, { label: tx("Web design", "웹 디자인"), href: "/webdesign" }, { label: item.id }]}
+              kicker={<><span className={styles.kickerNumber}>{item.id}</span> · <time dateTime={item.made}>{made}</time></>}
+              title={tx(...item.title)}
+              lead={tx(...item.summary)} />
+          </div>
+          <BeachCanvas locale={locale} />
+          {item.article?.map((part) => (
+            <section key={part.heading[0]} className={`${styles.card} ${styles.article}`}>
+              <h2>{tx(...part.heading)}</h2>
+              {part.paragraphs.map((paragraph) => <p key={paragraph[0]}>{tx(...paragraph)}</p>)}
+            </section>
+          ))}
+          {item.controls ? (
+            <section className={`${styles.card} ${styles.article}`} aria-labelledby="webdesign-controls">
+              <h2 id="webdesign-controls">{tx("Try it", "해 보기")}</h2>
+              <ul className={styles.controlList}>
+                {item.controls.map((line) => <li key={line[0]}>{tx(...line)}</li>)}
+              </ul>
+            </section>
+          ) : null}
+          <nav className={`${styles.card} ${styles.pager}`} aria-label={tx("More experiments", "다른 실험")}>
+            {previous ? (
+              <Link prefetch={false} href={`/webdesign/${previous.id}`} className={styles.pagerLink} rel="prev">
+                <span className={styles.pagerLabel}>← {previous.id}</span>
+                <strong>{tx(...previous.title)}</strong>
+              </Link>
+            ) : <span />}
+            <Link prefetch={false} href="/webdesign" className={styles.pagerAll}>{tx("All experiments", "모든 실험")}</Link>
+            {next ? (
+              <Link prefetch={false} href={`/webdesign/${next.id}`} className={`${styles.pagerLink} ${styles.pagerNext}`} rel="next">
+                <span className={styles.pagerLabel}>{next.id} →</span>
+                <strong>{tx(...next.title)}</strong>
+              </Link>
+            ) : <span />}
+          </nav>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className={`${home.page}${overlay ? ` ${styles.withDock}` : ""}`}>

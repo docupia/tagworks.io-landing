@@ -250,6 +250,8 @@ export type HeroLook = {
   reach?: { x: number; y: number } | null;
   /** No ground shadow (sitting behind a desk). */
   noShadow?: boolean;
+  /** What the reaching hand holds: an eraser (0004), a dab of sun cream or nothing (0006). */
+  tool?: "eraser" | "lotion" | "hand";
 };
 
 /** The tag character. Reused by 0002/0003 (platformer) and 0004 (office). */
@@ -418,11 +420,24 @@ export function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: numbe
     ctx.stroke();
     ctx.save();
     ctx.translate(localX, localY);
-    ctx.rotate(-0.3);
-    roundRect(ctx, -26, -14, 52, 28, 6);
-    inked(ctx, "#f9a8d4", 4);
-    ctx.fillStyle = INK;
-    ctx.fillRect(-26, 4, 52, 6);
+    if (style.tool === "hand") {
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      inked(ctx, "#ffffff", 4);
+    } else if (style.tool === "lotion") {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      inked(ctx, "#ffffff", 4);
+      ctx.beginPath();
+      ctx.ellipse(6, -8, 9, 6, 0.4, 0, Math.PI * 2);
+      inked(ctx, "#fffbeb", 3);
+    } else {
+      ctx.rotate(-0.3);
+      roundRect(ctx, -26, -14, 52, 28, 6);
+      inked(ctx, "#f9a8d4", 4);
+      ctx.fillStyle = INK;
+      ctx.fillRect(-26, 4, 52, 6);
+    }
     ctx.restore();
   } else {
     const [frontHandX, frontHandY] = limb(34, -64, armAngles[0], 28, 9);

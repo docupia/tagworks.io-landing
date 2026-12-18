@@ -172,3 +172,49 @@
   font-size: 17px;
   line-height: 1.8;
 }
+
+/* 0006: the window is a canvas; the text floats over it in comic cards. On wide screens the
+   text is its own scrolling column on the left, so the beach stays whole. */
+.canvasPage {
+  position: relative;
+  z-index: 1;
+}
+
+.canvasColumn {
+  display: grid;
+  gap: 18px;
+  padding: 20px 14px 140px;
+}
+
+.card {
+  padding: 22px 24px;
+  border: 4px solid #1b1b1f;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 7px 7px 0 #1b1b1f;
+  backdrop-filter: blur(6px);
+}
+
+.card.article {
+  padding-top: 6px;
+  max-width: none;
+}
+
+.card.article h2 {
+  margin-top: 18px;
+}
+
+.canvasColumn .pager {
+  padding: 16px 20px;
+  border-top: 4px solid #1b1b1f;
+}
+
+@media (min-width: 900px) {
+  .canvasColumn {
+    width: min(600px, 46vw);
+    height: calc(100dvh - var(--site-header-height));
+    overflow-y: auto;
+    padding: 28px 22px 60px 36px;
+    scrollbar-width: thin;
+  }
+}

@@ -71,22 +71,23 @@ function cloudCount(weather: SkyWeather) {
   return Math.max(least, Math.min(10, fromCover));
 }
 
-function moon(ctx: CanvasRenderingContext2D, colors: Palette) {
+function moon(ctx: CanvasRenderingContext2D, colors: Palette, x: number, y: number) {
   ctx.beginPath();
-  ctx.arc(1560, 220, 70, 0, Math.PI * 2);
+  ctx.arc(x, y, 70, 0, Math.PI * 2);
   ctx.fillStyle = "#fff6d5";
   ctx.fill();
   ctx.lineWidth = 7;
   ctx.strokeStyle = INK;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(1600, 190, 62, 0, Math.PI * 2);
+  ctx.arc(x + 40, y - 30, 62, 0, Math.PI * 2);
   ctx.fillStyle = colors.sky;
   ctx.fill();
 }
 
 /** Behind the hills: sky, sun or moon and stars, drifting clouds, wind swooshes. */
-export function drawSky(ctx: CanvasRenderingContext2D, weather: SkyWeather, seconds: number) {
+/** `orb`: where the sun or moon sits (default top right of the 1920×1080 sky). */
+export function drawSky(ctx: CanvasRenderingContext2D, weather: SkyWeather, seconds: number, orb = { x: 1560, y: 220 }) {
   const colors = palette(weather);
   ctx.drawImage(skyBase(colors), 0, 0);
   const clearish = weather.condition === "clear" || weather.condition === "partly";
@@ -101,9 +102,9 @@ export function drawSky(ctx: CanvasRenderingContext2D, weather: SkyWeather, seco
       ctx.arc(x, y, 2 + random() * 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    moon(ctx, colors);
+    moon(ctx, colors, orb.x, orb.y);
   } else if (weather.isDay && clearish) {
-    drawSun(ctx, 1560, 220, seconds * 0.12);
+    drawSun(ctx, orb.x, orb.y, seconds * 0.12);
   }
 
   const random = seeded(77);
@@ -224,14 +225,14 @@ export function drawWeatherFront(ctx: CanvasRenderingContext2D, weather: SkyWeat
 }
 
 /** Bottom right: where this sky is. */
-export function drawCityTag(ctx: CanvasRenderingContext2D, line: string) {
+export function drawCityTag(ctx: CanvasRenderingContext2D, line: string, right = 1876, top = 988) {
   const font = "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
   ctx.font = `800 30px ${font}`;
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   const width = ctx.measureText(line).width + 92;
-  const x = 1876 - width;
-  const y = 988;
+  const x = right - width;
+  const y = top;
   ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.roundRect(x + 6, y + 6, width, 60, 30);
