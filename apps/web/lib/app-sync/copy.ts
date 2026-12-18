@@ -4,7 +4,7 @@
 import type { Locale } from "@/lib/i18n";
 
 export interface SyncCopy {
-  title: string; intro: string; introSignedIn: string; offlineOff: string; login: string; turnOn: string;
+  title: string; intro: string; introSignedIn: string; firstSync: string; offlineOff: string; login: string; turnOn: string;
   confirmTitle: string; confirmLocal: string; confirmEmpty: string;
   confirmImport: string; confirmImportHint: string; confirmFresh: string; confirmFreshHint: string; confirmStart: string; cancel: string;
   on: string; onNever: string; busy: string; syncNow: string; turnOff: string; pending: string;
@@ -18,6 +18,7 @@ export const SYNC_COPY: Record<Locale, SyncCopy> = {
     title: "계정 동기화",
     intro: "로그인하면 다른 기기와 같은 기록을 볼 수 있어요. 로그인하지 않아도 지금처럼 이 기기에서 쓸 수 있어요.",
     introSignedIn: "{email} 계정과 동기화하면 다른 기기에서도 같은 기록을 볼 수 있어요. 동기화는 이 기기에서만 켜져요.",
+    firstSync: "처음 동기화할 때 이 기기의 기록을 계정에 합칠지, 계정 기록만 받을지 고를 수 있어요. 어느 쪽을 골라도 이 기기의 기록은 지워지지 않아요.",
     offlineOff: "인터넷에 연결되면 동기화를 켤 수 있어요.",
     login: "로그인하고 동기화", turnOn: "동기화 켜기",
     confirmTitle: "{email} 계정과 동기화할까요?",
@@ -49,6 +50,7 @@ export const SYNC_COPY: Record<Locale, SyncCopy> = {
     title: "Account sync",
     intro: "Log in to see the same records on your other devices. Without logging in, the app keeps working on this device as before.",
     introSignedIn: "Sync with {email} to see the same records on your other devices. Sync is turned on for this device only.",
+    firstSync: "When you first sync, you choose whether to merge this device's records into the account or only download the account's records. Either way, nothing on this device is deleted.",
     offlineOff: "You can turn on sync when you are online.",
     login: "Log in to sync", turnOn: "Turn on sync",
     confirmTitle: "Sync with {email}?",
@@ -80,6 +82,7 @@ export const SYNC_COPY: Record<Locale, SyncCopy> = {
     title: "アカウント同期",
     intro: "ログインすると、ほかの端末でも同じ記録を見られます。ログインしなくても、これまでどおりこの端末で使えます。",
     introSignedIn: "{email} と同期すると、ほかの端末でも同じ記録を見られます。同期はこの端末だけでオンになります。",
+    firstSync: "最初に同期するときに、この端末の記録をアカウントにまとめるか、アカウントの記録だけを受け取るかを選べます。どちらを選んでも、この端末の記録は削除されません。",
     offlineOff: "インターネットに接続すると同期をオンにできます。",
     login: "ログインして同期", turnOn: "同期をオンにする",
     confirmTitle: "{email} と同期しますか？",
@@ -111,6 +114,7 @@ export const SYNC_COPY: Record<Locale, SyncCopy> = {
     title: "Sincronización con la cuenta",
     intro: "Inicia sesión para ver los mismos registros en tus otros dispositivos. Sin iniciar sesión, la app sigue funcionando en este dispositivo como antes.",
     introSignedIn: "Sincroniza con {email} para ver los mismos registros en tus otros dispositivos. La sincronización se activa solo en este dispositivo.",
+    firstSync: "La primera vez que sincronices, eliges si unir los registros de este dispositivo a la cuenta o solo descargar los de la cuenta. En ambos casos, no se borra nada de este dispositivo.",
     offlineOff: "Podrás activar la sincronización cuando tengas conexión.",
     login: "Inicia sesión para sincronizar", turnOn: "Activar sincronización",
     confirmTitle: "¿Sincronizar con {email}?",
@@ -142,6 +146,7 @@ export const SYNC_COPY: Record<Locale, SyncCopy> = {
     title: "Kontosynchronisierung",
     intro: "Melde dich an, um dieselben Einträge auf deinen anderen Geräten zu sehen. Ohne Anmeldung funktioniert die App auf diesem Gerät wie bisher.",
     introSignedIn: "Synchronisiere mit {email}, um dieselben Einträge auf deinen anderen Geräten zu sehen. Die Synchronisierung gilt nur für dieses Gerät.",
+    firstSync: "Bei der ersten Synchronisierung wählst du, ob die Einträge dieses Geräts mit dem Konto zusammengeführt oder nur die Einträge des Kontos geladen werden. In beiden Fällen wird auf diesem Gerät nichts gelöscht.",
     offlineOff: "Du kannst die Synchronisierung einschalten, sobald du online bist.",
     login: "Zum Synchronisieren anmelden", turnOn: "Synchronisierung einschalten",
     confirmTitle: "Mit {email} synchronisieren?",
@@ -173,6 +178,7 @@ export const SYNC_COPY: Record<Locale, SyncCopy> = {
     title: "账户同步",
     intro: "登录后可在其他设备上看到相同的记录。不登录也可以像以前一样在这台设备上使用。",
     introSignedIn: "与 {email} 同步后，可在其他设备上看到相同的记录。同步只在这台设备上开启。",
+    firstSync: "首次同步时，你可以选择把这台设备的记录合并到账户，或只下载账户中的记录。无论选哪种，这台设备上的记录都不会被删除。",
     offlineOff: "联网后即可开启同步。",
     login: "登录并同步", turnOn: "开启同步",
     confirmTitle: "与 {email} 同步？",

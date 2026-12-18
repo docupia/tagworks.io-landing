@@ -31,9 +31,16 @@ export function SyncPanel({ copy, sync, loginHref, localeTag, styles }: {
       break;
     case "off":
       status = signedIn ? fill(copy.introSignedIn, { email: signedIn.email ?? "" }) : user === "offline" ? copy.offlineOff : copy.intro;
-      body = signedIn
-        ? <button type="button" className={styles.button} onClick={() => void sync.turnOn()}>{copy.turnOn}</button>
-        : user === "offline" ? null : <a className={styles.button} href={loginHref}>{copy.login}</a>;
+      // Say before the first sync what happens to records already on this device
+      // (the confirm step offers merge or download-only; neither deletes them).
+      body = user === "offline" ? null : (
+        <>
+          <p className={styles.note} data-sync-first>{copy.firstSync}</p>
+          {signedIn
+            ? <button type="button" className={styles.button} onClick={() => void sync.turnOn()}>{copy.turnOn}</button>
+            : <a className={styles.button} href={loginHref}>{copy.login}</a>}
+        </>
+      );
       break;
     case "confirm":
       status = fill(copy.confirmTitle, { email: signedIn?.email ?? "" });
