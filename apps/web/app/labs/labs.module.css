@@ -302,3 +302,16 @@
   border-color: var(--tw-accent-border);
   color: var(--tw-accent-ink);
 }
+
+.count {
+  display: inline-block;
+  min-width: 1.8em;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--tw-accent-soft);
+  color: var(--tw-accent);
+  font-size: 0.7em;
+  text-align: center;
+  vertical-align: middle;
+}

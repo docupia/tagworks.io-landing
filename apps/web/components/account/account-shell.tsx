@@ -7,8 +7,8 @@ import { projectsInOrder } from "@/lib/works";
 import { AccountNav, type NavApp } from "./account-nav";
 import styles from "./account-shell.module.css";
 
-/** Labs apps kept out of the left menu; they stay on /labs and open at their own address. */
-const HIDDEN_FROM_MY_APPS: ReadonlySet<string> = new Set(["bambooecho"]);
+/** Labs works kept out of the left menu; they stay on /labs and open at their own address. */
+const HIDDEN_FROM_MY_APPS: ReadonlySet<string> = new Set(["bambooecho", "webdesign"]);
 
 /** Labs apps people can use: live, in beta, or an open experiment, minus HIDDEN_FROM_MY_APPS (Bamboo Echo, since 2026-12-16). */
 export function myApps(): NavApp[] {

@@ -1,0 +1,13 @@
+import type { ComponentType } from "react";
+import { Scene0001 } from "./scene-0001";
+import { Scene0002 } from "./scene-0002";
+import type { SceneProps } from "./scene-types";
+
+/**
+ * Scene for each experiment id. To add one: lib/webdesign.ts entry → scene-000N.tsx →
+ * one line here. The stage, the previews in the galleries and the sitemap follow.
+ */
+export const SCENES: Record<string, ComponentType<SceneProps>> = {
+  "0001": Scene0001,
+  "0002": Scene0002,
+};

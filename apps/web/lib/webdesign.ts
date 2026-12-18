@@ -70,6 +70,13 @@ export function getWebdesign(id: string) {
   return WEBDESIGNS.find((item) => item.id === id);
 }
 
+/** The experiments before and after this one, by number. */
+export function webdesignNeighbors(id: string) {
+  const ordered = [...WEBDESIGNS].sort((a, b) => a.id.localeCompare(b.id));
+  const index = ordered.findIndex((item) => item.id === id);
+  return { previous: index > 0 ? ordered[index - 1] : undefined, next: index >= 0 ? ordered[index + 1] : undefined };
+}
+
 /** Newest first for the list page. */
 export function webdesignsNewestFirst() {
   return [...WEBDESIGNS].sort((a, b) => b.id.localeCompare(a.id));

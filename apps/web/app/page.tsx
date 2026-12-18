@@ -53,7 +53,7 @@ export default async function BrandHomePage({ searchParams }: {
   // One block per project, each with one blog post.
   // Newest project first; the number stays the order they were started in.
   const started = projectsInOrder();
-  const projects = sortWorks().map((work) => ({
+  const projects = sortWorks().filter((work) => work.home !== false).map((work) => ({
     work,
     number: started.indexOf(work) + 1,
     post: work.homePost ? BLOG_POSTS.find((post) => post.slug === work.homePost) : undefined,

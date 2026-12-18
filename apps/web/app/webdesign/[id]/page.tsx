@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/site/page-header";
 import { WebdesignStage } from "@/components/webdesign/stage";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
-import { getWebdesign, WEBDESIGNS } from "@/lib/webdesign";
+import Link from "next/link";
+import { getWebdesign, WEBDESIGNS, webdesignNeighbors } from "@/lib/webdesign";
 import home from "../../brand-home.module.css";
 import styles from "../webdesign.module.css";
 
@@ -37,6 +38,7 @@ export default async function WebdesignPage({ params }: Props) {
   if (!item) notFound();
   const locale = await getLocale();
   const tx = (english: string, korean: string) => text(locale, english, korean);
+  const { previous, next } = webdesignNeighbors(item.id);
   const made = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     .format(new Date(`${item.made}T00:00:00Z`));
 
@@ -45,7 +47,7 @@ export default async function WebdesignPage({ params }: Props) {
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <PageHeader locale={locale}
-            crumbs={[{ label: tx("Web design", "웹 디자인"), href: "/webdesign" }, { label: item.id }]}
+            crumbs={[{ label: tx("Labs", "랩스"), href: "/labs" }, { label: tx("Web design", "웹 디자인"), href: "/webdesign" }, { label: item.id }]}
             kicker={<><span className={styles.kickerNumber}>{item.id}</span> · <time dateTime={item.made}>{made}</time></>}
             title={tx(...item.title)}
             lead={tx(...item.summary)} />
@@ -82,6 +84,21 @@ export default async function WebdesignPage({ params }: Props) {
             </div>
           </dl>
         </section>
+        <nav className={`${home.inner} ${styles.pager}`} aria-label={tx("More experiments", "다른 실험")}>
+          {previous ? (
+            <Link prefetch={false} href={`/webdesign/${previous.id}`} className={styles.pagerLink} rel="prev">
+              <span className={styles.pagerLabel}>← {previous.id}</span>
+              <strong>{tx(...previous.title)}</strong>
+            </Link>
+          ) : <span />}
+          <Link prefetch={false} href="/webdesign" className={styles.pagerAll}>{tx("All experiments", "모든 실험")}</Link>
+          {next ? (
+            <Link prefetch={false} href={`/webdesign/${next.id}`} className={`${styles.pagerLink} ${styles.pagerNext}`} rel="next">
+              <span className={styles.pagerLabel}>{next.id} →</span>
+              <strong>{tx(...next.title)}</strong>
+            </Link>
+          ) : <span />}
+        </nav>
       </main>
     </div>
   );

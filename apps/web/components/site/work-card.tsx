@@ -17,6 +17,7 @@ export function workKindLabel(locale: Locale, kind: WorkKind) {
     app: text(locale, "App", "앱"),
     tool: text(locale, "Tool", "도구"),
     game: text(locale, "Game", "게임"),
+    design: text(locale, "Design", "디자인"),
   }[kind];
 }
 

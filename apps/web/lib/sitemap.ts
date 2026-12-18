@@ -7,12 +7,13 @@
 // page, run `npm run sitemap` (tests/sitemap.test.ts fails until you do).
 
 import { BLOG_POSTS } from "./blog-posts";
+import { WEBDESIGNS } from "./webdesign";
 import { WORKS } from "./works";
 
 export const SITE_ORIGIN = "https://tagworks.io";
 
 /** When the site's page structure last changed (home, Labs, Hosting outline…). */
-export const SITE_UPDATED = "2026-12-16";
+export const SITE_UPDATED = "2026-12-18";
 
 export interface SitemapEntry { path: string; lastmod: string }
 
@@ -28,6 +29,9 @@ export function sitemapEntries(): SitemapEntry[] {
     // Labs: the list and each work (hosting, notes, bambooecho…). The Notes beta form closed when Notes went live.
     { path: "/labs", lastmod: SITE_UPDATED },
     ...WORKS.map((work) => ({ path: `/labs/${work.slug}`, lastmod: SITE_UPDATED })),
+    // Web Design Lab: the list and every numbered experiment (dated by the day it was made).
+    { path: "/webdesign", lastmod: latest(...WEBDESIGNS.map((item) => item.made)) },
+    ...WEBDESIGNS.map((item) => ({ path: `/webdesign/${item.id}`, lastmod: item.made })),
     // Hosting opens without logging in. (/notes is noindex, so it is not listed.)
     { path: "/hosting", lastmod: SITE_UPDATED },
     { path: "/bambooecho", lastmod: SITE_UPDATED },

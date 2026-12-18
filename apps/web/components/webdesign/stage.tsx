@@ -1,18 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { parseStageTime, STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/webdesign";
-import { Scene0001 } from "./scene-0001";
-import { Scene0002 } from "./scene-0002";
-import type { SceneProps } from "./scene-types";
+import { useFitScale } from "./fit";
+import { SCENES } from "./scenes";
 import styles from "./stage.module.css";
-
-/** Scene for each experiment id. Add a new scene file and one line here. */
-const SCENES: Record<string, ComponentType<SceneProps>> = {
-  "0001": Scene0001,
-  "0002": Scene0002,
-};
 
 declare global {
   interface Window {
@@ -20,8 +13,6 @@ declare global {
     webdesign?: { id: string; duration: number; width: number; height: number; seek: (seconds: number) => void; play: () => void; pause: () => void };
   }
 }
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Plays a web design scene on a clock. `?t=3.5` freezes a moment, `?capture=1` shows
@@ -41,11 +32,11 @@ export function WebdesignStage({ id, duration, poster, locale, interactive = fal
   const [time, setTime] = useState(poster);
   const [playing, setPlaying] = useState(false);
   const [capture, setCapture] = useState(false);
-  const [scale, setScale] = useState(0);
   const [live, setLive] = useState(false);
   const [seekCount, setSeekCount] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef(poster);
+  const scale = useFitScale(boxRef, [capture]);
 
   const seek = useCallback((seconds: number) => {
     const next = Math.min(Math.max(seconds, 0), duration);
@@ -100,17 +91,6 @@ export function WebdesignStage({ id, duration, poster, locale, interactive = fal
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [duration, live, playing, seek]);
-
-  // Fit the 1920×1080 stage into its box.
-  useIsoLayoutEffect(() => {
-    const box = boxRef.current;
-    if (!box) return;
-    const fit = () => setScale(Math.min(box.clientWidth / STAGE_WIDTH, box.clientHeight / STAGE_HEIGHT));
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [capture]);
 
   if (!Scene) return null;
 

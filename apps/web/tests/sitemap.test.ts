@@ -19,6 +19,7 @@ test("every sitemap URL is a page of its own, listed once, with a date", () => {
       : path.startsWith("/labs/") && path.split("/").length === 3 ? "labs/[slug]/page.tsx"
       : path === "/labs/notes/beta" ? "labs/[slug]/beta/page.tsx"
       : path.startsWith("/blog/") ? "blog/[slug]/page.tsx"
+      : path.startsWith("/webdesign/") ? "webdesign/[id]/page.tsx"
       : `${path.slice(1)}/page.tsx`;
     assert.ok(existsSync(join(appDir, route)), `${path} → app/${route}`);
     if (route === `${path.slice(1)}/page.tsx`) {

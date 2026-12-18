@@ -12,6 +12,8 @@ import { fill } from "@/lib/plans";
 import type { CSSProperties } from "react";
 import { workKindLabel, workStatusLabel } from "@/components/site/work-card";
 import { getWork, WORKS } from "@/lib/works";
+import { WebdesignGallery } from "@/components/webdesign/gallery";
+import { WEBDESIGNS } from "@/lib/webdesign";
 import home from "../../brand-home.module.css";
 import styles from "../labs.module.css";
 
@@ -91,6 +93,14 @@ export default async function WorkPage({ params }: Props) {
         </section>
 
         {hosting ? <HostingOverview locale={locale} signedIn={Boolean(user)} /> : null}
+
+        {/* A package of experiments: the gallery grows from lib/webdesign.ts. */}
+        {work.slug === "webdesign" ? (
+          <section className={`${home.inner} ${home.section}`} aria-labelledby="experiments-title">
+            <h2 id="experiments-title">{tx("Experiments", "실험")} <span className={styles.count}>{WEBDESIGNS.length}</span></h2>
+            <WebdesignGallery locale={locale} headingLevel={3} />
+          </section>
+        ) : null}
 
         <section className={`${home.inner} ${home.section}`} aria-labelledby="why-title">
           <h2 id="why-title">{tx("Why I made it", "왜 만들었나")}</h2>

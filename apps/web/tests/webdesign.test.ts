@@ -8,12 +8,12 @@ import { getWebdesign, isWebdesignId, parseStageTime, WEBDESIGNS } from "../lib/
 test("web design experiments have unique four-digit ids, a scene and sane timing", () => {
   const ids = WEBDESIGNS.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
-  const stage = readFileSync(join(__dirname, "..", "components", "webdesign", "stage.tsx"), "utf8");
+  const scenes = readFileSync(join(__dirname, "..", "components", "webdesign", "scenes.ts"), "utf8");
   for (const item of WEBDESIGNS) {
     assert.ok(isWebdesignId(item.id), item.id);
     assert.match(item.made, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(item.duration > 0 && item.poster >= 0 && item.poster <= item.duration, item.id);
-    assert.ok(stage.includes(`"${item.id}": Scene${item.id}`), `${item.id} is registered in stage.tsx`);
+    assert.ok(scenes.includes(`"${item.id}": Scene${item.id}`), `${item.id} is registered in scenes.ts`);
     assert.ok(existsSync(join(__dirname, "..", "components", "webdesign", `scene-${item.id}.tsx`)), `scene-${item.id}.tsx`);
   }
   assert.equal(getWebdesign("9999"), undefined);
@@ -96,4 +96,22 @@ test("0002 platforms are one-way: jump up through, land on top", () => {
   for (let i = 0; i < 60; i += 1) step(world, IDLE_INPUT);
   assert.ok(world.hero.onGround);
   assert.equal(world.hero.y + world.hero.h, 720);
+});
+
+test("Web Design Lab is a Labs work whose experiments all reach the sitemap", async () => {
+  const { getWork } = await import("../lib/works");
+  const { sitemapEntries } = await import("../lib/sitemap");
+  const lab = getWork("webdesign");
+  assert.equal(lab?.href, "/webdesign");
+  assert.equal(lab?.home, false, "Labs only, not on the home page");
+  const paths = new Set(sitemapEntries().map((entry) => entry.path));
+  for (const path of ["/labs/webdesign", "/webdesign", ...WEBDESIGNS.map((item) => `/webdesign/${item.id}`)]) assert.ok(paths.has(path), path);
+});
+
+test("experiments page to their neighbours by number", async () => {
+  const { webdesignNeighbors } = await import("../lib/webdesign");
+  const ids = [...WEBDESIGNS].map((item) => item.id).sort();
+  assert.equal(webdesignNeighbors(ids[0]).previous, undefined);
+  assert.equal(webdesignNeighbors(ids[ids.length - 1]).next, undefined);
+  if (ids.length > 1) assert.equal(webdesignNeighbors(ids[0]).next?.id, ids[1]);
 });

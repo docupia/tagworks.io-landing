@@ -67,7 +67,7 @@ test("works are listed newest first; the same month goes by the order added", ()
     { ...WORKS[0], slug: "notes", started: "2026-06" },
   ]);
   assert.deepEqual(sorted.map((work) => work.slug), ["notes", "hosting"]);
-  assert.deepEqual(sortWorks().map((work) => work.slug), ["healthroutine", "accountbook", "bambooecho", "notes", "hosting"]);
+  assert.deepEqual(sortWorks().map((work) => work.slug), ["webdesign", "healthroutine", "accountbook", "bambooecho", "notes", "hosting"]);
 });
 
 test("works filter by kind and by tag (tag spelling doesn't matter)", () => {
@@ -98,7 +98,7 @@ test("each project's home post is published, and projects run in start order", a
   for (const work of WORKS) {
     if (work.homePost) assert.ok(BLOG_POSTS.some((post) => post.slug === work.homePost), `${work.slug}: ${work.homePost} is not published`);
   }
-  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes", "bambooecho", "accountbook", "healthroutine"]);
+  assert.deepEqual(projectsInOrder().map((work) => work.slug), ["hosting", "notes", "bambooecho", "accountbook", "healthroutine", "webdesign"]);
 });
 
 test("Everyday Apps lists Notes, Account Book and Health Routine, each opening the app", () => {

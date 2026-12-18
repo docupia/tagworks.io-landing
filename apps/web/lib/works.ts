@@ -6,13 +6,14 @@
 
 import { tagKey } from "./blog-pillars";
 
-export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine";
+export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine" | "webdesign";
 type Copy = [english: string, korean: string];
 
 /** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
 export const WORK_STATUSES = ["live", "beta", "experiment"] as const;
 export type WorkStatus = (typeof WORK_STATUSES)[number];
-export const WORK_KINDS = ["app", "tool", "game"] as const;
+/** design: a series of web design experiments (Web Design Lab). */
+export const WORK_KINDS = ["app", "tool", "game", "design"] as const;
 export type WorkKind = (typeof WORK_KINDS)[number];
 
 /** Thumbnail drawn in CSS when a work has no picture yet: two colours and a short mark. */
@@ -33,6 +34,8 @@ export interface Work {
   tags: string[];
   /** Pinned works come first on /labs and always show on the home page. */
   pinned?: boolean;
+  /** false: listed in Labs only, not in the home page's Projects. */
+  home?: boolean;
   /** Picture under /public (16:9). Without one, `art` is drawn. */
   image?: string;
   art: WorkArt;
@@ -214,6 +217,34 @@ export const WORKS: Work[] = [
     ],
     open: ["Open Health Routine", "건강루틴 관리기 열기"],
     everyday: ["Check off today’s routine", "오늘의 루틴 체크하기"],
+  },
+  {
+    // A package of numbered experiments (/webdesign/0001, 0002 …). The list on /labs/webdesign
+    // and /webdesign comes from lib/webdesign.ts, so a new experiment needs no change here.
+    slug: "webdesign",
+    name: "Web Design Lab",
+    href: "/webdesign",
+    status: "experiment",
+    kind: "design",
+    tags: ["만들기", "웹디자인", "모션", "인터랙션"],
+    home: false,
+    art: { from: "#f59e0b", to: "#ef4444", mark: "✦" },
+    started: "2026-12",
+    summary: [
+      "Moving web pages, one numbered experiment at a time: motion, comic graphics, interaction and physics. Each plays in the browser and doubles as video material.",
+      "번호를 붙여 하나씩 쌓아 가는 움직이는 웹 페이지 실험. 모션, 만화 그래픽, 인터랙션, 물리 엔진까지. 브라우저에서 바로 재생되고, 그대로 영상 재료로도 써요.",
+    ],
+    why: [
+      "I wanted a place to try ideas for moving pages without each one having to become a product first. Every experiment is drawn as a function of time, so the same page plays live, freezes on any frame and can be recorded as a video.",
+      "제품이 되지 않아도 괜찮은, 움직이는 페이지 아이디어를 마음껏 시도할 자리가 필요했어요. 실험마다 시간에 따라 그려지게 만들어서, 같은 페이지를 실시간으로 재생하고, 원하는 프레임에 멈추고, 영상으로 녹화할 수 있어요.",
+    ],
+    features: [
+      ["Every experiment has its own number and address: /webdesign/0001, /webdesign/0002 and on.", "실험마다 번호와 주소가 있어요. /webdesign/0001, /webdesign/0002처럼 이어져요."],
+      ["Play, pause and scrub through each one on a timeline.", "실험마다 재생, 일시정지하고 타임라인으로 넘겨 볼 수 있어요."],
+      ["Interactive ones play a demo until you take over with the mouse, touch or keys.", "인터랙티브 실험은 데모가 돌다가 마우스, 터치, 키보드로 직접 조종할 수 있어요."],
+      ["Add ?capture=1 for a clean 1920×1080 stage to record, or ?t= to freeze a moment.", "?capture=1을 붙이면 녹화용 1920×1080 화면, ?t=를 붙이면 그 순간에 멈춰요."],
+    ],
+    open: ["See the experiments", "실험 보러 가기"],
   },
 ];
 
