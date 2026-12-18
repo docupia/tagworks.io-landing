@@ -153,3 +153,82 @@ test("0003 ?weather= shows any sky; unknown values are ignored", () => {
   assert.equal(sky?.isDay, false);
   assert.equal(weatherFromQuery(new URLSearchParams("weather=lava")), null);
 });
+
+// 0004 — Work alone (to-do mini-game)
+import {
+  addTask, advanceOfficeDemo, buildDemo, createOffice, loadOffice, neededRubs, onDesk, paperAt, pileLayout, PILE_MAX,
+  saveOffice, selectTask, stepOffice, throwTask, wipeBoard, FLY_TIME, OFFICE_STEP,
+} from "../components/webdesign/toon/office";
+
+const OFFICE_WORDS = { done: "DONE!", dunk: "IN!" };
+const runFor = (office: ReturnType<typeof createOffice>, seconds: number) => {
+  for (let i = 0; i < Math.round(seconds / OFFICE_STEP); i += 1) stepOffice(office);
+};
+
+test("0004 a task goes window → courier → desk → board → rubbed out → bin", () => {
+  const office = createOffice(OFFICE_WORDS);
+  const id = addTask(office, "  Write   the report ")!;
+  assert.equal(office.tasks[0].text, "Write the report");
+  assert.equal(office.tasks[0].status, "queued");
+  runFor(office, 3);
+  assert.equal(office.tasks[0].status, "desk", "the courier delivered it");
+  assert.ok(selectTask(office, id));
+  assert.equal(office.board.taskId, id);
+  const needed = neededRubs("Write the report");
+  for (let i = 0; i < needed - 1; i += 1) assert.equal(wipeBoard(office, 900, 250), false);
+  assert.equal(wipeBoard(office, 900, 250), true, "the last rub finishes it");
+  assert.equal(office.tasks[0].status, "done");
+  assert.equal(office.board.taskId, null);
+  assert.ok(throwTask(office, id));
+  runFor(office, FLY_TIME + 0.1);
+  assert.equal(office.tasks[0].status, "thrown");
+  assert.equal(office.doneCount, 1);
+});
+
+test("0004 only done papers can be thrown, and empty tasks are refused", () => {
+  const office = createOffice(OFFICE_WORDS);
+  assert.equal(addTask(office, "   "), null);
+  const id = addTask(office, "Call the bank")!;
+  runFor(office, 3);
+  assert.equal(throwTask(office, id), false);
+  assert.ok(neededRubs("a") >= 4 && neededRubs("x".repeat(60)) <= 10);
+});
+
+test("0004 papers pile up in two stacks and can be clicked", () => {
+  const office = createOffice(OFFICE_WORDS);
+  for (let i = 0; i < PILE_MAX + 5; i += 1) addTask(office, `Task ${i}`);
+  runFor(office, 12);
+  assert.equal(onDesk(office).length, PILE_MAX + 5);
+  const layout = pileLayout(office);
+  assert.equal(new Set(layout.map((item) => item.x > 1000)).size, 2, "two piles");
+  const top = layout[PILE_MAX - 1];
+  assert.equal(paperAt(office, top.x + 50, top.y + 10)?.task.id, top.task.id);
+});
+
+test("0004 the visitor's desk is saved and loaded", () => {
+  const office = createOffice(OFFICE_WORDS);
+  const a = addTask(office, "Done one")!;
+  addTask(office, "Still to do");
+  runFor(office, 3);
+  selectTask(office, a);
+  for (let i = 0; i < neededRubs("Done one"); i += 1) wipeBoard(office, 900, 250);
+  office.doneCount = 3;
+  const saved = JSON.parse(JSON.stringify(saveOffice(office)));
+  const loaded = loadOffice(OFFICE_WORDS, saved);
+  assert.deepEqual(loaded.tasks.map((task) => [task.text, task.status]), [["Done one", "done"], ["Still to do", "desk"]]);
+  assert.equal(loaded.doneCount, 3);
+  assert.equal(loadOffice(OFFICE_WORDS, { nonsense: true }).tasks.length, 0);
+});
+
+test("0004 demo replays the same way and finishes two tasks", () => {
+  const texts = ["Reply to emails", "Send the quote", "Prepare the meeting", "Fix the login bug", "Pay the bills"];
+  const actions = buildDemo(texts);
+  const a = createOffice(OFFICE_WORDS);
+  advanceOfficeDemo(a, actions, 18);
+  const b = createOffice(OFFICE_WORDS);
+  advanceOfficeDemo(b, actions, 6);
+  advanceOfficeDemo(b, actions, 18);
+  assert.equal(a.doneCount, 2);
+  assert.deepEqual(a.tasks.map((task) => task.status), b.tasks.map((task) => task.status));
+  assert.deepEqual(a.log, b.log);
+});

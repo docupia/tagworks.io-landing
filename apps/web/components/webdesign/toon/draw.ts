@@ -11,7 +11,7 @@ const FONT = "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto
 
 export type Hud = { hint: string; badge: string; live: boolean };
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -21,7 +21,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function inked(ctx: CanvasRenderingContext2D, fill: string, width = 6) {
+export function inked(ctx: CanvasRenderingContext2D, fill: string, width = 6) {
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = width;
@@ -30,7 +30,7 @@ function inked(ctx: CanvasRenderingContext2D, fill: string, width = 6) {
 }
 
 /** Comic "hard shadow": the same shape in ink, offset down-right. */
-function shadowed(ctx: CanvasRenderingContext2D, path: () => void, fill: string, width = 6, offset = 8) {
+export function shadowed(ctx: CanvasRenderingContext2D, path: () => void, fill: string, width = 6, offset = 8) {
   ctx.save();
   ctx.translate(offset, offset);
   path();
@@ -227,7 +227,7 @@ function drawChip(ctx: CanvasRenderingContext2D, chip: Chip) {
   ctx.restore();
 }
 
-function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+export function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath();
   for (let i = 0; i < 10; i += 1) {
     const angle = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -238,14 +238,30 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   inked(ctx, YELLOW, 3);
 }
 
-function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number) {
+/** Ways to reuse the character: another colour, bigger, carrying, or reaching for a point. */
+export type HeroLook = {
+  /** Body colour (default TagWorks blue). */
+  color?: string;
+  /** Drawn bigger or smaller around the feet. */
+  scale?: number;
+  /** Both arms up, as if carrying something overhead. */
+  carry?: boolean;
+  /** Stage point the front arm stretches to (a comic rubber arm), holding an eraser. */
+  reach?: { x: number; y: number } | null;
+  /** No ground shadow (sitting behind a desk). */
+  noShadow?: boolean;
+};
+
+/** The tag character. Reused by 0002/0003 (platformer) and 0004 (office). */
+export function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number, style: HeroLook = {}) {
   const cx = hero.x + hero.w / 2;
   const feet = hero.y + hero.h;
+  const size = style.scale ?? 1;
   // Ground shadow
-  if (hero.onGround) {
+  if (hero.onGround && !style.noShadow) {
     ctx.fillStyle = "rgba(27, 27, 31, 0.22)";
     ctx.beginPath();
-    ctx.ellipse(cx, feet, 48, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, feet, 48 * size, 10 * size, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   // Speed lines behind a running hero
@@ -266,6 +282,7 @@ function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number) {
   const squash = hero.squash;
   ctx.save();
   ctx.translate(cx + (hero.stun > 0 ? Math.sin(frame * 2.1) * 3 : 0), feet);
+  ctx.scale(size, size);
   if (hero.spin > 0) {
     ctx.translate(0, -60);
     ctx.rotate(hero.facing * (1 - hero.spin / 0.45) * Math.PI * 2);
@@ -278,7 +295,8 @@ function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number) {
   const cycle = hero.phase * Math.PI * 2;
   const stride = hero.mode === "run" ? 0.95 : hero.mode === "walk" ? 0.6 : 0;
   const legAngles = hero.mode === "air" ? [-0.7, 0.45] : [Math.sin(cycle) * stride, -Math.sin(cycle) * stride];
-  const armAngles = hero.mode === "air" ? [2.5, 2.2] : [-Math.sin(cycle) * stride * 1.2, Math.sin(cycle) * stride * 1.2];
+  const armAngles = style.carry ? [Math.PI * 0.93, Math.PI * 1.07]
+    : hero.mode === "air" ? [2.5, 2.2] : [-Math.sin(cycle) * stride * 1.2, Math.sin(cycle) * stride * 1.2];
 
   const limb = (fromX: number, fromY: number, angle: number, length: number, width: number) => {
     const toX = fromX + Math.sin(angle) * length;
@@ -319,7 +337,7 @@ function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number) {
   ctx.lineTo(42, -88);
   ctx.lineTo(42, -30);
   ctx.closePath();
-  inked(ctx, BLUE, 6);
+  inked(ctx, style.color ?? BLUE, 6);
   ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
   ctx.lineWidth = 6;
   ctx.beginPath();
@@ -388,8 +406,28 @@ function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number) {
     ctx.arc(8, -54, 9, 0.2 * Math.PI, 0.8 * Math.PI);
     ctx.stroke();
   }
-  const [frontHandX, frontHandY] = limb(34, -64, armAngles[0], 28, 9);
-  hand(frontHandX, frontHandY);
+  if (style.reach) {
+    // Stage point → this drawing's local coordinates (undo translate, scale, flip and squash).
+    const localX = (style.reach.x - cx) / (size * hero.facing * (1 + squash * 0.8));
+    const localY = (style.reach.y - feet) / (size * (1 - squash));
+    ctx.beginPath();
+    ctx.moveTo(34, -64);
+    ctx.quadraticCurveTo(34 + (localX - 34) * 0.2, localY * 0.6, localX, localY);
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(localX, localY);
+    ctx.rotate(-0.3);
+    roundRect(ctx, -26, -14, 52, 28, 6);
+    inked(ctx, "#f9a8d4", 4);
+    ctx.fillStyle = INK;
+    ctx.fillRect(-26, 4, 52, 6);
+    ctx.restore();
+  } else {
+    const [frontHandX, frontHandY] = limb(34, -64, armAngles[0], 28, 9);
+    hand(frontHandX, frontHandY);
+  }
   ctx.restore();
 
   // Dizzy stars circle the head
@@ -404,7 +442,7 @@ function drawHero(ctx: CanvasRenderingContext2D, hero: Hero, frame: number) {
   }
 }
 
-function drawBurst(ctx: CanvasRenderingContext2D, item: Burst, index: number) {
+export function drawBurst(ctx: CanvasRenderingContext2D, item: Burst, index: number) {
   const pop = easeOutBack(Math.min(1, item.age / 0.14));
   ctx.save();
   ctx.globalAlpha = 1 - progress(item.age, item.life - 0.25, item.life);
@@ -433,7 +471,7 @@ function drawBurst(ctx: CanvasRenderingContext2D, item: Burst, index: number) {
   ctx.restore();
 }
 
-function drawPointer(ctx: CanvasRenderingContext2D, x: number, y: number, press: number) {
+export function drawPointer(ctx: CanvasRenderingContext2D, x: number, y: number, press: number) {
   if (press > 0) {
     ctx.beginPath();
     ctx.arc(x, y, 18 + (1 - press) * 40, 0, Math.PI * 2);

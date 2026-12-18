@@ -1,0 +1,106 @@
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* The reception window: a real input, drawn over the booth on the 1920×1080 stage. */
+.window {
+  position: absolute;
+  top: 578px;
+  left: 66px;
+  display: grid;
+  gap: 12px;
+  width: 308px;
+}
+
+.input {
+  height: 66px;
+  padding: 0 18px;
+  border: 5px solid #1b1b1f;
+  border-radius: 12px;
+  background: #fff8e6;
+  color: #1b1b1f;
+  font: 700 27px system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  box-shadow: inset 0 4px 0 rgba(27, 27, 31, 0.12);
+}
+
+.input::placeholder {
+  color: #8b8b8b;
+}
+
+.input:focus {
+  outline: 5px solid #ffd23f;
+  outline-offset: 2px;
+}
+
+.submit {
+  height: 60px;
+  border: 5px solid #1b1b1f;
+  border-radius: 12px;
+  background: #ffd23f;
+  color: #1b1b1f;
+  font: 900 28px system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  box-shadow: 6px 6px 0 #1b1b1f;
+  cursor: pointer;
+}
+
+.submit:active {
+  translate: 4px 4px;
+  box-shadow: 2px 2px 0 #1b1b1f;
+}
+
+.submit:focus-visible {
+  outline: 5px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* Keyboard and screen-reader copy of the desk: hidden until a keyboard reaches it. */
+.access {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.access:focus-within {
+  left: 420px;
+  bottom: 140px;
+  width: 640px;
+  height: auto;
+  max-height: 520px;
+  overflow: auto;
+  clip-path: none;
+  padding: 20px;
+  border: 5px solid #1b1b1f;
+  border-radius: 14px;
+  background: #fff;
+  font: 600 26px system-ui, sans-serif;
+}
+
+.access li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.access button {
+  font: inherit;
+  padding: 4px 14px;
+  border: 3px solid #1b1b1f;
+  border-radius: 8px;
+  background: #ffd23f;
+}

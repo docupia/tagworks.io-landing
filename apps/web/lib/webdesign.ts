@@ -76,6 +76,24 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Try any sky: add ?weather=rain (or clear, partly, cloudy, fog, snow, storm), &wind=40 and &night=1 to the address.", "다른 날씨도 볼 수 있어요. 주소에 ?weather=rain(또는 clear, partly, cloudy, fog, snow, storm), &wind=40, &night=1을 붙여 보세요."],
       ["The character plays exactly like 0002: point to walk or run, click to jump.", "캐릭터 조작은 0002와 같아요. 마우스로 걷고 달리고, 클릭하면 점프해요."],
     ],
+  },  {
+    id: "0004",
+    title: ["Work alone: a to-do mini-game", "나홀로 일해: 할 일 미니게임"],
+    summary: [
+      "A to-do list as an office mini-game. Hand a task in at the window and a courier piles it on the desk. Click a paper to put it on the board, rub the board clean to finish it, then throw it in the bin.",
+      "할 일 관리를 사무실 미니게임으로. 창구에 할 일을 접수하면 동료가 책상에 서류를 쌓아 줘요. 서류를 누르면 보드에 적히고, 보드를 문질러 다 지우면 끝. 끝난 서류는 쓰레기통에 던져요.",
+    ],
+    made: "2026-12-18",
+    duration: 18,
+    poster: 8.6,
+    interactive: true,
+    controls: [
+      ["Type a task at the reception window on the left and press Enter or “Hand it in”. The courier carries it to the desk; keep adding and the papers pile up.", "왼쪽 접수 창구에 할 일을 적고 Enter나 \"접수하기\"를 눌러요. 동료가 책상으로 가져다주고, 계속 넣으면 서류가 산더미처럼 쌓여요."],
+      ["Click a paper on the desk: the task goes up on the board behind the worker.", "책상 위 서류를 누르면 그 일이 주인공 뒤 보드에 적혀요."],
+      ["Keep clicking the board to rub it out. Longer tasks take more rubs; when it's clean, the task is done.", "보드를 계속 누르면 조금씩 지워져요. 긴 일일수록 더 많이 문질러야 하고, 다 지우면 완료예요."],
+      ["Drag a done paper (green, with a tick) into the bin on the right.", "끝난 서류(초록색, 체크 표시)를 끌어서 오른쪽 쓰레기통에 넣어요."],
+      ["Your list is kept in this browser, so it's still there next time. Keyboard: press Tab after the window to reach the desk.", "목록은 이 브라우저에 저장돼서 다음에 와도 그대로예요. 키보드는 창구 다음에 Tab을 누르면 책상 목록으로 가요."],
+    ],
   },
 ];
 
