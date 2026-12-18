@@ -1,4 +1,6 @@
-import { cloud, drawBurst, drawHero, drawPointer, inked, INK, roundRect, shadowed } from "./draw";
+import type { SkyWeather } from "@/lib/webdesign-weather";
+import { drawSky, drawWeatherFront } from "./sky";
+import { drawBurst, drawHero, drawPointer, inked, INK, roundRect, shadowed } from "./draw";
 import {
   BOARD, FLOOR, FLY_TIME, flyPoint, hiddenCount, onDesk, pileLayout, SCALE_OF_ACTORS,
   type Office, type OfficeGeometry, type Task,
@@ -53,19 +55,8 @@ export function drawOfficeBackground(ctx: CanvasRenderingContext2D, inbox: strin
   ctx.fillRect(0, FLOOR - 34, 1920, 6);
   ctx.fillRect(0, FLOOR - 3, 1920, 6);
 
-  // Window with a bit of sky
-  shadowed(ctx, () => roundRect(ctx, 1450, 210, 360, 300, 10), "#bfe6ff");
-  cloud(ctx, 1560, 300, 0.45);
-  cloud(ctx, 1720, 400, 0.35);
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 10;
-  ctx.strokeRect(1450, 210, 360, 300);
-  ctx.beginPath();
-  ctx.moveTo(1630, 210);
-  ctx.lineTo(1630, 510);
-  ctx.moveTo(1450, 360);
-  ctx.lineTo(1810, 360);
-  ctx.stroke();
+  // Window: its shadow and a plain sky; the live weather is drawn into it every frame.
+  shadowed(ctx, () => roundRect(ctx, WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h, 10), "#bfe6ff");
 
   // Reception booth
   shadowed(ctx, () => roundRect(ctx, 40, 380, 360, 600, 14), "#2ec4b6");
@@ -134,19 +125,84 @@ export function drawBoardFrame(ctx: CanvasRenderingContext2D, board: OfficeGeome
   }
 }
 
-function drawClockHands(ctx: CanvasRenderingContext2D, seconds: number) {
-  // One second of work moves the clock six minutes: the day flies by.
-  const minutes = 9 * 60 + seconds * 6;
-  const hands: [number, number, number][] = [[((minutes / 60) % 12) / 12, 30, 8], [(minutes % 60) / 60, 46, 5]];
-  ctx.strokeStyle = INK;
+/** The wall clock shows the visitor's own local time, second hand included. */
+function drawClockHands(ctx: CanvasRenderingContext2D, now: Date) {
+  const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
+  const minutes = now.getMinutes() + seconds / 60;
+  const hours = (now.getHours() % 12) + minutes / 60;
+  const hands: [number, number, number, string][] = [
+    [hours / 12, 30, 8, INK],
+    [minutes / 60, 46, 5, INK],
+    [Math.floor(seconds) / 60, 50, 2.5, "#ef4444"],
+  ];
   ctx.lineCap = "round";
-  for (const [turn, length, width] of hands) {
+  for (const [turn, length, width, color] of hands) {
     const angle = turn * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(560, 200);
     ctx.lineTo(560 + Math.cos(angle) * length, 200 + Math.sin(angle) * length);
     ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(560, 200, 6, 0, Math.PI * 2);
+  ctx.fillStyle = INK;
+  ctx.fill();
+}
+
+const WINDOW = { x: 1450, y: 210, w: 360, h: 300 };
+/** The 1920×1080 sky of 0003, shrunk into the window: this part of it shows through. */
+const WINDOW_SCALE = 0.5;
+const WINDOW_SKY_LEFT = 940;
+
+/** Weather outside the window (the same sky as 0003), the frame over it and the city on the sill. */
+function drawWindow(ctx: CanvasRenderingContext2D, sky: { weather: SkyWeather; line: string } | null, seconds: number) {
+  ctx.save();
+  roundRect(ctx, WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h, 10);
+  ctx.clip();
+  if (sky) {
+    ctx.translate(WINDOW.x, WINDOW.y);
+    ctx.scale(WINDOW_SCALE, WINDOW_SCALE);
+    ctx.translate(-WINDOW_SKY_LEFT, 0);
+    drawSky(ctx, sky.weather, seconds, { x: 1440, y: 330 });
+    drawWeatherFront(ctx, sky.weather, seconds);
+  } else {
+    ctx.fillStyle = "#bfe6ff";
+    ctx.fillRect(WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h);
+  }
+  ctx.restore();
+  // Glass glint, frame and bars
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(WINDOW.x + 30, WINDOW.y + 120);
+  ctx.lineTo(WINDOW.x + 110, WINDOW.y + 30);
+  ctx.moveTo(WINDOW.x + 52, WINDOW.y + 128);
+  ctx.lineTo(WINDOW.x + 120, WINDOW.y + 52);
+  ctx.stroke();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 10;
+  roundRect(ctx, WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h, 10);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(WINDOW.x + WINDOW.w / 2, WINDOW.y);
+  ctx.lineTo(WINDOW.x + WINDOW.w / 2, WINDOW.y + WINDOW.h);
+  ctx.moveTo(WINDOW.x, WINDOW.y + WINDOW.h / 2);
+  ctx.lineTo(WINDOW.x + WINDOW.w, WINDOW.y + WINDOW.h / 2);
+  ctx.stroke();
+  roundRect(ctx, WINDOW.x - 20, WINDOW.y + WINDOW.h - 4, WINDOW.w + 40, 22, 6);
+  inked(ctx, "#e0a458", 5);
+  if (sky) {
+    ctx.font = `800 22px ${FONT}`;
+    const width = ctx.measureText(sky.line).width + 30;
+    const x = WINDOW.x + WINDOW.w / 2 - width / 2;
+    roundRect(ctx, x, WINDOW.y + WINDOW.h + 26, width, 38, 19);
+    inked(ctx, "#ffffff", 4);
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sky.line, WINDOW.x + WINDOW.w / 2, WINDOW.y + WINDOW.h + 46);
   }
 }
 
@@ -486,10 +542,11 @@ export function drawOffice(
   background: CanvasImageSource,
   text: OfficeText,
   pointer: { x: number; y: number; press: number } | null,
+  outside: { now: Date; sky: { weather: SkyWeather; line: string } | null; seconds: number },
 ) {
-  const seconds = office.frame / 60;
   ctx.drawImage(background, 0, 0);
-  drawClockHands(ctx, seconds);
+  drawClockHands(ctx, outside.now);
+  drawWindow(ctx, outside.sky, outside.seconds);
 
   drawOfficeScene(ctx, office, text.empty);
   drawHudBits(ctx, office, text);

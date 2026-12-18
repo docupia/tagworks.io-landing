@@ -26,7 +26,7 @@ export function WebdesignStage({ id, duration, poster, locale, interactive = fal
   poster: number;
   locale: Locale;
   interactive?: boolean;
-  labels: { play: string; pause: string; timeline: string; live?: string; replay?: string };
+  labels: { play: string; pause: string; timeline: string; live?: string; replay?: string; fullscreen?: string; exitFullscreen?: string };
 }) {
   const Scene = SCENES[id];
   const [time, setTime] = useState(poster);
@@ -34,9 +34,11 @@ export function WebdesignStage({ id, duration, poster, locale, interactive = fal
   const [capture, setCapture] = useState(false);
   const [live, setLive] = useState(false);
   const [seekCount, setSeekCount] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef(poster);
-  const scale = useFitScale(boxRef, [capture]);
+  const scale = useFitScale(boxRef, [capture, fullscreen]);
 
   const seek = useCallback((seconds: number) => {
     const next = Math.min(Math.max(seconds, 0), duration);
@@ -92,17 +94,58 @@ export function WebdesignStage({ id, duration, poster, locale, interactive = fal
     return () => cancelAnimationFrame(frame);
   }, [duration, live, playing, seek]);
 
+  // Full screen: the browser's own full-screen mode where it exists; elsewhere (iPhone Safari)
+  // the player covers the window. Either way the stage is scaled to fit, with no scrolling.
+  const enterFullscreen = async () => {
+    const player = playerRef.current;
+    if (player?.requestFullscreen && document.fullscreenEnabled) {
+      try {
+        await player.requestFullscreen({ navigationUI: "hide" });
+        return;
+      } catch {
+        // fall through to the window-sized version
+      }
+    }
+    setFullscreen(true);
+  };
+  const exitFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    setFullscreen(false);
+  };
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement === playerRef.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  useEffect(() => {
+    if (!fullscreen || document.fullscreenElement) return;
+    // Window-sized version: no page scrolling behind it, Esc to leave.
+    const previous = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setFullscreen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [fullscreen]);
+
   if (!Scene) return null;
 
   return (
-    <div className={capture ? styles.capture : styles.player}>
+    <div ref={playerRef} className={capture ? styles.capture : fullscreen ? styles.fullscreen : styles.player}>
       <div ref={boxRef} className={styles.box}>
         <div className={styles.stage} style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, scale: String(scale), visibility: scale ? "visible" : "hidden" }}
           data-time={time.toFixed(3)} data-live={live ? "1" : undefined} aria-hidden={interactive ? undefined : true}>
           <Scene t={time} locale={locale} playing={playing} seekCount={seekCount} onLive={goLive} />
         </div>
       </div>
-      {capture ? null : (
+      {fullscreen && labels.exitFullscreen ? (
+        <button type="button" className={styles.exit} onClick={exitFullscreen} aria-label={labels.exitFullscreen} title={labels.exitFullscreen}>
+          ✕
+        </button>
+      ) : null}
+      {capture || fullscreen ? null : (
         <div className={styles.controls}>
           <button type="button" className={styles.play} onClick={() => setPlaying((value) => !value)} aria-pressed={playing}>
             {playing ? labels.pause : labels.play}
@@ -116,6 +159,11 @@ export function WebdesignStage({ id, duration, poster, locale, interactive = fal
             aria-label={labels.timeline} disabled={live}
             onChange={(event) => seekByUser(Number(event.currentTarget.value))} />
           <output className={styles.time}>{live && labels.live ? labels.live : `${time.toFixed(2)} / ${duration.toFixed(2)}s`}</output>
+          {labels.fullscreen ? (
+            <button type="button" className={styles.fullscreenButton} onClick={() => void enterFullscreen()}>
+              <span aria-hidden="true">⛶</span> {labels.fullscreen}
+            </button>
+          ) : null}
         </div>
       )}
     </div>

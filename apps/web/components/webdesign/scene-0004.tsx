@@ -9,6 +9,7 @@ import {
   onBoard, onDesk, overBin, paperAt, rubSpots, saveOffice, selectTask, stepOffice, throwTask, wipeBoard, type Office,
 } from "./toon/office";
 import { drawOffice, drawOfficeBackground } from "./toon/office-draw";
+import { useSkyWeather } from "./toon/use-sky-weather";
 import styles from "./scene-0004.module.css";
 
 /**
@@ -58,6 +59,9 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
   const [draft, setDraft] = useState("");
   const [, setVersion] = useState(0);
   const savedLog = useRef(0);
+  // The weather outside the window (like 0003) and the visitor's clock on the wall.
+  const sky = useSkyWeather(locale);
+  const skyRef = useRef(sky);
 
   const paint = useCallback(() => {
     const canvas = canvasRef.current;
@@ -76,8 +80,33 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
     drawOffice(ctx, office, backgroundRef.current.canvas, {
       inbox: labels.inbox, hint: labels.hint, badge: isLive ? labels.live : labels.demo, live: isLive,
       doneLabel: labels.doneLabel, leftLabel: labels.leftLabel, empty: labels.empty,
-    }, isLive ? null : demoPointer(office, actions, timeRef.current));
+    }, isLive ? null : demoPointer(office, actions, timeRef.current), {
+      now: new Date(),
+      sky: skyRef.current,
+      // Clouds and rain move on their own clock, so the window lives even while the demo is paused.
+      seconds: performance.now() / 1000,
+    });
   }, [actions, labels]);
+
+  // New weather: draw it now. Paused or not, the clock and the window keep moving.
+  useEffect(() => {
+    skyRef.current = sky;
+    paint();
+  }, [paint, sky]);
+  useEffect(() => {
+    if (playing) return; // while playing, the demo replay or the live loop paints every frame
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last > 50) {
+        last = now;
+        paint();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [paint, playing]);
 
   const save = useCallback(() => {
     const office = officeRef.current;

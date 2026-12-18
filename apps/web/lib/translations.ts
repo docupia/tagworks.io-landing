@@ -1140,6 +1140,9 @@ const translations: Record<string, Translation> = {
   "The revised page is live.": ["修正したページが公開されました。", "La página revisada ya está publicada.", "Die überarbeitete Seite ist online.", "修改后的页面已发布。"],
   "Publish revision": ["修正版を公開", "Publicar revisión", "Überarbeitung veröffentlichen", "发布修改版"],
   "Menu": ["メニュー", "Menú", "Menü", "菜单"],
+  // Web design stage: full screen (2026-12-18)
+  "Full screen": ["全画面", "Pantalla completa", "Vollbild", "全屏"],
+  "Exit full screen": ["全画面を終了", "Salir de pantalla completa", "Vollbild beenden", "退出全屏"],
   // Web design 0006 — beach under your sky (2026-12-18)
   "Ahh, cool!": ["ひんやり〜", "¡Qué fresquito!", "Ahh, kühl!", "好凉快~"],
   "Splash!": ["ばしゃっ!", "¡Chof!", "Platsch!", "啪嗒!"],

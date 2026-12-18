@@ -119,6 +119,7 @@ export default async function WebdesignPage({ params }: Props) {
               labels={{
                 play: tx("Play", "재생"), pause: tx("Pause", "일시정지"), timeline: tx("Timeline", "타임라인"),
                 live: tx("Playing live", "직접 조종 중"), replay: tx("Replay demo", "데모 다시 보기"),
+                fullscreen: tx("Full screen", "전체화면"), exitFullscreen: tx("Exit full screen", "전체화면 끝내기"),
               }} />
           </section>
         )}
