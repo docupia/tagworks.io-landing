@@ -18,12 +18,35 @@ export const TRASH = { x: 1560, y: 770, w: 180, h: 190 };
 export const SHEET = { w: 200, h: 34 };
 /** Papers per pile; two piles on the desk, the rest counted as "+N". */
 export const PILE_MAX = 14;
-const PILES_X = [728, 1112];
-const HERO_X = 1020;
-const WAIT_X = 430;
-const DROP_X = 640;
-const WALK = 560;
 const SCALE = 1.6;
+
+/**
+ * Where everything stands. 0004 uses the room below on its 1920×1080 stage; 0005 builds one
+ * from the browser window (a dock at the bottom right, the courier crossing the whole screen).
+ */
+export type OfficeGeometry = {
+  floor: number;
+  desk: { x: number; y: number; w: number };
+  board: { x: number; y: number; w: number; h: number };
+  trash: { x: number; y: number; w: number; h: number };
+  sheet: { w: number; h: number };
+  pilesX: [number, number];
+  pileMax: number;
+  workerX: number;
+  /** Worker's feet when seated; standing lifts them by `standRise`. */
+  workerFeet: number;
+  standRise: number;
+  /** Where the courier waits for work, and where he hands it over. */
+  waitX: number;
+  dropX: number;
+  walk: number;
+};
+
+export const ROOM: OfficeGeometry = {
+  floor: FLOOR, desk: DESK, board: BOARD, trash: TRASH, sheet: SHEET,
+  pilesX: [728, 1112], pileMax: PILE_MAX, workerX: 1020, workerFeet: 800, standRise: 76,
+  waitX: 430, dropX: 640, walk: 560,
+};
 
 export type TaskStatus = "queued" | "carrying" | "desk" | "active" | "done" | "flying" | "thrown";
 export type Wipe = { x: number; y: number; r: number; rot: number };
@@ -42,6 +65,7 @@ export type Actor = Hero;
 export type OfficeWords = { done: string; dunk: string };
 
 export type Office = {
+  geo: OfficeGeometry;
   frame: number;
   tasks: Task[];
   nextId: number;
@@ -70,13 +94,14 @@ function actor(x: number, feet: number, facing: 1 | -1): Actor {
   };
 }
 
-export function createOffice(words: OfficeWords): Office {
+export function createOffice(words: OfficeWords, geo: OfficeGeometry = ROOM): Office {
   return {
+    geo,
     frame: 0,
     tasks: [],
     nextId: 1,
-    courier: { ...actor(WAIT_X, FLOOR, 1), job: "wait", timer: 0, load: [] },
-    worker: { ...actor(HERO_X, 800, 1), stand: 0, scrub: 0, reach: null },
+    courier: { ...actor(geo.waitX, geo.floor, 1), job: "wait", timer: 0, load: [] },
+    worker: { ...actor(geo.workerX, geo.workerFeet, 1), stand: 0, scrub: 0, reach: null },
     board: { taskId: null, appear: 0 },
     held: null,
     bursts: [], crumbs: [], floaters: [],
@@ -88,6 +113,14 @@ export function createOffice(words: OfficeWords): Office {
 }
 
 export const SCALE_OF_ACTORS = SCALE;
+
+/** A new layout (the window was resized): the worker moves at once, the courier walks there. */
+export function setGeometry(office: Office, geo: OfficeGeometry) {
+  office.geo = geo;
+  office.worker.x = geo.workerX - office.worker.w / 2;
+  office.courier.y = geo.floor - office.courier.h;
+  for (const task of office.tasks) task.shownY = null;
+}
 export const MAX_TASK_LENGTH = 60;
 
 export function neededRubs(text: string) {
@@ -120,35 +153,43 @@ export const onDesk = (office: Office) =>
 
 /** Where each paper sits: pile, position and a slight tilt. Papers past two piles aren't drawn. */
 export function pileLayout(office: Office) {
+  const { pilesX, desk, sheet, pileMax } = office.geo;
   return onDesk(office).flatMap((task, index) => {
-    if (index >= PILE_MAX * 2) return [];
-    const pile = index < PILE_MAX ? 0 : 1;
-    const level = index % PILE_MAX;
+    if (index >= pileMax * 2) return [];
+    const pile = index < pileMax ? 0 : 1;
+    const level = index % pileMax;
     const jitter = ((task.id * 37) % 13) - 6;
     return [{
       task,
-      x: PILES_X[pile] + jitter,
-      y: task.shownY ?? DESK.y - (level + 1) * SHEET.h,
-      targetY: DESK.y - (level + 1) * SHEET.h,
+      x: pilesX[pile] + jitter,
+      y: task.shownY ?? desk.y - (level + 1) * sheet.h,
+      targetY: desk.y - (level + 1) * sheet.h,
       rot: (((task.id * 53) % 9) - 4) * 0.008,
     }];
   });
 }
 
-export const hiddenCount = (office: Office) => Math.max(0, onDesk(office).length - PILE_MAX * 2);
+export const hiddenCount = (office: Office) => Math.max(0, onDesk(office).length - office.geo.pileMax * 2);
 
 /** The paper under a stage point, topmost first. */
 export function paperAt(office: Office, x: number, y: number) {
   const layout = pileLayout(office);
+  const { sheet } = office.geo;
   for (let i = layout.length - 1; i >= 0; i -= 1) {
     const item = layout[i];
-    if (x >= item.x && x <= item.x + SHEET.w && y >= item.y - 2 && y <= item.y + SHEET.h + 2) return item;
+    if (x >= item.x && x <= item.x + sheet.w && y >= item.y - 2 && y <= item.y + sheet.h + 2) return item;
   }
   return null;
 }
 
-export const onBoard = (x: number, y: number) => x >= BOARD.x && x <= BOARD.x + BOARD.w && y >= BOARD.y && y <= BOARD.y + BOARD.h;
-export const overBin = (x: number, y: number) => x >= TRASH.x - 60 && x <= TRASH.x + TRASH.w + 60 && y >= TRASH.y - 140 && y <= FLOOR;
+export const onBoard = (office: Office, x: number, y: number) => {
+  const { board } = office.geo;
+  return x >= board.x && x <= board.x + board.w && y >= board.y && y <= board.y + board.h;
+};
+export const overBin = (office: Office, x: number, y: number) => {
+  const { trash, floor } = office.geo;
+  return x >= trash.x - 60 && x <= trash.x + trash.w + 60 && y >= trash.y - 140 && y <= floor;
+};
 
 // ── Actions ────────────────────────────────────────────────────────────────
 
@@ -194,7 +235,8 @@ export function wipeBoard(office: Office, x: number, y: number) {
     task.status = "done";
     office.board = { taskId: null, appear: 0 };
     office.worker.squashV -= 7;
-    burst(office, BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2, office.words.done, 1.1, "#16a34a");
+    const { board } = office.geo;
+    burst(office, board.x + board.w / 2, board.y + board.h / 2, office.words.done, 1.1, "#16a34a");
     note(office, "done");
     return true;
   }
@@ -207,7 +249,8 @@ export function throwTask(office: Office, id: number, from?: { x: number; y: num
   if (!task || task.status !== "done") return false;
   const spot = pileLayout(office).find((item) => item.task.id === id);
   task.status = "flying";
-  task.fly = { age: 0, fromX: from?.x ?? (spot ? spot.x + SHEET.w / 2 : DESK.x + 100), fromY: from?.y ?? (spot?.y ?? DESK.y - 40) };
+  const { sheet, desk } = office.geo;
+  task.fly = { age: 0, fromX: from?.x ?? (spot ? spot.x + sheet.w / 2 : desk.x + 100), fromY: from?.y ?? (spot?.y ?? desk.y - 40) };
   if (office.held?.id === id) office.held = null;
   note(office, "throw");
   return true;
@@ -216,10 +259,11 @@ export function throwTask(office: Office, id: number, from?: { x: number; y: num
 export const FLY_TIME = 0.7;
 
 /** Ball position along its arc into the bin (t = 0…1). */
-export function flyPoint(task: Task, t: number) {
-  const fly = task.fly ?? { fromX: DESK.x, fromY: DESK.y, age: 0 };
-  const toX = TRASH.x + TRASH.w / 2;
-  const toY = TRASH.y + 20;
+export function flyPoint(office: Office, task: Task, t: number) {
+  const { desk, trash } = office.geo;
+  const fly = task.fly ?? { fromX: desk.x, fromY: desk.y, age: 0 };
+  const toX = trash.x + trash.w / 2;
+  const toY = trash.y + 20;
   const peak = Math.min(fly.fromY, toY) - 220;
   const x = fly.fromX + (toX - fly.fromX) * t;
   const y = (1 - t) ** 2 * fly.fromY + 2 * (1 - t) * t * peak + t ** 2 * toY;
@@ -228,7 +272,7 @@ export function flyPoint(task: Task, t: number) {
 
 // ── Step ───────────────────────────────────────────────────────────────────
 
-function walkTo(body: Actor, target: number) {
+function walkTo(body: Actor, target: number, walk: number) {
   const dx = target - (body.x + body.w / 2);
   if (Math.abs(dx) < 6) {
     body.vx = 0;
@@ -236,7 +280,7 @@ function walkTo(body: Actor, target: number) {
     return true;
   }
   body.facing = dx > 0 ? 1 : -1;
-  const speed = Math.min(WALK, Math.abs(dx) * 8);
+  const speed = Math.min(walk, Math.abs(dx) * 8);
   body.vx = body.facing * speed;
   body.x += body.vx * OFFICE_STEP;
   body.mode = "walk";
@@ -248,6 +292,7 @@ export function stepOffice(office: Office) {
   office.frame += 1;
   const courier = office.courier;
   const worker = office.worker;
+  const geo = office.geo;
 
   // Courier: wait at the window → carry everything waiting → put it on the pile → back.
   if (courier.job === "wait") {
@@ -257,11 +302,11 @@ export function stepOffice(office: Office) {
       courier.load = waiting.map((task) => task.id);
       courier.job = "toDesk";
     } else {
-      walkTo(courier, WAIT_X);
+      walkTo(courier, geo.waitX, geo.walk);
       courier.facing = 1;
     }
   } else if (courier.job === "toDesk") {
-    if (walkTo(courier, DROP_X)) {
+    if (walkTo(courier, geo.dropX, geo.walk)) {
       courier.job = "drop";
       courier.timer = 0.28;
       courier.facing = 1;
@@ -273,16 +318,16 @@ export function stepOffice(office: Office) {
         const task = office.tasks.find((item) => item.id === id);
         if (task?.status === "carrying") {
           task.status = "desk";
-          task.shownY = DESK.y - 150; // tossed up from the courier's hands, lands on the pile
+          task.shownY = geo.desk.y - 150; // tossed up from the courier's hands, lands on the pile
         }
       }
       courier.load = [];
       office.pileBump = 1;
-      crumbs(office, PILES_X[0] + SHEET.w / 2, DESK.y - 10, 4);
+      crumbs(office, geo.pilesX[0] + geo.sheet.w / 2, geo.desk.y - 10, 4);
       note(office, "deliver");
       courier.job = "back";
     }
-  } else if (walkTo(courier, WAIT_X)) {
+  } else if (walkTo(courier, geo.waitX, geo.walk)) {
     courier.job = "wait";
   }
   courier.lookX = courier.x + courier.w / 2 + courier.facing * 300;
@@ -290,11 +335,11 @@ export function stepOffice(office: Office) {
   // Worker: stands up to the board while a task is on it.
   const target = office.board.taskId !== null ? 1 : 0;
   worker.stand += Math.sign(target - worker.stand) * Math.min(Math.abs(target - worker.stand), OFFICE_STEP * 4);
-  const feet = 800 - worker.stand * 76;
+  const feet = geo.workerFeet - worker.stand * geo.standRise;
   worker.y = feet - worker.h;
   worker.scrub = Math.max(0, worker.scrub - OFFICE_STEP);
   if (worker.scrub <= 0) worker.reach = null;
-  worker.lookX = office.board.taskId !== null ? BOARD.x + BOARD.w / 2 : courier.x;
+  worker.lookX = office.board.taskId !== null ? geo.board.x + geo.board.w / 2 : courier.x;
   worker.facing = 1;
   worker.squashV += (-worker.squash * 190 - worker.squashV * 13) * OFFICE_STEP;
   worker.squash = Math.min(0.45, Math.max(-0.35, worker.squash + worker.squashV * OFFICE_STEP));
@@ -316,8 +361,8 @@ export function stepOffice(office: Office) {
       task.status = "thrown";
       office.doneCount += 1;
       office.binShake = 1;
-      burst(office, TRASH.x + TRASH.w / 2, TRASH.y - 90, office.words.dunk, 0.85, "#2563eb");
-      office.floaters.push({ x: TRASH.x + TRASH.w / 2, y: TRASH.y - 20, text: "+1", age: 0, life: 0.8 });
+      burst(office, geo.trash.x + geo.trash.w / 2, geo.trash.y - 90, office.words.dunk, 0.85, "#2563eb");
+      office.floaters.push({ x: geo.trash.x + geo.trash.w / 2, y: geo.trash.y - 20, text: "+1", age: 0, life: 0.8 });
       note(office, "dunk");
     }
   }
@@ -355,8 +400,8 @@ export function saveOffice(office: Office): SavedOffice {
   };
 }
 
-export function loadOffice(words: OfficeWords, saved: unknown): Office {
-  const office = createOffice(words);
+export function loadOffice(words: OfficeWords, saved: unknown, geo: OfficeGeometry = ROOM): Office {
+  const office = createOffice(words, geo);
   const data = saved as Partial<SavedOffice> | null;
   if (data?.v !== 1 || !Array.isArray(data.tasks)) return office;
   for (const item of data.tasks.slice(0, 100)) {
@@ -376,10 +421,10 @@ export type DemoAction =
   | { at: number; kind: "throw"; nth: number };
 
 /** Board points to rub, spread over where the text is written. */
-export function rubSpots(count: number) {
+export function rubSpots(count: number, board: OfficeGeometry["board"] = BOARD) {
   return Array.from({ length: count }, (_, i) => ({
-    x: BOARD.x + 120 + (i % 3) * 200 + ((i * 47) % 40),
-    y: BOARD.y + 130 + (Math.floor(i / 3) % 3) * 90 + ((i * 29) % 30),
+    x: board.x + board.w * (0.19 + (i % 3) * 0.31) + ((i * 47) % 40),
+    y: board.y + board.h * (0.34 + (Math.floor(i / 3) % 3) * 0.24) + ((i * 29) % 30),
   }));
 }
 

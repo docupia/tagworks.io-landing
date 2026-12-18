@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/site/page-header";
+import { OfficeOverlay } from "@/components/webdesign/office-overlay";
 import { WebdesignStage } from "@/components/webdesign/stage";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -42,8 +43,11 @@ export default async function WebdesignPage({ params }: Props) {
   const made = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     .format(new Date(`${item.made}T00:00:00Z`));
 
+  // "overlay" experiments live on top of this page itself instead of on a stage (0005).
+  const overlay = item.layout === "overlay";
+
   return (
-    <div className={home.page}>
+    <div className={`${home.page}${overlay ? ` ${styles.withDock}` : ""}`}>
       <main id="main">
         <section className={`${home.inner} ${styles.intro}`}>
           <PageHeader locale={locale}
@@ -52,13 +56,24 @@ export default async function WebdesignPage({ params }: Props) {
             title={tx(...item.title)}
             lead={tx(...item.summary)} />
         </section>
-        <section className={styles.stageWrap}>
-          <WebdesignStage id={item.id} duration={item.duration} poster={item.poster} locale={locale} interactive={item.interactive}
-            labels={{
-              play: tx("Play", "재생"), pause: tx("Pause", "일시정지"), timeline: tx("Timeline", "타임라인"),
-              live: tx("Playing live", "직접 조종 중"), replay: tx("Replay demo", "데모 다시 보기"),
-            }} />
-        </section>
+        {overlay ? (
+          <article className={`${home.inner} ${styles.article}`}>
+            {item.article?.map((part) => (
+              <section key={part.heading[0]}>
+                <h2>{tx(...part.heading)}</h2>
+                {part.paragraphs.map((paragraph) => <p key={paragraph[0]}>{tx(...paragraph)}</p>)}
+              </section>
+            ))}
+          </article>
+        ) : (
+          <section className={styles.stageWrap}>
+            <WebdesignStage id={item.id} duration={item.duration} poster={item.poster} locale={locale} interactive={item.interactive}
+              labels={{
+                play: tx("Play", "재생"), pause: tx("Pause", "일시정지"), timeline: tx("Timeline", "타임라인"),
+                live: tx("Playing live", "직접 조종 중"), replay: tx("Replay demo", "데모 다시 보기"),
+              }} />
+          </section>
+        )}
         {item.controls ? (
           <section className={`${home.inner} ${styles.howto} ${styles.controls}`} aria-labelledby="webdesign-controls">
             <h2 id="webdesign-controls" className={styles.howtoTitle}>{tx("How to play", "조작 방법")}</h2>
@@ -67,7 +82,7 @@ export default async function WebdesignPage({ params }: Props) {
             </ul>
           </section>
         ) : null}
-        <section className={`${home.inner} ${styles.howto}`} aria-labelledby="webdesign-howto">
+        {overlay ? null : <section className={`${home.inner} ${styles.howto}`} aria-labelledby="webdesign-howto">
           <h2 id="webdesign-howto" className={styles.howtoTitle}>{tx("Use it as video material", "영상 재료로 쓰기")}</h2>
           <dl className={styles.howtoList}>
             <div>
@@ -83,7 +98,7 @@ export default async function WebdesignPage({ params }: Props) {
               <dd><code>window.webdesign.seek(seconds)</code></dd>
             </div>
           </dl>
-        </section>
+        </section>}
         <nav className={`${home.inner} ${styles.pager}`} aria-label={tx("More experiments", "다른 실험")}>
           {previous ? (
             <Link prefetch={false} href={`/webdesign/${previous.id}`} className={styles.pagerLink} rel="prev">
@@ -100,6 +115,7 @@ export default async function WebdesignPage({ params }: Props) {
           ) : <span />}
         </nav>
       </main>
+      {overlay ? <OfficeOverlay locale={locale} /> : null}
     </div>
   );
 }

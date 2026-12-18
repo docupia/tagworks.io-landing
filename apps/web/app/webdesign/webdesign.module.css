@@ -142,3 +142,33 @@
     justify-self: center;
   }
 }
+
+/* 0005: the page under the office layer. Text keeps clear of the dock on wide screens,
+   and the end of the page clears the reception form. */
+.withDock {
+  padding-bottom: 260px;
+}
+
+@media (min-width: 900px) {
+  .withDock main {
+    padding-right: var(--webdesign-dock, 0px);
+    transition: padding-right 0.2s;
+  }
+}
+
+.article {
+  padding: 24px 0 8px;
+  max-width: 720px;
+}
+
+.article h2 {
+  margin: 36px 0 12px;
+  font-size: 22px;
+}
+
+.article p {
+  margin: 0 0 16px;
+  color: var(--tw-body);
+  font-size: 17px;
+  line-height: 1.8;
+}

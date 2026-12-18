@@ -24,6 +24,12 @@ export type Webdesign = {
   interactive?: boolean;
   /** How to play, shown under an interactive stage. */
   controls?: [english: string, korean: string][];
+  /**
+   * "overlay": the experiment runs on top of its own page instead of on a stage; the page
+   * shows `article` (the stage scene is then only the still used in the galleries).
+   */
+  layout?: "stage" | "overlay";
+  article?: { heading: [english: string, korean: string]; paragraphs: [english: string, korean: string][] }[];
 };
 
 export const STAGE_WIDTH = 1920;
@@ -93,6 +99,40 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Keep clicking the board to rub it out. Longer tasks take more rubs; when it's clean, the task is done.", "보드를 계속 누르면 조금씩 지워져요. 긴 일일수록 더 많이 문질러야 하고, 다 지우면 완료예요."],
       ["Drag a done paper (green, with a tick) into the bin on the right.", "끝난 서류(초록색, 체크 표시)를 끌어서 오른쪽 쓰레기통에 넣어요."],
       ["Your list is kept in this browser, so it's still there next time. Keyboard: press Tab after the window to reach the desk.", "목록은 이 브라우저에 저장돼서 다음에 와도 그대로예요. 키보드는 창구 다음에 Tab을 누르면 책상 목록으로 가요."],
+    ],
+  },  {
+    id: "0005",
+    title: ["Work alone, on top of the page", "나홀로 일해, 페이지 위로"],
+    summary: [
+      "The 0004 office, taken off its canvas. It floats over this page: hand a task in at the window on the bottom left, and the courier walks across the whole screen to the desk on the right.",
+      "0004의 사무실을 캔버스 밖으로 꺼냈어요. 이 글 위에 떠 있는 레이어로, 왼쪽 아래 창구에 할 일을 적으면 동료가 화면 전체를 가로질러 오른쪽 책상까지 배달해요.",
+    ],
+    made: "2026-12-18",
+    duration: 10,
+    poster: 5,
+    interactive: true,
+    layout: "overlay",
+    article: [
+      {
+        heading: ["What changed", "무엇이 달라졌나"],
+        paragraphs: [
+          ["0004 only moved inside a 1920×1080 stage. 0005 moves the same office to the top layer of the whole page. The reception window and the courier sit at the bottom left of your screen; the worker, the board and the bin stay fixed at the bottom right.", "0004는 1920×1080 무대 안에서만 움직였어요. 0005는 같은 사무실을 페이지 전체의 맨 위 레이어로 옮겼어요. 접수 창구와 배달하는 동료는 화면 왼쪽 아래에, 일하는 주인공과 보드, 쓰레기통은 화면 오른쪽 아래에 고정돼 있어요."],
+          ["Hand a task in and the courier carries the paper overhead, walking right across this text. Scroll as much as you like: the office stays put, and the page underneath reads and clicks as usual.", "할 일을 접수하면 동료가 서류를 머리에 이고 이 글 위를 가로질러 걸어가요. 스크롤을 해도 사무실은 그 자리에 있고, 아래의 글은 평소처럼 읽고 누를 수 있어요."],
+        ],
+      },
+      {
+        heading: ["How it's built", "어떻게 만들었나"],
+        paragraphs: [
+          ["Everything is drawn on one transparent canvas that covers the window but lets clicks through (pointer-events: none). Only two places need clicks, the desk on the right and the window on the left, so each gets its own click area on top.", "화면 전체를 덮는 투명한 캔버스 하나에 그리되, 클릭은 통과시켜요(pointer-events: none). 클릭을 받아야 하는 곳은 오른쪽 책상과 왼쪽 창구뿐이라, 그 두 곳에만 클릭 영역을 따로 얹었어요."],
+          ["The layout comes from the size of your browser window: the desk takes about a third of its width. Resize the window and the worker moves at once while the courier walks to his new spot. Movement and rules are the same code as 0004, given a different layout.", "배치는 브라우저 창 크기에서 계산해요. 오른쪽 책상은 창 너비의 약 3분의 1 크기예요. 창 크기를 바꾸면 주인공은 바로 옮겨 가고 동료는 새 자리까지 걸어가요. 움직임과 규칙은 0004와 같은 코드에 배치만 다르게 넣은 거예요."],
+          ["Your list is kept in the same place as 0004 (this browser), so whatever you piled up there is on this desk too.", "할 일 목록은 0004와 같은 곳(이 브라우저)에 저장돼요. 0004에서 쌓아 둔 일이 이 책상에도 그대로 올라와요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Type a task in the reception window at the bottom left and press Enter. The courier walks across the screen and puts it on the desk at the bottom right.", "왼쪽 아래 접수 창구에 할 일을 적고 Enter를 누르세요. 동료가 화면을 가로질러 오른쪽 아래 책상에 올려놓아요."],
+      ["Click a paper to put it on the board, keep clicking the board to rub it out, then drag the done paper into the bin.", "서류를 누르면 보드에 적히고, 보드를 계속 누르면 지워져요. 끝난 서류는 끌어서 쓰레기통에 넣어요."],
+      ["Fold the office away with ✕ and open it again with the button at the bottom right. On small screens it starts folded.", "✕로 사무실을 접고, 오른쪽 아래 버튼으로 다시 열 수 있어요. 작은 화면에서는 접힌 채로 시작해요."],
     ],
   },
 ];

@@ -162,7 +162,7 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
       event.currentTarget.setPointerCapture(event.pointerId);
     } else if (paper) {
       selectTask(office, paper.task.id);
-    } else if (onBoard(x, y)) {
+    } else if (onBoard(office, x, y)) {
       wipeBoard(office, x, y);
     }
     save();
@@ -177,7 +177,7 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
       office.held = { ...office.held, x, y };
     }
     const paper = paperAt(office, x, y);
-    const boardTask = office.board.taskId !== null && onBoard(x, y);
+    const boardTask = office.board.taskId !== null && onBoard(office, x, y);
     event.currentTarget.style.cursor = office.held ? "grabbing" : paper?.task.status === "done" ? "grab" : paper || boardTask ? "pointer" : "default";
   };
 
@@ -185,7 +185,7 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive }: 
     const office = officeRef.current;
     if (!office?.held) return;
     const { x, y } = point(event);
-    if (overBin(x, y)) throwTask(office, office.held.id, { x, y });
+    if (overBin(office, x, y)) throwTask(office, office.held.id, { x, y });
     office.held = null;
     save();
     paint();

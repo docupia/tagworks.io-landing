@@ -3,6 +3,7 @@ import { Scene0001 } from "./scene-0001";
 import { Scene0002 } from "./scene-0002";
 import { Scene0003 } from "./scene-0003";
 import { Scene0004 } from "./scene-0004";
+import { Scene0005 } from "./scene-0005";
 import type { SceneProps } from "./scene-types";
 
 /**
@@ -14,4 +15,5 @@ export const SCENES: Record<string, ComponentType<SceneProps>> = {
   "0002": Scene0002,
   "0003": Scene0003,
   "0004": Scene0004,
+  "0005": Scene0005,
 };

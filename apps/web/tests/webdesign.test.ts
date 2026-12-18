@@ -232,3 +232,31 @@ test("0004 demo replays the same way and finishes two tasks", () => {
   assert.deepEqual(a.tasks.map((task) => task.status), b.tasks.map((task) => task.status));
   assert.deepEqual(a.log, b.log);
 });
+
+// 0005 — Work alone as a layer over the page
+import { dockLayout, DOCK_H, DOCK_W } from "../components/webdesign/toon/dock";
+import { setGeometry } from "../components/webdesign/toon/office";
+
+test("0005 dock fits the window: bottom right, under the header, courier waiting on the left", () => {
+  for (const [w, h] of [[1440, 900], [1920, 1080], [1280, 640], [900, 700]]) {
+    const dock = dockLayout(w, h, 70, 400);
+    assert.ok(dock.x + dock.w <= w && dock.y + dock.h <= h, `${w}×${h} inside the window`);
+    assert.ok(dock.y >= 70 - 1, `${w}×${h} below the header`);
+    assert.ok(Math.abs(dock.w / dock.h - DOCK_W / DOCK_H) < 1e-9);
+    // The courier's waiting spot is on screen, left of the dock.
+    const waitScreen = dock.x + dock.geo.waitX * dock.scale;
+    assert.ok(waitScreen > 0 && waitScreen < dock.x, `${w}×${h} courier waits left of the dock`);
+  }
+});
+
+test("0005 the courier crosses the window to deliver, and survives a resize", () => {
+  const dock = dockLayout(1440, 900, 70, 400);
+  const office = createOffice(OFFICE_WORDS, dock.geo);
+  const id = addTask(office, "Cross the page")!;
+  runFor(office, 0.6);
+  assert.equal(office.courier.job, "toDesk");
+  setGeometry(office, dockLayout(1100, 800, 70, 400).geo);
+  runFor(office, 8);
+  assert.equal(office.tasks.find((task) => task.id === id)?.status, "desk");
+  assert.equal(office.courier.job, "wait");
+});

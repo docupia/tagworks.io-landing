@@ -1,7 +1,7 @@
 import { cloud, drawBurst, drawHero, drawPointer, inked, INK, roundRect, shadowed } from "./draw";
 import {
-  BOARD, DESK, FLOOR, FLY_TIME, flyPoint, hiddenCount, onDesk, pileLayout, SCALE_OF_ACTORS, SHEET, TRASH,
-  type Office, type Task,
+  BOARD, FLOOR, FLY_TIME, flyPoint, hiddenCount, onDesk, pileLayout, SCALE_OF_ACTORS,
+  type Office, type OfficeGeometry, type Task,
 } from "./office";
 
 /** 0004 drawing: a comic office with a reception window, a desk, a board and a bin. */
@@ -102,16 +102,7 @@ export function drawOfficeBackground(ctx: CanvasRenderingContext2D, inbox: strin
     ctx.fill();
   }
 
-  // Board frame and tray
-  shadowed(ctx, () => roundRect(ctx, BOARD.x - 16, BOARD.y - 16, BOARD.w + 32, BOARD.h + 32, 12), "#b7793f");
-  roundRect(ctx, BOARD.x, BOARD.y, BOARD.w, BOARD.h, 4);
-  inked(ctx, BOARD_FACE, 5);
-  roundRect(ctx, BOARD.x + 60, BOARD.y + BOARD.h + 12, BOARD.w - 120, 18, 6);
-  inked(ctx, "#b7793f", 5);
-  for (const [x, color] of [[BOARD.x + 120, "#2563eb"], [BOARD.x + 180, "#ef4444"]] as const) {
-    roundRect(ctx, x, BOARD.y + BOARD.h + 2, 46, 14, 5);
-    inked(ctx, color, 3);
-  }
+  drawBoardFrame(ctx, BOARD);
 
   // Plant
   ctx.fillStyle = "#16a34a";
@@ -128,6 +119,19 @@ export function drawOfficeBackground(ctx: CanvasRenderingContext2D, inbox: strin
     ctx.lineTo(1410, FLOOR - 4);
     ctx.closePath();
   }, "#e76f51", 6, 6);
+}
+
+/** The board's wooden frame, white face and marker tray. */
+export function drawBoardFrame(ctx: CanvasRenderingContext2D, board: OfficeGeometry["board"]) {
+  shadowed(ctx, () => roundRect(ctx, board.x - 16, board.y - 16, board.w + 32, board.h + 32, 12), "#b7793f");
+  roundRect(ctx, board.x, board.y, board.w, board.h, 4);
+  inked(ctx, BOARD_FACE, 5);
+  roundRect(ctx, board.x + 60, board.y + board.h + 12, board.w - 120, 18, 6);
+  inked(ctx, "#b7793f", 5);
+  for (const [x, color] of [[board.x + 120, "#2563eb"], [board.x + 180, "#ef4444"]] as const) {
+    roundRect(ctx, x, board.y + board.h + 2, 46, 14, 5);
+    inked(ctx, color, 3);
+  }
 }
 
 function drawClockHands(ctx: CanvasRenderingContext2D, seconds: number) {
@@ -147,23 +151,24 @@ function drawClockHands(ctx: CanvasRenderingContext2D, seconds: number) {
 }
 
 /** Text wrapped to the board, written roughly by hand (each letter a little off). */
-function boardLines(ctx: CanvasRenderingContext2D, text: string) {
+function boardLines(ctx: CanvasRenderingContext2D, text: string, board: OfficeGeometry["board"]) {
+  const room = board.w - 120;
   ctx.font = `700 66px ${HAND}`;
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
     const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > BOARD.w - 120 && line) {
+    if (ctx.measureText(next).width > room && line) {
       lines.push(line);
       line = word;
     } else {
       line = next;
     }
     // A very long word without spaces (common in Korean) is broken by letters.
-    while (ctx.measureText(line).width > BOARD.w - 120) {
+    while (ctx.measureText(line).width > room) {
       const chars = [...line];
       let cut = chars.length - 1;
-      while (cut > 1 && ctx.measureText(chars.slice(0, cut).join("")).width > BOARD.w - 120) cut -= 1;
+      while (cut > 1 && ctx.measureText(chars.slice(0, cut).join("")).width > room) cut -= 1;
       lines.push(chars.slice(0, cut).join(""));
       line = chars.slice(cut).join("");
     }
@@ -172,22 +177,22 @@ function boardLines(ctx: CanvasRenderingContext2D, text: string) {
   return lines.slice(0, 4);
 }
 
-function drawBoardText(ctx: CanvasRenderingContext2D, task: Task, appear: number) {
-  const lines = boardLines(ctx, task.text);
+function drawBoardText(ctx: CanvasRenderingContext2D, task: Task, appear: number, board: OfficeGeometry["board"]) {
+  const lines = boardLines(ctx, task.text, board);
   const total = lines.reduce((sum, item) => sum + [...item].length, 0);
   let shown = Math.ceil(total * appear);
   const progress = task.wipes.length / task.needed;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
+  ctx.rect(board.x, board.y, board.w, board.h);
   ctx.clip();
   ctx.globalAlpha = 1 - progress * 0.45;
   ctx.fillStyle = "#1e3a8a";
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  const top = BOARD.y + BOARD.h / 2 - (lines.length - 1) * 42;
+  const top = board.y + board.h / 2 - (lines.length - 1) * 42;
   lines.forEach((line, row) => {
-    let x = BOARD.x + (BOARD.w - ctx.measureText(line).width) / 2;
+    let x = board.x + (board.w - ctx.measureText(line).width) / 2;
     [...line].forEach((char, index) => {
       if (shown <= 0) return;
       shown -= 1;
@@ -226,8 +231,8 @@ function drawBoardText(ctx: CanvasRenderingContext2D, task: Task, appear: number
   }
   ctx.restore();
   // How much is left to rub out
-  const barX = BOARD.x + BOARD.w - 190;
-  const barY = BOARD.y + 22;
+  const barX = board.x + board.w - 190;
+  const barY = board.y + 22;
   roundRect(ctx, barX, barY, 160, 18, 9);
   inked(ctx, "#ffffff", 3);
   if (progress > 0) {
@@ -237,7 +242,7 @@ function drawBoardText(ctx: CanvasRenderingContext2D, task: Task, appear: number
   }
 }
 
-function drawSheet(ctx: CanvasRenderingContext2D, task: Task, x: number, y: number, rot: number, bump = 0) {
+function drawSheet(ctx: CanvasRenderingContext2D, task: Task, x: number, y: number, rot: number, bump: number, SHEET: OfficeGeometry["sheet"]) {
   ctx.save();
   ctx.translate(x + SHEET.w / 2, y + SHEET.h / 2 + bump);
   ctx.rotate(rot);
@@ -272,7 +277,7 @@ function drawSheet(ctx: CanvasRenderingContext2D, task: Task, x: number, y: numb
   ctx.restore();
 }
 
-function drawDesk(ctx: CanvasRenderingContext2D) {
+function drawDesk(ctx: CanvasRenderingContext2D, DESK: OfficeGeometry["desk"], FLOOR: number) {
   shadowed(ctx, () => roundRect(ctx, DESK.x + 20, DESK.y + 26, DESK.w - 40, FLOOR - DESK.y - 26, 6), "#a86a36");
   for (const y of [DESK.y + 70, DESK.y + 140]) {
     roundRect(ctx, DESK.x + DESK.w - 230, y, 180, 56, 6);
@@ -287,7 +292,8 @@ function drawDesk(ctx: CanvasRenderingContext2D) {
 
 function drawBin(ctx: CanvasRenderingContext2D, office: Office, part: "back" | "front") {
   const shake = Math.sin(office.binShake * 30) * office.binShake * 6;
-  const { x, y, w } = TRASH;
+  const { x, y, w } = office.geo.trash;
+  const FLOOR = office.geo.floor;
   if (part === "back") {
     ctx.beginPath();
     ctx.ellipse(x + w / 2 + shake, y, w / 2, 22, 0, 0, Math.PI * 2);
@@ -379,47 +385,47 @@ function drawHudBits(ctx: CanvasRenderingContext2D, office: Office, text: Office
   ctx.fillText(counts, 1876 - countsWidth + 20, 142);
 }
 
-export function drawOffice(
-  ctx: CanvasRenderingContext2D,
-  office: Office,
-  background: CanvasImageSource,
-  text: OfficeText,
-  pointer: { x: number; y: number; press: number } | null,
-) {
-  const seconds = office.frame / 60;
-  ctx.drawImage(background, 0, 0);
-  drawClockHands(ctx, seconds);
-
+/**
+ * Board text, chair, worker, desk, piles, courier, bin, balls and effects, placed by
+ * `office.geo`. Shared by 0004 (room on a stage) and 0005 (dock over a page).
+ */
+export function drawOfficeScene(ctx: CanvasRenderingContext2D, office: Office, empty: string) {
+  const geo = office.geo;
+  const DESK = geo.desk;
+  const SHEET = geo.sheet;
   // Board
   const boardTask = office.tasks.find((task) => task.id === office.board.taskId);
   if (boardTask) {
-    drawBoardText(ctx, boardTask, office.board.appear);
+    drawBoardText(ctx, boardTask, office.board.appear, geo.board);
   } else if (!onDesk(office).length && !office.tasks.some((task) => task.status === "queued" || task.status === "carrying")) {
     ctx.font = `700 44px ${HAND}`;
     ctx.fillStyle = "rgba(30, 58, 138, 0.45)";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text.empty, BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2);
+    ctx.fillText(empty, geo.board.x + geo.board.w / 2, geo.board.y + geo.board.h / 2);
   }
 
   // Chair, worker, desk
-  shadowed(ctx, () => roundRect(ctx, 940, 590, 160, 200, 30), "#374151", 6, 6);
+  const chairX = geo.workerX - 80;
+  shadowed(ctx, () => roundRect(ctx, chairX, geo.workerFeet - 210, 160, 200, 30), "#374151", 6, 6);
   const worker = office.worker;
   drawHero(ctx, worker, office.frame, { scale: SCALE_OF_ACTORS, noShadow: true, reach: worker.reach });
-  drawDesk(ctx);
+  drawDesk(ctx, DESK, geo.floor);
 
   // Piles of paper
   const bump = Math.sin(office.pileBump * Math.PI) * 6;
-  for (const item of pileLayout(office)) drawSheet(ctx, item.task, item.x, item.y, item.rot, bump * (item.task.status === "desk" ? 1 : 0));
+  for (const item of pileLayout(office)) drawSheet(ctx, item.task, item.x, item.y, item.rot, bump * (item.task.status === "desk" ? 1 : 0), SHEET);
   const extra = hiddenCount(office);
   if (extra) {
     ctx.font = `900 34px ${FONT}`;
     ctx.textAlign = "center";
     ctx.lineWidth = 8;
     ctx.strokeStyle = INK;
-    ctx.strokeText(`+${extra}`, 1212, DESK.y - 14 * SHEET.h - 30);
+    const labelX = geo.pilesX[1] + SHEET.w / 2;
+    const labelY = DESK.y - geo.pileMax * SHEET.h - 30;
+    ctx.strokeText(`+${extra}`, labelX, labelY);
     ctx.fillStyle = "#ffd23f";
-    ctx.fillText(`+${extra}`, 1212, DESK.y - 14 * SHEET.h - 30);
+    ctx.fillText(`+${extra}`, labelX, labelY);
   }
 
   // Courier, carrying the papers overhead
@@ -430,7 +436,7 @@ export function drawOffice(
     const top = courier.y + courier.h - 112 * SCALE_OF_ACTORS - 26;
     courier.load.forEach((id, index) => {
       const task = office.tasks.find((item) => item.id === id);
-      if (task) drawSheet(ctx, task, cx - SHEET.w / 2 + (index % 2) * 6, top - index * 14, 0.02 * (index % 3 - 1));
+      if (task) drawSheet(ctx, task, cx - SHEET.w / 2 + (index % 2) * 6, top - index * 14, 0.02 * (index % 3 - 1), 0, SHEET);
     });
   }
 
@@ -439,7 +445,7 @@ export function drawOffice(
   for (const task of office.tasks) {
     if (task.status !== "flying" || !task.fly) continue;
     const t = Math.min(1, task.fly.age / FLY_TIME);
-    const point = flyPoint(task, t);
+    const point = flyPoint(office, task, t);
     drawBall(ctx, point.x, point.y, t * 9);
   }
   drawBin(ctx, office, "front");
@@ -468,10 +474,24 @@ export function drawOffice(
   if (office.held) {
     const task = office.tasks.find((item) => item.id === office.held?.id);
     if (task) {
-      drawSheet(ctx, task, office.held.x - SHEET.w / 2, office.held.y - SHEET.h / 2 - 6, -0.08);
+      drawSheet(ctx, task, office.held.x - SHEET.w / 2, office.held.y - SHEET.h / 2 - 6, -0.08, 0, SHEET);
     }
   }
 
+}
+
+export function drawOffice(
+  ctx: CanvasRenderingContext2D,
+  office: Office,
+  background: CanvasImageSource,
+  text: OfficeText,
+  pointer: { x: number; y: number; press: number } | null,
+) {
+  const seconds = office.frame / 60;
+  ctx.drawImage(background, 0, 0);
+  drawClockHands(ctx, seconds);
+
+  drawOfficeScene(ctx, office, text.empty);
   drawHudBits(ctx, office, text);
   if (pointer && !text.live) drawPointer(ctx, pointer.x, pointer.y, pointer.press);
 }
