@@ -8,8 +8,12 @@ import {
   DEFAULT_DESTINATION,
   destinationForFlow,
   destinationWithChoice,
+  forgotPasswordPathFor,
   isCarriedDestination,
   isSignupFlow,
+  RESET_PASSWORD_COOKIE,
+  RESET_PASSWORD_PATH,
+  resetPasswordPathFor,
 } from "@/lib/auth-destinations";
 import { LOCALE_COOKIE, normalizeLocale, text } from "@/lib/i18n";
 
@@ -38,8 +42,22 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       if (data.user) await attachReferral(data.user.id);
+      // Password reset e-mail: continue to the new-password screen, keeping where the visitor was headed.
+      if (next === RESET_PASSWORD_PATH) {
+        const response = redirectTo(new URL(resetPasswordPathFor(params.get("then") ?? ""), request.url));
+        response.cookies.set(RESET_PASSWORD_COOKIE, "1", {
+          httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: RESET_PASSWORD_PATH, maxAge: 30 * 60,
+        });
+        return response;
+      }
       return redirectTo(new URL(destinationWithChoice(next, choice), request.url));
     }
+  }
+
+  if (next === RESET_PASSWORD_PATH) {
+    const target = new URL(forgotPasswordPathFor(params.get("then") ?? ""), request.url);
+    target.searchParams.set("error", text(locale, "The reset link is invalid or has expired. Request a new one.", "재설정 링크가 만료되었거나 올바르지 않아요. 새 링크를 요청해 주세요."));
+    return redirectTo(target);
   }
 
   const flow = request.nextUrl.searchParams.get("flow") ?? (isSignupFlow(pendingFlow) ? "google-signup" : pendingFlow ? "google-login" : null);

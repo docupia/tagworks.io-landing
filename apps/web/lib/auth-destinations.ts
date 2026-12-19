@@ -20,10 +20,16 @@ export const CARRIED_DESTINATIONS = {
 export type CarriedDestination = keyof typeof CARRIED_DESTINATIONS;
 type FlowName = (typeof CARRIED_DESTINATIONS)[CarriedDestination];
 
+/** Where a password reset e-mail lands (after the auth callback signs the visitor in). */
+export const RESET_PASSWORD_PATH = "/account/reset-password";
+
+/** Short-lived cookie the callback sets when a reset e-mail link was opened; only then may a new password be set without the old one. */
+export const RESET_PASSWORD_COOKIE = "tagworks-password-reset";
+
 /** Every path the auth callback may redirect to. */
 export const ALLOWED_DESTINATIONS: ReadonlySet<string> = new Set([
   // "/hosting/dashboard" stays allowed for links sent before 2026-12-10; it redirects to /hosting.
-  DEFAULT_DESTINATION, "/hosting/dashboard", "/hosting/pages/new", ...Object.keys(CARRIED_DESTINATIONS),
+  DEFAULT_DESTINATION, "/hosting/dashboard", "/hosting/pages/new", RESET_PASSWORD_PATH, ...Object.keys(CARRIED_DESTINATIONS),
 ]);
 
 export function isCarriedDestination(value: unknown): value is CarriedDestination {
@@ -78,6 +84,16 @@ export function billingChoiceFromCookie(value: string | undefined): BillingChoic
 export function loginPathFor(next: string, choice: BillingChoice | null = null): string {
   if (next === "/hosting/billing") return `/account/login?next=/hosting/billing${choice ? `&${billingQuery(choice)}` : ""}`;
   return isCarriedDestination(next) ? `/account/login?next=${encodeURIComponent(next)}` : "/account/login";
+}
+
+/** "Forgot your password?" screen path that keeps the destination. */
+export function forgotPasswordPathFor(next: string): string {
+  return isCarriedDestination(next) ? `/account/forgot-password?next=${encodeURIComponent(next)}` : "/account/forgot-password";
+}
+
+/** New-password screen path (reached from the reset e-mail) that keeps the destination. */
+export function resetPasswordPathFor(next: string): string {
+  return isCarriedDestination(next) ? `${RESET_PASSWORD_PATH}?next=${encodeURIComponent(next)}` : RESET_PASSWORD_PATH;
 }
 
 /** Sign-up screen path that keeps the destination (and, for billing, the chosen plan and period). */

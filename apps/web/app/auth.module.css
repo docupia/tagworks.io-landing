@@ -176,6 +176,17 @@
   text-align: center;
 }
 
+.forgot {
+  margin: -6px 0 0;
+  font-size: 0.86rem;
+  text-align: right;
+}
+
+.forgot a {
+  color: var(--olive);
+  font-weight: 700;
+}
+
 .switch a {
   color: var(--olive);
   font-weight: 800;

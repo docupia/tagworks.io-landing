@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { billingChoice, carriedDestination, destinationWithChoice, signupPathFor } from "@/lib/auth-destinations";
+import { billingChoice, carriedDestination, destinationWithChoice, forgotPasswordPathFor, signupPathFor } from "@/lib/auth-destinations";
 import { redirect } from "next/navigation";
 import { signIn, signInWithGoogle } from "@/app/auth-actions";
 import styles from "@/app/auth.module.css";
@@ -63,6 +63,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
             {tx("Password", "비밀번호")}
             <input name="password" type="password" autoComplete="current-password" required />
           </label>
+          <p className={styles.forgot}>
+            <Link href={forgotPasswordPathFor(next)}>{tx("Forgot your password?", "비밀번호를 잊으셨나요?")}</Link>
+          </p>
           <AuthSubmitButton pendingLabel={tx("Logging in…", "처리 중…")}>{tx("Log in", "로그인")}</AuthSubmitButton>
         </form>
         <p className={styles.switch}>
