@@ -48,7 +48,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         {general ? (
           <>
             <h1 className={styles.title}>{tx("Create your TagWorks account", "TagWorks 계정 만들기")}</h1>
-            <p className={styles.freeNote}>{tx("One free account for TagWorks Hosting and TagWorks Notes.", "무료 계정 하나로 TagWorks Hosting과 TagWorks Notes를 함께 쓸 수 있어요.")}</p>
+            <p className={styles.freeNote}>{tx("With a free account, see your Account Book records on every device and use TagWorks Notes and Hosting too.", "무료 계정으로 가계부 기록을 여러 기기에서 보고, TagWorks Notes와 Hosting도 이용할 수 있어요.")}</p>
           </>
         ) : notes ? (
           <>
