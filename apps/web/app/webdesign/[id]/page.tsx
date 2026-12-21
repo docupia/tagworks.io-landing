@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/site/page-header";
 import { BeachCanvas } from "@/components/webdesign/beach-canvas";
+import { CollapsingPage } from "@/components/webdesign/fall/collapsing-page";
 import { OfficeOverlay } from "@/components/webdesign/office-overlay";
 import { TagworksDesktop } from "@/components/webdesign/os/desktop";
 import { WebdesignStage } from "@/components/webdesign/stage";
@@ -101,7 +102,7 @@ export default async function WebdesignPage({ params }: Props) {
       <main id="main">
         {desktop ? (
           <section className={styles.desktopWrap} aria-label={tx(...item.title)}>
-            <TagworksDesktop locale={locale} />
+            {item.id === "0009" ? <CollapsingPage locale={locale} /> : <TagworksDesktop locale={locale} />}
           </section>
         ) : null}
         <section className={`${home.inner} ${styles.intro}`}>
@@ -112,7 +113,7 @@ export default async function WebdesignPage({ params }: Props) {
             lead={tx(...item.summary)} />
         </section>
         {overlay || desktop ? (
-          <article className={`${home.inner} ${styles.article}`}>
+          <article id="webdesign-article" className={`${home.inner} ${styles.article}`}>
             {item.article?.map((part) => (
               <section key={part.heading[0]}>
                 <h2>{tx(...part.heading)}</h2>

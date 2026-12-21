@@ -1,0 +1,399 @@
+/* 0009 — a page whose pieces fall. Sizes follow the box (cqw), so the gallery still and the full page match. */
+.root {
+  --ink: #1b1b1f;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background-color: #fff6e0;
+  background-image:
+    linear-gradient(rgba(27, 27, 31, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 27, 31, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+.page {
+  position: relative;
+  box-sizing: border-box;
+  width: min(1180px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(14px, 3cqh, 40px) clamp(16px, 4cqw, 56px) clamp(16px, 4cqh, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2.6cqh, 30px);
+}
+
+/* Everything that falls. */
+.root [data-piece] {
+  transform-origin: center;
+  will-change: transform;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 900;
+  font-size: clamp(16px, 1.7cqw, 24px);
+}
+
+.logoMark {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+}
+
+.navItems {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 800;
+  font-size: clamp(13px, 1.25cqw, 18px);
+}
+
+.sticker {
+  display: inline-block;
+  margin-left: auto;
+  padding: 10px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #ffd23f;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 900;
+  font-size: clamp(14px, 1.4cqw, 20px);
+  letter-spacing: 0.08em;
+}
+
+.headline {
+  margin: clamp(6px, 3cqh, 40px) 0 0;
+  max-width: 15em;
+  font-size: clamp(34px, min(6.4cqw, 10cqh), 96px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.24em;
+}
+
+.word {
+  display: inline-block;
+}
+
+/* Japanese, Chinese: two-character chunks sit flush, like the text they came from. */
+.headline.tight,
+.lead.tight {
+  gap: 0;
+}
+
+.word:nth-child(3n + 2) {
+  color: #2563eb;
+}
+
+.lead {
+  margin: 0;
+  max-width: 36em;
+  font-size: clamp(15px, min(1.6cqw, 2.6cqh), 23px);
+  font-weight: 600;
+  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+}
+
+.leadWord {
+  display: inline-block;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.collapse,
+.read {
+  display: inline-block;
+  padding: clamp(10px, 1.6cqh, 16px) clamp(18px, 2cqw, 28px);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 var(--ink);
+  font: inherit;
+  font-weight: 900;
+  font-size: clamp(15px, 1.5cqw, 21px);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.collapse {
+  background: #ff4d4d;
+  color: #fff;
+}
+
+.read {
+  background: #fff;
+  color: var(--ink);
+}
+
+.standing .collapse:hover,
+.standing .read:hover {
+  translate: -2px -2px;
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.collapse:focus-visible,
+.read:focus-visible,
+.controls button:focus-visible {
+  outline: 4px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2cqw, 26px);
+  margin-top: auto;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: clamp(12px, 2cqh, 22px);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.cardMark {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 4.4cqw, 60px);
+  height: clamp(38px, 4.4cqw, 60px);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: clamp(18px, 2.2cqw, 30px);
+  font-weight: 900;
+}
+
+.cardTitle {
+  font-size: clamp(16px, 1.8cqw, 26px);
+  font-weight: 900;
+}
+
+.cardLine {
+  font-size: clamp(13px, 1.3cqw, 18px);
+  font-weight: 600;
+  color: #4b4b55;
+}
+
+/* The shake before the fall. */
+.shaking [data-piece] {
+  animation: quake 0.12s linear infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes quake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-2px, 1px) rotate(-1.2deg); }
+  50% { transform: translate(2px, -1px) rotate(0.8deg); }
+  75% { transform: translate(-1px, -2px) rotate(-0.6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Fallen: pieces are things to grab; the empty background still scrolls on a phone. */
+.fallen,
+.rebuilding {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fallen [data-piece] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.fallen [data-piece][data-held] {
+  cursor: grabbing;
+  z-index: 3;
+  filter: drop-shadow(6px 10px 0 rgba(27, 27, 31, 0.25));
+}
+
+.fallen .collapse,
+.fallen .read {
+  pointer-events: auto;
+}
+
+/* The record height, drawn across the room. */
+.bestLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 3px dashed rgba(255, 77, 77, 0.7);
+  pointer-events: none;
+}
+
+.bestLine span {
+  position: absolute;
+  left: 16px;
+  top: -30px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #ff4d4d;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.controls {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 32px);
+  padding: 10px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.controls button {
+  padding: 9px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.controls .controlMain {
+  background: #2563eb;
+  color: #fff;
+}
+
+.meter {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.meter b {
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4b4b55;
+}
+
+/* Small screens: shorter cards, the line under each card title goes. */
+@container (max-width: 640px) {
+  .cards {
+    gap: 8px;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    row-gap: 6px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .cardMark {
+    grid-row: auto;
+  }
+
+  .cardLine {
+    display: none;
+  }
+
+  .sticker {
+    display: none;
+  }
+
+  .controls {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    max-width: none;
+    gap: 6px;
+    padding: 8px;
+    justify-content: center;
+  }
+
+  .controls button {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+
+  .meter {
+    font-size: 13px;
+  }
+
+  .hint {
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shaking [data-piece] {
+    animation: none;
+  }
+}

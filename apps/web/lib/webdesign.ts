@@ -218,6 +218,39 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Jump into the # block under a signpost to open its card, then press the card's button to visit the page. The map at the top counts the signposts you've found.", "표지판 아래 # 블록을 머리로 치면 카드가 열리고, 카드의 버튼을 누르면 그 페이지로 가요. 위쪽 지도에 찾은 표지판 수가 표시돼요."],
     ],
   },
+  {
+    id: "0009",
+    title: ["The page that falls down", "무너지는 페이지"],
+    summary: [
+      "Press the red button and the page gives way: every word, button and card shakes, then pours onto the floor under gravity. Drag the pieces, throw them, stack them as high as you can, and put the page back together with one button.",
+      "빨간 버튼을 누르면 페이지가 버티지 못해요. 글자, 버튼, 카드가 하나하나 흔들리다가 중력을 받아 바닥으로 와르르 쏟아져요. 조각을 끌고, 던지고, 최대한 높이 쌓아 보고, 버튼 하나로 페이지를 다시 세울 수 있어요.",
+    ],
+    made: "2026-12-21",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["Real elements, real bodies", "진짜 요소, 진짜 몸체"],
+        paragraphs: [
+          ["Nothing here is a picture of a page. The headline is split into words, and each word, menu pill, button and card is an ordinary element the browser laid out. When the page collapses, each one gets a Matter.js body of exactly its size, and the element follows its body with a CSS transform.", "여기 있는 건 페이지 그림이 아니에요. 제목은 단어로 나뉘어 있고, 단어, 메뉴, 버튼, 카드는 모두 브라우저가 배치한 평범한 요소예요. 페이지가 무너지면 요소마다 크기가 똑같은 Matter.js 몸체가 생기고, 요소는 CSS transform으로 자기 몸체를 따라 움직여요."],
+          ["Because the elements never leave the layout, putting the page back is just a matter of easing every transform back to zero. The page is then exactly as it was, text you can select and links you can follow.", "요소가 레이아웃에서 빠지지 않기 때문에, 다시 세울 때는 transform을 0으로 되돌리기만 하면 돼요. 그러면 페이지는 원래대로, 글자를 선택하고 링크를 누를 수 있는 상태로 돌아와요."],
+        ],
+      },
+      {
+        heading: ["Stacking", "쌓기"],
+        paragraphs: [
+          ["Grab a piece and it hangs from a spring at your pointer, so you can swing it and throw it. The dashed line marks the tallest pile you've built; the record stays in this browser.", "조각을 잡으면 포인터에 매달린 용수철처럼 끌려와서, 흔들거나 던질 수 있어요. 점선은 지금까지 가장 높이 쌓은 높이고, 기록은 이 브라우저에 남아요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Press \"Collapse the page\" (in the page or at the bottom right).", "\"페이지 무너뜨리기\"를 눌러요(페이지 안이나 오른쪽 아래)."],
+      ["Drag a piece with the mouse or a finger; let go while moving to throw it. Stack pieces to raise the height meter.", "마우스나 손가락으로 조각을 끌어요. 움직이면서 놓으면 던져져요. 조각을 쌓으면 높이가 올라가요."],
+      ["\"Shake\" tosses everything up again; \"Put it back\" flies every piece home.", "\"흔들기\"는 모든 조각을 다시 튀어 오르게 하고, \"다시 세우기\"는 조각을 모두 제자리로 돌려보내요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

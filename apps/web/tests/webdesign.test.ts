@@ -396,3 +396,17 @@ test("0008 walking away closes the card; 0002 keeps its single room", () => {
   for (let i = 0; i < 120; i += 1) step(room, { ...IDLE_INPUT, targetX: 1900 });
   assert.equal(room.view, 0);
 });
+
+// 0009 — the page that falls down
+import { hasSpaces, splitWords } from "../components/webdesign/fall/split-words";
+
+test("0009 headings fall word by word, or two characters at a time without spaces", () => {
+  assert.deepEqual(splitWords("This page is held up"), ["This", "page", "is", "held", "up"]);
+  assert.deepEqual(splitWords("  이 페이지는  무너져요 "), ["이", "페이지는", "무너져요"]);
+  assert.deepEqual(splitWords("这个页面倒塌了"), ["这个", "页面", "倒塌", "了"]);
+  assert.equal(hasSpaces("이 페이지는"), true);
+  assert.equal(hasSpaces("このページ"), false);
+  const item = getWebdesign("0009");
+  assert.equal(item?.layout, "desktop");
+  assert.ok(item?.article?.length && item.controls?.length);
+});
