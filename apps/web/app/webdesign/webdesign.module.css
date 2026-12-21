@@ -218,3 +218,11 @@
     scrollbar-width: thin;
   }
 }
+
+/* 0007: the desktop fills the window under the header; the article follows when scrolling. */
+.desktopWrap {
+  position: relative;
+  height: calc(100dvh - var(--site-header-height));
+  min-height: 520px;
+  border-bottom: 3px solid #1b1b1f;
+}

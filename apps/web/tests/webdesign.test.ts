@@ -287,3 +287,64 @@ test("0006 the beach fills any window and keeps the couple and the sand in view"
     assert.ok(view.x0 <= 1350 && view.x0 + view.vw >= 1510, `${w}×${h} both characters in view`);
   }
 });
+
+// 0007 — TagWorks OS (window manager and the shared to-do list)
+import {
+  activeWindow, addTodo, closeWindow, emptyDesk, fitDesk, loadDesk, moveWindow, openWindow, readTodo, resizeWindow,
+  taskbarClick, throwTodo, toggleMaximize, toggleTodo, writeTodo, MIN_W, TASKBAR,
+} from "../components/webdesign/os/os-state";
+
+const AREA = { w: 1280, h: 760 };
+
+test("0007 windows open, come to the front, minimise from the taskbar and close", () => {
+  let desk = openWindow(emptyDesk(), "readme", AREA);
+  desk = openWindow(desk, "todo", AREA);
+  assert.equal(activeWindow(desk), "todo");
+  desk = openWindow(desk, "readme", AREA); // already open: brought to the front, not duplicated
+  assert.equal(desk.windows.length, 2);
+  assert.equal(activeWindow(desk), "readme");
+  desk = taskbarClick(desk, "readme"); // on top → minimised
+  assert.ok(desk.windows.find((win) => win.id === "readme")?.minimized);
+  assert.equal(activeWindow(desk), "todo");
+  desk = taskbarClick(desk, "readme"); // minimised → back on top
+  assert.equal(activeWindow(desk), "readme");
+  desk = toggleMaximize(desk, "readme");
+  assert.ok(desk.windows.find((win) => win.id === "readme")?.maximized);
+  desk = closeWindow(desk, "readme");
+  assert.deepEqual(desk.windows.map((win) => win.id), ["todo"]);
+});
+
+test("0007 windows can't be dragged off the desktop or shrunk too small", () => {
+  let desk = openWindow(emptyDesk(), "weather", AREA);
+  desk = moveWindow(desk, "weather", 5000, 5000, AREA);
+  const win = desk.windows[0];
+  assert.ok(win.x <= AREA.w - 80 && win.y <= AREA.h - TASKBAR - 34, "title bar stays reachable");
+  desk = moveWindow(desk, "weather", -5000, -50, AREA);
+  assert.ok(desk.windows[0].x + desk.windows[0].w >= 80 && desk.windows[0].y === 0);
+  desk = resizeWindow(desk, "weather", 10, 10, AREA);
+  assert.equal(desk.windows[0].w, MIN_W);
+  desk = fitDesk(openWindow(desk, "lab", AREA), { w: 400, h: 500 });
+  for (const item of desk.windows) assert.ok(item.w <= 400 && item.x <= 400 - 80);
+});
+
+test("0007 a saved desk comes back, and junk is ignored", () => {
+  const desk = openWindow(openWindow(emptyDesk(), "readme", AREA), "work:notes", AREA);
+  const loaded = loadDesk(JSON.parse(JSON.stringify({ windows: desk.windows })), AREA);
+  assert.deepEqual(loaded?.windows.map((win) => win.id), ["readme", "work:notes"]);
+  assert.equal(loadDesk({ windows: [{ id: "virus.exe", x: 0, y: 0, w: 1, h: 1, z: 1 }] }, AREA)?.windows.length, 0);
+  assert.equal(loadDesk("nonsense", AREA), null);
+});
+
+test("0007 to-do window uses the 0004 list format: add, tick, throw away", () => {
+  let todo = readTodo({ v: 1, tasks: [{ text: "From the office", done: false }], doneCount: 2 });
+  todo = addTodo(todo, "  From   the desktop ");
+  assert.deepEqual(todo.tasks.map((task) => task.text), ["From the office", "From the desktop"]);
+  assert.deepEqual(throwTodo(todo, 0), todo, "only done tasks can be thrown away");
+  todo = throwTodo(toggleTodo(todo, 0), 0);
+  assert.deepEqual(todo, { tasks: [{ text: "From the desktop", done: false }], doneCount: 3 });
+  // The office (0004) reads the same data back.
+  const office = loadOffice(OFFICE_WORDS, writeTodo(todo));
+  assert.deepEqual(office.tasks.map((task) => task.text), ["From the desktop"]);
+  assert.equal(office.doneCount, 3);
+  assert.deepEqual(readTodo(null), { tasks: [], doneCount: 0 });
+});

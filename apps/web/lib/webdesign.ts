@@ -28,8 +28,9 @@ export type Webdesign = {
    * "overlay": the experiment runs on top of its own page instead of on a stage; the page
    * shows `article` (the stage scene is then only the still used in the galleries).
    * "canvas": the whole window is the experiment, header included; `article` floats over it.
+   * "desktop": an app that fills the window under the header; the page and `article` follow below.
    */
-  layout?: "stage" | "overlay" | "canvas";
+  layout?: "stage" | "overlay" | "canvas" | "desktop";
   article?: { heading: [english: string, korean: string]; paragraphs: [english: string, korean: string][] }[];
 };
 
@@ -165,6 +166,39 @@ export const WEBDESIGNS: Webdesign[] = [
     controls: [
       ["See other weather: add ?weather=rain to the address (or clear, partly, cloudy, fog, snow, storm). Add &wind=40 for a windy day and &night=1 for night.", "다른 날씨 보기: 주소에 ?weather=rain(또는 clear, partly, cloudy, fog, snow, storm)을 붙여 보세요. 바람은 &wind=40, 밤은 &night=1."],
       ["On a wide screen this text scrolls in its own column, so the beach stays whole behind it.", "넓은 화면에서는 이 글이 왼쪽 칸 안에서 스크롤돼서, 뒤의 해변이 그대로 보여요."],
+    ],
+  },
+  {
+    id: "0007",
+    title: ["TagWorks OS: a retro desktop", "TagWorks OS: 레트로 데스크톱"],
+    summary: [
+      "TagWorks as an old-school operating system. Apps open as windows you can drag, resize, minimise and maximise; there's a taskbar, a Start menu and a clock. The to-do window is the same list as the 0004 office, and the weather window shows your live sky.",
+      "TagWorks를 옛날 운영체제처럼 꾸몄어요. 앱이 창으로 열리고, 창을 끌고, 크기를 바꾸고, 최소화·최대화할 수 있어요. 작업 표시줄과 시작 메뉴, 시계도 있어요. 할 일 창은 0004 사무실과 같은 목록이고, 날씨 창에는 지금 있는 곳의 하늘이 떠요.",
+    ],
+    made: "2026-12-21",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["What's on the desktop", "바탕화면에 있는 것"],
+        paragraphs: [
+          ["Each TagWorks app has an icon: Notes, Account Book, Health Routine, Hosting and Bamboo Echo open as windows that introduce them, with a button to the real app. README.txt is a notepad you can write in; it stays in this browser.", "TagWorks 앱마다 아이콘이 있어요. 노트, 가계부, 건강루틴, 호스팅, 대나무숲은 앱을 소개하는 창으로 열리고, 실제 앱으로 가는 버튼이 있어요. README.txt는 직접 적을 수 있는 메모장이고, 이 브라우저에 남아요."],
+          ["The to-do window is the same list as the office in 0004 and 0005: add a task here and it's on the desk there. Throwing a done task away fills the trash. The weather window shows 0003's live sky, and the clock on the taskbar is your own.", "할 일 창은 0004·0005 사무실과 같은 목록이에요. 여기서 추가하면 사무실 책상에도 올라가고, 끝낸 일을 버리면 휴지통이 채워져요. 날씨 창에는 0003의 실시간 하늘이 뜨고, 작업 표시줄 시계는 지금 쓰는 기기의 시간이에요."],
+        ],
+      },
+      {
+        heading: ["How it's built", "어떻게 만들었나"],
+        paragraphs: [
+          ["Unlike the canvas experiments, this one is ordinary HTML: every window is a real element you can select text in, tab through and read with a screen reader. A small window manager keeps track of position, size and order, and remembers your layout for next time.", "캔버스로 그린 다른 실험과 달리 이건 평범한 HTML이에요. 창 하나하나가 진짜 요소라서 글자를 선택하고, Tab으로 옮겨 다니고, 화면 낭독기로 읽을 수 있어요. 작은 창 관리자가 위치와 크기, 겹친 순서를 기억해서 다음에 와도 그대로예요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Double-click an icon to open it (on a phone, tap once). With a keyboard, Tab to an icon and press Enter.", "아이콘을 두 번 누르면 열려요(휴대폰은 한 번 탭). 키보드는 Tab으로 아이콘에 가서 Enter."],
+      ["Drag a window by its title bar, resize it from the bottom-right corner, double-click the title bar to maximise.", "제목 표시줄을 끌어서 창을 옮기고, 오른쪽 아래 모서리로 크기를 바꾸고, 제목 표시줄을 두 번 누르면 최대화돼요."],
+      ["The taskbar shows open windows: click one to bring it up or hide it. Start opens the menu, and Restart replays the boot.", "작업 표시줄에는 열린 창이 보여요. 누르면 앞으로 오거나 숨겨져요. 시작 버튼은 메뉴를 열고, 다시 시작은 부팅을 다시 보여 줘요."],
     ],
   },
 ];

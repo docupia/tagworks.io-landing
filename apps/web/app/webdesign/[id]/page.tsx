@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/site/page-header";
 import { BeachCanvas } from "@/components/webdesign/beach-canvas";
 import { OfficeOverlay } from "@/components/webdesign/office-overlay";
+import { TagworksDesktop } from "@/components/webdesign/os/desktop";
 import { WebdesignStage } from "@/components/webdesign/stage";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -48,6 +49,7 @@ export default async function WebdesignPage({ params }: Props) {
   // "canvas" ones are the page: a canvas fills the window and the text floats over it (0006).
   const overlay = item.layout === "overlay";
   const canvas = item.layout === "canvas";
+  const desktop = item.layout === "desktop";
   if (canvas) {
     return (
       <div className={styles.canvasPage}>
@@ -97,6 +99,11 @@ export default async function WebdesignPage({ params }: Props) {
   return (
     <div className={`${home.page}${overlay ? ` ${styles.withDock}` : ""}`}>
       <main id="main">
+        {desktop ? (
+          <section className={styles.desktopWrap} aria-label={tx(...item.title)}>
+            <TagworksDesktop locale={locale} />
+          </section>
+        ) : null}
         <section className={`${home.inner} ${styles.intro}`}>
           <PageHeader locale={locale}
             crumbs={[{ label: tx("Labs", "랩스"), href: "/labs" }, { label: tx("Web design", "웹 디자인"), href: "/webdesign" }, { label: item.id }]}
@@ -104,7 +111,7 @@ export default async function WebdesignPage({ params }: Props) {
             title={tx(...item.title)}
             lead={tx(...item.summary)} />
         </section>
-        {overlay ? (
+        {overlay || desktop ? (
           <article className={`${home.inner} ${styles.article}`}>
             {item.article?.map((part) => (
               <section key={part.heading[0]}>
@@ -131,7 +138,7 @@ export default async function WebdesignPage({ params }: Props) {
             </ul>
           </section>
         ) : null}
-        {overlay ? null : <section className={`${home.inner} ${styles.howto}`} aria-labelledby="webdesign-howto">
+        {overlay || desktop ? null : <section className={`${home.inner} ${styles.howto}`} aria-labelledby="webdesign-howto">
           <h2 id="webdesign-howto" className={styles.howtoTitle}>{tx("Use it as video material", "영상 재료로 쓰기")}</h2>
           <dl className={styles.howtoList}>
             <div>
