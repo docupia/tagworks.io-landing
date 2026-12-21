@@ -278,6 +278,33 @@ export const WEBDESIGNS: Webdesign[] = [
       ["With the keyboard: Tab through the boards (the tower turns to each one), arrow keys turn it a side at a time.", "키보드로는 Tab으로 광고판을 차례로 고르고(빌딩이 그쪽으로 돌아요), 방향키로 한 면씩 돌려요."],
     ],
   },
+  {
+    id: "0011",
+    title: ["The TagWorks gallery", "TagWorks 전시관"],
+    summary: [
+      "Walk through a gallery the way you walk a street in Street View. From the entrance lobby through the Everyday Apps hall, the Labs hall and the Making hall, the site hangs on the walls as pictures; out through the exit, and you're back at the entrance.",
+      "스트리트뷰로 길을 걷듯 전시관을 걸어요. 입구 로비에서 생활 앱 관, 실험실, 만들기 관을 지나며 사이트의 메뉴들이 벽에 그림처럼 걸려 있어요. 출구로 나오면 다시 입구예요.",
+    ],
+    made: "2026-12-21",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["Stops, not steps", "걸음 대신 관람 지점"],
+        paragraphs: [
+          ["Like Street View, you don't walk freely: the gallery has sixteen stops, four along each hall, and you move between them. That keeps every view composed and every picture reachable with a click or two, on a phone as much as with a mouse.", "스트리트뷰처럼 마음대로 걷지 않아요. 전시관에는 관마다 4곳씩 관람 지점 16곳이 있고, 그 사이를 옮겨 다녀요. 그래서 어디서 봐도 장면이 정돈되어 있고, 어떤 그림이든 클릭 한두 번이면 닿아요. 휴대폰에서도 마우스와 똑같이요."],
+          ["The rooms are CSS 3D: walls, floors and ceilings are tiles placed in space, and the camera is one transform on the whole world. Tiles on the far side of the core, or behind you, are hidden as you go. The pictures are links, and the Web Design Lab wall lists every experiment straight from the lab's own list.", "방은 CSS 3D예요. 벽, 바닥, 천장은 공간에 놓인 타일이고, 카메라는 세상 전체에 거는 transform 하나예요. 가운데 기둥 너머나 등 뒤에 있는 타일은 걸어가는 동안 숨겨요. 그림은 링크이고, 웹디자인 랩 벽에는 실험실 목록에서 바로 가져온 모든 실험이 걸려 있어요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Drag to look around (up and down too, with a mouse).", "끌어서 둘러봐요(마우스로는 위아래도)."],
+      ["Click the arrow on the floor, or anywhere ahead, to walk to the next stop; behind you walks back. The map's dots jump straight to a stop.", "바닥 화살표나 앞쪽 아무 곳을 누르면 다음 지점으로 걸어가고, 뒤쪽을 누르면 뒤로 가요. 지도의 점을 누르면 그 지점으로 바로 가요."],
+      ["Click a picture to walk up to it; click it again to open its page. Keyboard: arrows or WASD to walk and turn, Tab to the pictures.", "그림을 누르면 그 앞으로 가고, 한 번 더 누르면 그 페이지가 열려요. 키보드는 방향키나 WASD로 걷고 돌고, Tab으로 그림을 골라요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

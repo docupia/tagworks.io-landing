@@ -445,3 +445,47 @@ test("0010 Taggy's flight is smooth and taps every board once a loop", () => {
   }
   assert.equal(touched.size, ADS.length);
 });
+
+// 0011 — the TagWorks gallery
+import { angleDiff, architecture, EXHIBITS, exhibitPlane, nextStop, planeVisible, sideAt, STOPS, viewOf } from "../components/webdesign/gallery3d/gallery-plan";
+
+test("0011 the stops make one loop: the exit leads back to the entrance", () => {
+  assert.equal(STOPS.length, 16);
+  let index = 0;
+  const seen = new Set<number>();
+  for (let i = 0; i < STOPS.length; i += 1) {
+    seen.add(index);
+    const here = STOPS[index];
+    const next = STOPS[nextStop(index)];
+    assert.ok(Math.hypot(next.x - here.x, next.z - here.z) <= 760, `stop ${index} → ${next.index} is one step`);
+    index = nextStop(index);
+  }
+  assert.equal(index, 0);
+  assert.equal(seen.size, 16);
+  for (const stop of STOPS) assert.equal(sideAt(stop), stop.side);
+});
+
+test("0011 every picture has a stop in front of it, facing it, and hangs on a wall", () => {
+  for (const exhibit of EXHIBITS) {
+    const view = viewOf(exhibit);
+    const stop = STOPS[view.stop];
+    const plane = exhibitPlane(exhibit);
+    const toPicture = (Math.atan2(plane.x - stop.x, -(plane.z - stop.z)) * 180) / Math.PI;
+    assert.ok(Math.abs(angleDiff(view.yaw, toPicture)) < 1, `${exhibit.id} faces its stop`);
+    assert.ok(Math.abs(Math.hypot(plane.x - stop.x, plane.z - stop.z) - 397) < 1, `${exhibit.id} is on the wall`);
+  }
+  assert.equal(new Set(EXHIBITS.map((exhibit) => exhibit.id)).size, EXHIBITS.length);
+});
+
+test("0011 the far side of the core and what's behind you are hidden", () => {
+  const planes = architecture();
+  const start = STOPS[0];
+  const shown = planes.filter((plane) => planeVisible(plane, start, start.heading, 0));
+  assert.ok(shown.length > 20);
+  assert.ok(shown.every((plane) => plane.side !== 2));
+  // Halfway down the first hall, looking on, the hall behind the entrance corner is out of sight.
+  const middle = STOPS[2];
+  const behind = planes.filter((plane) => plane.side === 3 && planeVisible(plane, middle, middle.heading, 0));
+  assert.equal(behind.length, 0);
+  assert.equal(getWebdesign("0011")?.layout, "desktop");
+});
