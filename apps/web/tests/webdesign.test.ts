@@ -410,3 +410,38 @@ test("0009 headings fall word by word, or two characters at a time without space
   assert.equal(item?.layout, "desktop");
   assert.ok(item?.article?.length && item.controls?.length);
 });
+
+// 0010 — the billboard tower
+import { ADS, facing, flightAt, LOOP, PANEL_W, RADIUS, SIDES, VISIT_ORDER, yawToFace } from "../components/webdesign/tower/tower-plan";
+
+test("0010 the faces close into a ring and every board has its own spot and page", () => {
+  // Neighbouring panel edges meet: chord between corners = panel width.
+  assert.ok(Math.abs(2 * RADIUS * Math.tan(Math.PI / SIDES) - PANEL_W) < 1e-9);
+  assert.equal(new Set(ADS.map((ad) => `${ad.ring}:${ad.side}`)).size, ADS.length);
+  assert.equal(new Set(ADS.map((ad) => ad.href)).size, ADS.length);
+  assert.deepEqual([...VISIT_ORDER].sort(), ADS.map((ad) => ad.id).sort());
+  assert.equal(getWebdesign("0010")?.layout, "desktop");
+});
+
+test("0010 turning to a board takes the short way and leaves it facing front", () => {
+  for (const ad of ADS) {
+    for (const from of [-700, -12, 0, 170, 999]) {
+      const yaw = yawToFace(ad.side, from);
+      assert.ok(Math.abs(yaw - from) <= 180, `${ad.id} from ${from}`);
+      assert.ok(facing(ad.side * 36, yaw) > 0.999);
+    }
+  }
+});
+
+test("0010 Taggy's flight is smooth and taps every board once a loop", () => {
+  const touched = new Set<string>();
+  let last = flightAt(0);
+  for (let s = 0.02; s < LOOP; s += 0.02) {
+    const now = flightAt(s);
+    if (now.touching) touched.add(now.touching);
+    const turn = Math.abs((((now.angle - last.angle) % 360) + 540) % 360 - 180);
+    assert.ok(turn < 12 && Math.abs(now.y - last.y) < 20 && Math.abs(now.r - last.r) < 20, `jump at ${s.toFixed(2)}s`);
+    last = now;
+  }
+  assert.equal(touched.size, ADS.length);
+});

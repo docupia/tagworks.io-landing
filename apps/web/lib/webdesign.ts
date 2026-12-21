@@ -251,6 +251,33 @@ export const WEBDESIGNS: Webdesign[] = [
       ["\"Shake\" tosses everything up again; \"Put it back\" flies every piece home.", "\"흔들기\"는 모든 조각을 다시 튀어 오르게 하고, \"다시 세우기\"는 조각을 모두 제자리로 돌려보내요."],
     ],
   },
+  {
+    id: "0010",
+    title: ["The billboard tower", "광고판 빌딩"],
+    summary: [
+      "A round tower wrapped in billboards, in 3D. Drag to turn it, find the board you want and click it to go there: every board is a TagWorks page. Taggy flies round the tower and taps the boards one by one.",
+      "광고판으로 둘러싸인 원형 빌딩을 3D로 만들었어요. 끌어서 빌딩을 돌리다가 원하는 광고판을 찾아 누르면 그 페이지로 가요. 광고판은 모두 TagWorks 메뉴예요. 태기가 빌딩 주위를 날아다니며 광고판을 하나씩 톡톡 건드려요.",
+    ],
+    made: "2026-12-21",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["A tower made of links", "링크로 지은 빌딩"],
+        paragraphs: [
+          ["There is no 3D model file and no WebGL here. The tower is CSS 3D: ten faces per floor, each turned round the centre with rotateY and pushed out with translateZ until they close into a ring. The billboards are ordinary links, so their text stays sharp, the keyboard can reach them, and clicking one simply opens the page.", "3D 모델 파일도, WebGL도 쓰지 않았어요. 빌딩은 CSS 3D예요. 층마다 면 10개를 rotateY로 돌리고 translateZ로 밀어내 고리처럼 이었어요. 광고판은 평범한 링크라서 글자가 선명하고, 키보드로도 갈 수 있고, 누르면 그냥 그 페이지가 열려요."],
+          ["Faces turned away from you are darkened a little every frame, which is all the lighting there is. Taggy is drawn on a small canvas with the same drawing code as in 0002, and that canvas flies round the tower, always turned to face you.", "돌아선 면은 매 프레임 조금씩 어둡게 칠해요. 조명은 그게 전부예요. 태기는 0002와 같은 그림 코드로 작은 캔버스에 그려지고, 그 캔버스가 항상 이쪽을 보면서 빌딩 주위를 날아요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Drag left and right to turn the tower; up and down tilts it a little. Let go while moving and it keeps spinning.", "좌우로 끌면 빌딩이 돌고, 위아래로 끌면 조금 기울어요. 움직이면서 놓으면 계속 돌아요."],
+      ["Click a board to open that page. The buttons along the bottom turn its board to the front.", "광고판을 누르면 그 페이지가 열려요. 아래 버튼을 누르면 그 광고판이 앞으로 돌아와요."],
+      ["With the keyboard: Tab through the boards (the tower turns to each one), arrow keys turn it a side at a time.", "키보드로는 Tab으로 광고판을 차례로 고르고(빌딩이 그쪽으로 돌아요), 방향키로 한 면씩 돌려요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {
