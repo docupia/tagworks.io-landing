@@ -1,0 +1,160 @@
+/* 0012 — moving type. A title's letters scatter and gather into a speech bubble or handwriting. */
+.kinetic {
+  --ink: #1b1b1f;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.base {
+  display: block;
+}
+
+.alt {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.letter::before {
+  content: attr(data-c);
+}
+
+.letter {
+  display: inline-block;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.25, 1.25) calc(var(--i) * 12ms),
+    opacity 0.3s ease calc(var(--i) * 12ms);
+}
+
+/* Resting: the page's letters in place, the changed ones scattered out of sight. */
+.alt .letter {
+  opacity: 0;
+  transform: translate(calc(var(--dx) * -1.1), calc(var(--dy) * -1.1)) rotate(calc(var(--r) * -1)) scale(0.4);
+}
+
+/* Hover, focus or `active`: the page's letters fly apart, the changed ones land. */
+:global([data-kinetic-host]):hover .base .letter,
+:global([data-kinetic-host]):focus-within .base .letter,
+.active .base .letter {
+  opacity: 0;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5);
+  transition-delay: calc(var(--i) * 7ms);
+}
+
+:global([data-kinetic-host]):hover .alt .letter,
+:global([data-kinetic-host]):focus-within .alt .letter,
+.active .alt .letter {
+  opacity: 1;
+  transform: translateY(var(--lift)) rotate(var(--tilt));
+  transition-delay: calc(110ms + var(--i) * 15ms);
+}
+
+/* Handwriting: pen script in blue ink, a highlighter swiped under each word. */
+.hand .alt {
+  font-family: "Nanum Pen Script", "Segoe Print", "Bradley Hand", cursive;
+  font-size: 1.32em;
+  font-weight: 400;
+  line-height: calc(var(--kinetic-line, 1.3) / 1.32);
+  letter-spacing: 0;
+  color: #1e3a8a;
+}
+
+.hand .alt .word {
+  background: linear-gradient(transparent 52%, rgba(255, 210, 63, 0.85) 52% 90%, transparent 90%) no-repeat 0 0 / 0% 100%;
+  transition: background-size 0.45s ease 0.05s;
+}
+
+:global([data-kinetic-host]):hover .hand .alt .word,
+:global([data-kinetic-host]):focus-within .hand .alt .word,
+.hand.active .alt .word {
+  background-size: 100% 100%;
+  transition-delay: 0.42s;
+}
+
+/*
+ * Speech bubble: comic lettering in a bubble that pops up behind it. Same font and weight
+ * as the page's letters, so the lines break in exactly the same places.
+ */
+.bubble .alt {
+  color: var(--ink);
+}
+
+.bubble .alt .letter:nth-child(4n + 2) {
+  color: #e11d48;
+}
+
+.bubble .alt .letter {
+  text-shadow: 1px 1px 0 #fff, 2px 2px 0 rgba(27, 27, 31, 0.25);
+}
+
+.bubble .alt::before,
+.bubble .alt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border: 3px solid var(--ink);
+  background: #fff7c2;
+  opacity: 0;
+  transition: transform 0.38s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s ease;
+}
+
+.bubble .alt::before {
+  inset: -8px -14px -10px;
+  border-radius: 22px;
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: scale(0.3) rotate(-6deg);
+}
+
+/* The tail. */
+.bubble .alt::after {
+  left: 18px;
+  bottom: -20px;
+  width: 18px;
+  height: 18px;
+  border-top: 0;
+  border-left: 0;
+  transform: scale(0) skewX(25deg) rotate(45deg);
+}
+
+:global([data-kinetic-host]):hover .bubble .alt::before,
+:global([data-kinetic-host]):focus-within .bubble .alt::before,
+.bubble.active .alt::before {
+  opacity: 1;
+  transform: scale(1) rotate(-1.5deg);
+}
+
+:global([data-kinetic-host]):hover .bubble .alt::after,
+:global([data-kinetic-host]):focus-within .bubble .alt::after,
+.bubble.active .alt::after {
+  opacity: 1;
+  transform: scale(1) skewX(25deg) rotate(45deg);
+  transition-delay: 0.12s;
+}
+
+/* No flying for those who'd rather not: a plain cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .alt .letter,
+  .bubble .alt::before,
+  .bubble .alt::after {
+    transform: none !important;
+    transition: opacity 0.2s ease !important;
+  }
+}

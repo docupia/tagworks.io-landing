@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LOCALE_TAGS, text, type Locale } from "@/lib/i18n";
 import { webdesignsNewestFirst } from "@/lib/webdesign";
+import { KineticTitle } from "./kinetic/kinetic-title";
 import { WebdesignPreview } from "./preview";
 import styles from "./gallery.module.css";
 
@@ -16,7 +17,7 @@ export function WebdesignGallery({ locale, headingLevel = 2, limit }: { locale: 
     <ol className={styles.gallery}>
       {webdesignsNewestFirst().slice(0, limit).map((item) => (
         <li key={item.id}>
-          <Link prefetch={false} href={`/webdesign/${item.id}`} className={styles.card}>
+          <Link prefetch={false} href={`/webdesign/${item.id}`} className={styles.card} data-kinetic-host>
             <WebdesignPreview id={item.id} poster={item.poster} locale={locale} />
             <span className={styles.body}>
               <span className={styles.meta}>
@@ -24,7 +25,8 @@ export function WebdesignGallery({ locale, headingLevel = 2, limit }: { locale: 
                 {item.interactive ? <span className={styles.badge}>{tx("Interactive", "인터랙티브")}</span> : null}
                 <time dateTime={item.made}>{date.format(new Date(`${item.made}T00:00:00Z`))}</time>
               </span>
-              <Heading className={styles.title}>{tx(...item.title)}</Heading>
+              {/* 0012: the title bursts into a speech bubble on hover. */}
+              <Heading className={styles.title}><KineticTitle text={tx(...item.title)} mode="bubble" /></Heading>
               <span className={limit ? `${styles.summary} ${styles.clamp}` : styles.summary}>{tx(...item.summary)}</span>
             </span>
           </Link>

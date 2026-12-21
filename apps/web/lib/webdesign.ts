@@ -305,6 +305,33 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Click a picture to walk up to it; click it again to open its page. Keyboard: arrows or WASD to walk and turn, Tab to the pictures.", "그림을 누르면 그 앞으로 가고, 한 번 더 누르면 그 페이지가 열려요. 키보드는 방향키나 WASD로 걷고 돌고, Tab으로 그림을 골라요."],
     ],
   },
+  {
+    id: "0012",
+    title: ["Moving type", "움직이는 타이포그래피"],
+    summary: [
+      "Hover a title and its letters fly apart, then land again: as comic lettering in a speech bubble, or as pen handwriting with a highlighter. Tried here on the blog's real posts, and now on the Labs and Web Design Lab lists too.",
+      "제목에 마우스를 올리면 글자가 흩어졌다가 다시 모여요. 말풍선 속 만화 글씨로, 또는 형광펜 그은 손글씨로요. 여기서는 실제 블로그 글로 해 볼 수 있고, 랩스와 웹디자인 랩 목록에도 바로 적용했어요.",
+    ],
+    made: "2026-12-22",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["Two copies of every title", "제목마다 두 벌의 글자"],
+        paragraphs: [
+          ["Each title is written twice, letter by letter. The page's own letters set the layout; the changed copy is laid exactly over them. On hover the first set flies apart and fades while the second flies in from the opposite way and lands, each letter a little later than the one before. Because the page's letters never leave their place in the layout, nothing around the title moves.", "제목마다 글자를 한 글자씩 두 벌 써 두었어요. 원래 글자가 자리를 잡고, 바뀐 글자는 그 위에 정확히 겹쳐 있어요. 마우스를 올리면 원래 글자는 흩어지며 사라지고, 바뀐 글자는 반대쪽에서 날아와 한 글자씩 조금씩 늦게 내려앉아요. 원래 글자가 레이아웃에서 빠지지 않으니 제목 주변은 하나도 움직이지 않아요."],
+          ["It is CSS only: where each letter flies is set once from the title itself, so it scatters the same way every time, and the hover does the rest. That's why it works in the Labs and Web Design Lab lists, which are drawn on the server with no script. The handwriting is Nanum Pen Script, which covers Korean too; with reduced motion turned on, the letters simply cross-fade.", "CSS만 써요. 글자마다 날아갈 곳은 제목으로 한 번 정해 두어서 매번 똑같이 흩어지고, 나머지는 마우스 올리기가 해요. 그래서 스크립트 없이 서버에서 그리는 랩스와 웹디자인 랩 목록에도 그대로 붙었어요. 손글씨는 한글까지 되는 나눔펜 글꼴이고, 움직임 줄이기를 켜 두면 글자가 그냥 서서히 바뀌어요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Hover a title, or move to it with Tab. Click it to read the post.", "제목에 마우스를 올리거나 Tab으로 옮겨 가요. 누르면 그 글이 열려요."],
+      ["Switch between speech bubble and handwriting with the buttons at the top.", "위쪽 버튼으로 말풍선과 손글씨를 바꿔요."],
+      ["Write your own line in the box at the bottom and click into it to see it change.", "아래 칸에 직접 한 줄을 쓰고 그 칸을 누르면 바뀌는 모습을 볼 수 있어요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

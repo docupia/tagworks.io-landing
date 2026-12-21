@@ -489,3 +489,21 @@ test("0011 the far side of the core and what's behind you are hidden", () => {
   assert.equal(behind.length, 0);
   assert.equal(getWebdesign("0011")?.layout, "desktop");
 });
+
+// 0012 — moving type
+import { hashText, splitTitle } from "../components/webdesign/kinetic/kinetic-plan";
+
+test("0012 a title splits into the same words and letters every time", () => {
+  const title = "TagWorks Notes 사용법: 태그만 붙이면";
+  const a = splitTitle(title, "hand");
+  assert.deepEqual(a, splitTitle(title, "hand"));
+  assert.deepEqual(a.map((word) => word.map((letter) => letter.char).join("")), title.split(" "));
+  assert.deepEqual(a.flat().map((letter) => letter.i), [...Array(title.replace(/ /g, "").length).keys()]);
+  assert.notDeepEqual(splitTitle(title, "bubble").flat().map((letter) => letter.dx), a.flat().map((letter) => letter.dx));
+  for (const letter of a.flat()) {
+    assert.ok(Math.abs(letter.dx) >= 18 && Math.abs(letter.dx) <= 70);
+    assert.ok(Math.abs(letter.tilt) <= 6);
+  }
+  assert.equal(hashText("abc"), hashText("abc"));
+  assert.equal(getWebdesign("0012")?.layout, "desktop");
+});

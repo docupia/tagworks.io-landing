@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { text, type Locale } from "@/lib/i18n";
 import type { Work, WorkKind, WorkStatus } from "@/lib/works";
 import styles from "./work-card.module.css";
+import { KineticTitle } from "@/components/webdesign/kinetic/kinetic-title";
 
 export function workStatusLabel(locale: Locale, status: WorkStatus) {
   return {
@@ -31,7 +32,7 @@ export function WorkCard({ work, locale, headingLevel = 3, signedIn = false }: {
   const art = { "--art-from": work.art.from, "--art-to": work.art.to } as CSSProperties;
   const start = work.start;
   return (
-    <article className={`${styles.card} ${styles.linked}`}>
+    <article className={`${styles.card} ${styles.linked}`} data-kinetic-host>
       {work.image
         ? <img className={styles.thumb} src={work.image} alt="" loading="lazy" />
         : <span className={`${styles.thumb} ${styles.art}`} style={art} aria-hidden="true"><span>{work.art.mark}</span></span>}
@@ -41,7 +42,10 @@ export function WorkCard({ work, locale, headingLevel = 3, signedIn = false }: {
           <span>{workKindLabel(locale, work.kind)}</span>
         </span>
         <Heading className={styles.title}>
-          <Link prefetch={false} href={`/labs/${work.slug}`} className={styles.cardLink}>{work.name}</Link>
+          <Link prefetch={false} href={`/labs/${work.slug}`} className={styles.cardLink}>
+            {/* Web Design Lab 0012: the name rewrites itself in pen on hover. */}
+            <KineticTitle text={work.name} mode="hand" />
+          </Link>
         </Heading>
         <span className={styles.summary}>{text(locale, ...work.summary)}</span>
         <span className={styles.tags} lang="ko">{work.tags.map((tag) => <span key={tag}>#{tag}</span>)}</span>
