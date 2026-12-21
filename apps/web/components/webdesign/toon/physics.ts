@@ -17,7 +17,8 @@ export const GRAVITY = 3400;
 /** Pointer this close to the left or right edge: run into the wall. */
 export const EDGE = 110;
 const ROOM_LEFT = 20;
-const ROOM_RIGHT = 1900;
+/** The screen is always 1920 wide; a wider world (0008) scrolls under a camera. */
+const SCREEN_WIDTH = 1920;
 const MAX_FALL = 2300;
 const JUMP_SPEED = 1250;
 const AIR_JUMP_SPEED = 1150;
@@ -27,7 +28,11 @@ const THUD_SPEED = 1650;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type SolidKind = "floor" | "wall" | "ceiling" | "platform" | "block" | "spring";
-export type Solid = Rect & { kind: SolidKind; bump: number; cooldown: number };
+/**
+ * 0008 blocks: `tag` opens something instead of popping a chip; `label` is a letter
+ * block that only bounces.
+ */
+export type Solid = Rect & { kind: SolidKind; bump: number; cooldown: number; tag?: string; label?: string };
 export type Body = Rect & { vx: number; vy: number; onGround: boolean };
 export type Hero = Body & {
   facing: 1 | -1;
@@ -60,6 +65,8 @@ export type Input = {
   jumpHeld: boolean;
   keyDir: -1 | 0 | 1;
   keyRun: boolean;
+  /** A target already in world coordinates (the 0008 demo), used instead of targetX. */
+  worldX?: number;
 };
 
 export type Words = { thud: string; bam: string; tok: string; boing: string; bonk: string };
@@ -67,6 +74,13 @@ export type ChipLabel = { label: string; color: string };
 
 export type World = {
   frame: number;
+  /** World width: 1920 for one room (0002), wider for a scrolling world (0008). */
+  width: number;
+  /** Camera: world x at the left edge of the screen. Pointer targets are screen x + view. */
+  view: number;
+  /** Last tagged block bumped (0008). */
+  opened: { tag: string; frame: number } | null;
+  visited: string[];
   hero: Hero;
   crates: Body[];
   solids: Solid[];
@@ -92,6 +106,10 @@ const solid = (kind: SolidKind, x: number, y: number, w: number, h: number): Sol
 export function createWorld(words: Words, chipLabels: ChipLabel[]): World {
   return {
     frame: 0,
+    width: SCREEN_WIDTH,
+    view: 0,
+    opened: null,
+    visited: [],
     hero: {
       x: 90, y: FLOOR_Y - 112, w: 84, h: 112, vx: 0, vy: 0, onGround: true,
       facing: 1, coyote: 0, jumpBuffer: 0, jumpCut: true, airJumps: 1, stun: 0, dizzy: 0,
@@ -133,7 +151,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 
 function burst(world: World, x: number, y: number, text: string, size: number, color = "#ff3b3b") {
   // Keep the whole burst inside the panel.
-  world.bursts.push({ x: clamp(x, 190, 1730), y: clamp(y, 150, 900), text, age: 0, life: 0.75, size, rot: (world.random() - 0.5) * 0.4, color });
+  world.bursts.push({ x: clamp(x, world.view + 190, world.view + 1730), y: clamp(y, 150, 900), text, age: 0, life: 0.75, size, rot: (world.random() - 0.5) * 0.4, color });
   if (world.bursts.length > 12) world.bursts.shift();
 }
 
@@ -234,9 +252,9 @@ function heroHitsSide(world: World, impact: number, contactX: number) {
   }
 }
 
-/** The room is 20…1900 wide; nothing may be pushed into a wall. */
-const keepInside = (body: Body) => {
-  body.x = clamp(body.x, ROOM_LEFT, ROOM_RIGHT - body.w);
+/** The room is 20…width−20 wide; nothing may be pushed into a wall. */
+const keepInside = (world: World, body: Body) => {
+  body.x = clamp(body.x, ROOM_LEFT, world.width - ROOM_LEFT - body.w);
 };
 
 function moveHero(world: World) {
@@ -258,7 +276,7 @@ function moveHero(world: World) {
     if ((fromLeft && push > crate.vx) || (!fromLeft && push < crate.vx)) crate.vx = push;
     hero.vx *= 0.9;
   }
-  keepInside(hero);
+  keepInside(world, hero);
   // Vertical: land on tops, bump heads on bottoms.
   hero.onGround = false;
   const previousBottom = hero.y + hero.h;
@@ -279,7 +297,10 @@ function moveHero(world: World) {
           block.bump = 1;
           block.cooldown = 0.3;
           burst(world, block.x + block.w / 2 + 60, block.y + block.h + 20, world.words.tok, 0.75, "#ff7b00");
-          popChip(world, block);
+          if (block.tag) {
+            world.opened = { tag: block.tag, frame: world.frame };
+            if (!world.visited.includes(block.tag)) world.visited.push(block.tag);
+          } else if (!block.label) popChip(world, block);
           world.shake = Math.max(world.shake, 5);
           event(world, "tok");
         }
@@ -315,10 +336,10 @@ function moveCrates(world: World) {
     const hero = world.hero;
     if (overlaps(crate, hero) && hero.y + hero.h > crate.y + 6) {
       hero.x = crate.x + crate.w / 2 < hero.x + hero.w / 2 ? crate.x + crate.w : crate.x - hero.w;
-      keepInside(hero);
+      keepInside(world, hero);
       if (overlaps(crate, hero)) crate.x = crate.x + crate.w / 2 < hero.x + hero.w / 2 ? hero.x - crate.w : hero.x + hero.w;
     }
-    keepInside(crate);
+    keepInside(world, crate);
     const impact = crate.vy;
     const crateBottom = crate.y + crate.h;
     crate.onGround = false;
@@ -397,9 +418,10 @@ export function step(world: World, input: Input) {
   if (input.keyDir) {
     direction = input.keyDir;
     speed = input.keyRun ? RUN_SPEED : WALK_SPEED;
-  } else if (input.targetX !== null) {
-    // Pointing at the very edge means "keep going into the wall".
-    const target = input.targetX < EDGE ? -1000 : input.targetX > 1920 - EDGE ? 2920 : input.targetX;
+  } else if (input.worldX !== undefined || input.targetX !== null) {
+    // Pointing at the very edge of the screen means "keep going that way".
+    const screenX = input.targetX ?? 960;
+    const target = input.worldX ?? (screenX < EDGE ? -1e5 : screenX > SCREEN_WIDTH - EDGE ? 1e5 : screenX + world.view);
     const dx = target - (hero.x + hero.w / 2);
     if (Math.abs(dx) > 26) {
       direction = Math.sign(dx);
@@ -412,7 +434,7 @@ export function step(world: World, input: Input) {
   const accel = hero.onGround ? 5200 : 2600;
   hero.vx += clamp(direction * speed - hero.vx, -accel * STEP, accel * STEP);
   if (direction) hero.facing = direction > 0 ? 1 : -1;
-  hero.lookX = input.targetX ?? hero.x + hero.w / 2 + hero.facing * 240;
+  hero.lookX = input.worldX ?? (input.targetX !== null ? input.targetX + world.view : hero.x + hero.w / 2 + hero.facing * 240);
 
   // Jumps: buffered press, a short grace period after leaving a ledge, one air jump.
   hero.jumpBuffer = input.jumpPressed ? 0.13 : Math.max(0, hero.jumpBuffer - STEP);
@@ -468,6 +490,13 @@ export function step(world: World, input: Input) {
   });
   world.shake *= Math.exp(-9 * STEP);
   if (world.shake < 0.3) world.shake = 0;
+
+  // A wider world: the camera eases after the hero, a little ahead of where it faces.
+  if (world.width > SCREEN_WIDTH) {
+    const ahead = hero.x + hero.w / 2 - SCREEN_WIDTH / 2 + hero.facing * 120;
+    const target = clamp(ahead, 0, world.width - SCREEN_WIDTH);
+    world.view += (target - world.view) * Math.min(1, 4 * STEP);
+  }
 }
 
 /**

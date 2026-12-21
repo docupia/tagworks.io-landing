@@ -201,6 +201,23 @@ export const WEBDESIGNS: Webdesign[] = [
       ["The taskbar shows open windows: click one to bring it up or hide it. Start opens the menu, and Restart replays the boot.", "작업 표시줄에는 열린 창이 보여요. 누르면 앞으로 오거나 숨겨져요. 시작 버튼은 메뉴를 열고, 다시 시작은 부팅을 다시 보여 줘요."],
     ],
   },
+  {
+    id: "0008",
+    title: ["Walk around TagWorks", "걸어서 둘러보는 TagWorks"],
+    summary: [
+      "The 0002 character goes for a walk through the whole site. Bounce the TAGWORKS letter blocks, then head-butt the # block under each signpost (Hosting, Everyday Apps, Labs, Web Design Lab, Blog, Request a Website) to open that section's card, with a link to the real page.",
+      "0002의 캐릭터 태기가 사이트 전체를 걸어서 둘러봐요. TAGWORKS 글자 블록을 통통 튕기고, 표지판(호스팅, 생활 앱, 랩스, 웹디자인 랩, 블로그, 웹사이트 개발 의뢰) 아래 # 블록을 머리로 치면 그 메뉴 카드가 열리고, 실제 페이지로 갈 수 있어요.",
+    ],
+    made: "2026-12-21",
+    duration: 21,
+    poster: 8.6,
+    interactive: true,
+    controls: [
+      ["Point to where you want to go: close by, the character walks; far away, it runs. The camera follows.", "가고 싶은 쪽을 가리키면 가까우면 걷고 멀면 달려요. 화면이 캐릭터를 따라가요."],
+      ["Click (or tap, or press Space) to jump, and again in the air for a second jump. Arrow keys walk, Shift runs.", "클릭(탭, 스페이스)하면 점프, 공중에서 한 번 더 누르면 2단 점프. 방향키로 걷고 Shift로 달려요."],
+      ["Jump into the # block under a signpost to open its card, then press the card's button to visit the page. The map at the top counts the signposts you've found.", "표지판 아래 # 블록을 머리로 치면 카드가 열리고, 카드의 버튼을 누르면 그 페이지로 가요. 위쪽 지도에 찾은 표지판 수가 표시돼요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

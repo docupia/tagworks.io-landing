@@ -7,7 +7,7 @@ const CREAM = "#fff6e0";
 const YELLOW = "#ffd23f";
 const RED = "#ff4d4d";
 const BLUE = "#2563eb";
-const FONT = "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+export const FONT = "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
 
 export type Hud = { hint: string; badge: string; live: boolean };
 
@@ -140,29 +140,32 @@ function drawGround(ctx: CanvasRenderingContext2D, world: World) {
   ctx.fillStyle = INK;
   ctx.fillRect(0, FLOOR_Y - 4, 1920, 8);
   // Platforms (one-way)
-  for (const box of world.solids.filter((item) => item.kind === "platform")) {
-    shadowed(ctx, () => roundRect(ctx, box.x, box.y, box.w, box.h, 10), "#2ec4b6");
-    ctx.fillStyle = "#8ff0e5";
-    ctx.fillRect(box.x + 10, box.y + 8, box.w - 20, 8);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 4;
-    for (let x = box.x + 30; x < box.x + box.w - 20; x += 46) {
-      ctx.beginPath();
-      ctx.moveTo(x, box.y + box.h - 12);
-      ctx.lineTo(x + 14, box.y + box.h - 12);
-      ctx.stroke();
-    }
-  }
+  for (const box of world.solids.filter((item) => item.kind === "platform")) drawPlatform(ctx, box);
   // Panel frame: the walls of the room
   ctx.lineWidth = 20;
   ctx.strokeStyle = INK;
   ctx.strokeRect(10, 10, 1900, 1060);
 }
 
-function drawBlock(ctx: CanvasRenderingContext2D, box: Solid) {
+export function drawPlatform(ctx: CanvasRenderingContext2D, box: Solid) {
+  shadowed(ctx, () => roundRect(ctx, box.x, box.y, box.w, box.h, 10), "#2ec4b6");
+  ctx.fillStyle = "#8ff0e5";
+  ctx.fillRect(box.x + 10, box.y + 8, box.w - 20, 8);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 4;
+  for (let x = box.x + 30; x < box.x + box.w - 20; x += 46) {
+    ctx.beginPath();
+    ctx.moveTo(x, box.y + box.h - 12);
+    ctx.lineTo(x + 14, box.y + box.h - 12);
+    ctx.stroke();
+  }
+}
+
+/** `fill`: the block's colour (0008 tints visited blocks); a `label` block shows its letter instead of #. */
+export function drawBlock(ctx: CanvasRenderingContext2D, box: Solid, fill = YELLOW) {
   const lift = Math.sin(box.bump * Math.PI) * 24;
   const y = box.y - lift;
-  shadowed(ctx, () => roundRect(ctx, box.x, y, box.w, box.h, 10), YELLOW);
+  shadowed(ctx, () => roundRect(ctx, box.x, y, box.w, box.h, 10), fill);
   ctx.fillStyle = INK;
   for (const [dx, dy] of [[12, 12], [box.w - 12, 12], [12, box.h - 12], [box.w - 12, box.h - 12]]) {
     ctx.beginPath();
@@ -172,10 +175,10 @@ function drawBlock(ctx: CanvasRenderingContext2D, box: Solid) {
   ctx.font = `900 54px ${FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("#", box.x + box.w / 2, y + box.h / 2 + 3);
+  ctx.fillText(box.label ?? "#", box.x + box.w / 2, y + box.h / 2 + 3);
 }
 
-function drawSpring(ctx: CanvasRenderingContext2D, box: Solid) {
+export function drawSpring(ctx: CanvasRenderingContext2D, box: Solid) {
   const bottom = box.y + box.h;
   const coil = 34 * (1 - box.bump * 0.7) + 6;
   ctx.fillStyle = INK;

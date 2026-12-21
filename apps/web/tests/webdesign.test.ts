@@ -348,3 +348,51 @@ test("0007 to-do window uses the 0004 list format: add, tick, throw away", () =>
   assert.equal(office.doneCount, 3);
   assert.deepEqual(readTodo(null), { tasks: [], doneCount: 0 });
 });
+
+// 0008 — walk around TagWorks (a scrolling world with signposts)
+import { advanceTour, createTour, openStation, STATIONS, TOUR_DURATION, TOUR_WIDTH } from "../components/webdesign/toon/tour";
+
+const tourAt = (seconds: number) => {
+  const world = createTour(WORDS, []);
+  advanceTour(world, seconds);
+  return world;
+};
+
+test("0008 demo replays the same walk and visits every signpost within the loop", () => {
+  const a = tourAt(12.4);
+  const b = tourAt(12.4);
+  assert.equal(a.hero.x, b.hero.x);
+  assert.equal(a.view, b.view);
+  assert.deepEqual(a.visited, b.visited);
+  const end = tourAt(TOUR_DURATION);
+  assert.deepEqual([...end.visited].sort(), STATIONS.map((station) => station.id).sort());
+  assert.equal(getWebdesign("0008")?.duration, TOUR_DURATION);
+});
+
+test("0008 the poster shows a section card", () => {
+  const world = tourAt(getWebdesign("0008")!.poster);
+  assert.ok(openStation(world), "a card is open on the poster frame");
+});
+
+test("0008 the camera stays inside the world; letter blocks bounce but open nothing", () => {
+  for (let s = 1; s <= TOUR_DURATION; s += 1) {
+    const world = tourAt(s);
+    assert.ok(world.view >= 0 && world.view <= TOUR_WIDTH - 1920, `view at ${s}s`);
+  }
+  const world = tourAt(3.6);
+  assert.equal(world.log.filter((item) => item.kind === "tok").length, 3, "the demo bounces three letters first");
+  assert.equal(world.opened, null);
+  assert.equal(world.chips.length, 0);
+  assert.equal(world.solids.filter((box) => box.label).map((box) => box.label).join(""), "TAGWORKS");
+});
+
+test("0008 walking away closes the card; 0002 keeps its single room", () => {
+  const world = tourAt(getWebdesign("0008")!.poster);
+  const station = openStation(world)!;
+  world.hero.x = station.x + 2000;
+  assert.equal(openStation(world), null);
+  const room = createWorld(WORDS, CHIPS);
+  assert.equal(room.width, 1920);
+  for (let i = 0; i < 120; i += 1) step(room, { ...IDLE_INPUT, targetX: 1900 });
+  assert.equal(room.view, 0);
+});
