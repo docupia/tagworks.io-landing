@@ -507,3 +507,36 @@ test("0012 a title splits into the same words and letters every time", () => {
   assert.equal(hashText("abc"), hashText("abc"));
   assert.equal(getWebdesign("0012")?.layout, "desktop");
 });
+
+// 0013 — the billboard tower menu, and the bare samples it frames
+import { NAV_SIDES, NAV_SLOTS, navFlightAt, navSlot, NAV_RINGS } from "../components/webdesign/tower/nav-plan";
+
+test("0013 every experiment but this one gets its own board, two a floor on opposite sides", () => {
+  const others = WEBDESIGNS.filter((item) => item.id !== "0013");
+  assert.ok(others.length <= NAV_SLOTS, "room on the tower for every experiment");
+  const spots = new Set<string>();
+  for (let k = 0; k < NAV_SLOTS; k += 1) {
+    const { ring, side } = navSlot(k);
+    assert.ok(ring < NAV_RINGS && side < NAV_SIDES);
+    spots.add(`${ring}:${side}`);
+    if (k % 2 === 1) assert.equal((side - navSlot(k - 1).side + NAV_SIDES) % NAV_SIDES, NAV_SIDES / 2);
+  }
+  assert.equal(spots.size, NAV_SLOTS);
+  const touched = new Set<number>();
+  for (let s = 0; s < 60; s += 0.05) {
+    const flight = navFlightAt(s, others.length);
+    if (flight.touching !== null) touched.add(flight.touching);
+  }
+  assert.equal(touched.size, others.length);
+});
+
+test("0013 samples can be framed by this site only, and aren't counted as visits", () => {
+  const config = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+  const global = config.indexOf('source: "/:path*"');
+  const embed = config.indexOf('source: "/webdesign/:id/embed"');
+  assert.ok(global >= 0 && embed > global, "the embed rule comes after (and so overrides) the site-wide one");
+  const rule = config.slice(embed, config.indexOf("]", embed));
+  assert.match(rule, /X-Frame-Options", value: "SAMEORIGIN"/);
+  assert.match(rule, /frame-ancestors 'self'/);
+  assert.equal(getWebdesign("0013")?.layout, "desktop");
+});

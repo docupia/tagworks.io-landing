@@ -43,6 +43,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Web Design Lab samples may be framed by this site itself (0013's billboard menu),
+        // and only by it. Later rules override the same header keys from the rule above.
+        source: "/webdesign/:id/embed",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+        ],
+      },
+      {
         // Notes PWA worker: always revalidated, and allowed to control /notes itself
         // (a worker in /notes/ may otherwise only control /notes/...).
         source: "/notes/sw.js",

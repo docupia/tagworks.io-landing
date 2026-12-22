@@ -332,6 +332,33 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Write your own line in the box at the bottom and click into it to see it change.", "아래 칸에 직접 한 줄을 쓰고 그 칸을 누르면 바뀌는 모습을 볼 수 있어요."],
     ],
   },
+  {
+    id: "0013",
+    title: ["The billboard tower menu", "광고탑 메뉴"],
+    summary: [
+      "0010's billboard tower, grown tall and thin and put to work as a side menu. It stands on the left, never wider than a quarter of the window; every board is a Web Design Lab experiment. Turn the tower, click a board, and the experiment's sample opens in the frame on the right.",
+      "0010의 광고판 빌딩을 가늘고 높게 키워 왼쪽 메뉴로 썼어요. 화면 너비의 4분의 1을 넘지 않는 왼쪽에 서 있고, 광고판 하나하나가 웹디자인 랩 실험이에요. 빌딩을 돌려 광고판을 누르면 오른쪽 화면에 그 실험의 샘플이 열려요.",
+    ],
+    made: "2026-12-22",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["A menu you can turn", "돌리는 메뉴"],
+        paragraphs: [
+          ["The tower has eight sides and six floors, with two boards a floor, newest at the top, each floor turned three sides on from the one above so the boards wind round it. Clicking a board shows that experiment in the frame and swings the tower so its board faces you, lit up. The address keeps the choice (#0007), so a link opens on the same experiment.", "빌딩은 8면 6층이고 층마다 광고판이 2개, 최신 실험이 맨 위예요. 층마다 세 면씩 돌려 붙여서 광고판이 빌딩을 휘감듯 올라가요. 광고판을 누르면 그 실험이 오른쪽에 열리고, 빌딩이 돌아 그 광고판이 불 켜진 채 정면에 와요. 주소에 선택이 남아서(#0007) 링크로 열어도 같은 실험이 보여요."],
+          ["Each experiment now has a bare version of itself at /webdesign/0007/embed: the stage, overlay, canvas or app alone, with no header and no text. Those pages can be framed by this site and by no other, and they're not counted as visits.", "실험마다 /webdesign/0007/embed 같은 '샘플만' 주소가 생겼어요. 머리글도 설명도 없이 스테이지, 오버레이, 캔버스, 앱만 보여요. 이 페이지는 이 사이트 안에서만 iframe에 넣을 수 있고, 방문 수에는 세지 않아요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Drag the tower left and right to turn it; up and down tilts it a little.", "빌딩을 좌우로 끌면 돌고, 위아래로 끌면 조금 기울어요."],
+      ["Click a board to show that experiment on the right. Cmd/Ctrl-click opens its full page instead.", "광고판을 누르면 그 실험이 오른쪽에 열려요. Cmd/Ctrl을 누른 채 누르면 전체 페이지가 열려요."],
+      ["The ↑ ↓ buttons above the frame (or the arrow keys, on the tower) go to the previous or next experiment; \"Open full page\" opens it in a new tab.", "화면 위의 ↑ ↓ 버튼(빌딩에서는 방향키)으로 이전·다음 실험으로 가고, \"전체 페이지로\"는 새 탭으로 열어요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/site/page-header";
 import { BeachCanvas } from "@/components/webdesign/beach-canvas";
-import { CollapsingPage } from "@/components/webdesign/fall/collapsing-page";
-import { AdTower } from "@/components/webdesign/tower/ad-tower";
-import { WalkGallery } from "@/components/webdesign/gallery3d/walk-gallery";
-import { KineticShowcase } from "@/components/webdesign/kinetic/kinetic-showcase";
 import { OfficeOverlay } from "@/components/webdesign/office-overlay";
-import { TagworksDesktop } from "@/components/webdesign/os/desktop";
+import { DesktopApp } from "@/components/webdesign/sample";
 import { WebdesignStage } from "@/components/webdesign/stage";
 import { LOCALE_TAGS, text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -105,7 +101,7 @@ export default async function WebdesignPage({ params }: Props) {
       <main id="main">
         {desktop ? (
           <section className={styles.desktopWrap} aria-label={tx(...item.title)}>
-            {item.id === "0012" ? <KineticShowcase locale={locale} /> : item.id === "0011" ? <WalkGallery locale={locale} /> : item.id === "0010" ? <AdTower locale={locale} /> : item.id === "0009" ? <CollapsingPage locale={locale} /> : <TagworksDesktop locale={locale} />}
+            <DesktopApp id={item.id} locale={locale} />
           </section>
         ) : null}
         <section className={`${home.inner} ${styles.intro}`}>

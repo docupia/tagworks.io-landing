@@ -13,6 +13,8 @@ export function isCountedSitePath(pathname: string) {
   if (pathname === "/account" || pathname === "/account/") return false;
   // /hosting is the signed-in Hosting app (the public overview is /labs/hosting).
   if (pathname === "/hosting" || pathname === "/hosting/") return false;
+  // A Web Design Lab sample shown inside another page's frame (0013) is not a visit of its own.
+  if (/^\/webdesign\/[^/]+\/embed\/?$/.test(pathname)) return false;
   return !MEMBER_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
