@@ -10,6 +10,7 @@ All logo files live in `apps/web/public/brand/` and are served at `https://tagwo
 | `tagworks-mark-inverse.svg` | Mark on white, for blue or photo backgrounds |
 | `tagworks-mark-mono.svg` | One-color tag using `currentColor` |
 | `tagworks-wordmark.svg` / `tagworks-wordmark-dark.svg` | Wordmark only |
+| `og-image.png` | Link-preview picture (1200×630) for every page, see `lib/seo.ts` |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Web app manifest icons |
 
 `app/icon.svg`, `app/favicon.ico` (16/32/48) and `app/apple-icon.png` (180) are picked up by Next.js automatically.

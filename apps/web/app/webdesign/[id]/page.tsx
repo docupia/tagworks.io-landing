@@ -11,6 +11,8 @@ import Link from "next/link";
 import { getWebdesign, WEBDESIGNS, webdesignNeighbors } from "@/lib/webdesign";
 import home from "../../brand-home.module.css";
 import styles from "../webdesign.module.css";
+import { jsonLd } from "@/lib/blog";
+import { breadcrumbJsonLd, metaDescription, OG_IMAGES } from "@/lib/seo";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -27,12 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const url = `https://tagworks.io/webdesign/${item.id}`;
   const title = `${item.id} ${tx(...item.title)} | TagWorks`;
-  const description = tx(...item.summary);
+  const description = metaDescription(tx(...item.summary));
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", siteName: "TagWorks", url, title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url, title, description },
   };
 }
 
@@ -44,6 +46,14 @@ export default async function WebdesignPage({ params }: Props) {
   const { previous, next } = webdesignNeighbors(item.id);
   const made = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     .format(new Date(`${item.made}T00:00:00Z`));
+
+  const breadcrumb = (
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([
+      { name: "Labs", path: "/labs" },
+      { name: "Web design", path: "/webdesign" },
+      { name: `${item.id} ${item.title[0]}`, path: `/webdesign/${item.id}` },
+    ])) }} />
+  );
 
   // "overlay" experiments live on top of this page itself instead of on a stage (0005);
   // "canvas" ones are the page: a canvas fills the window and the text floats over it (0006).
@@ -92,6 +102,7 @@ export default async function WebdesignPage({ params }: Props) {
             ) : <span />}
           </nav>
         </main>
+        {breadcrumb}
       </div>
     );
   }
@@ -171,6 +182,7 @@ export default async function WebdesignPage({ params }: Props) {
           ) : <span />}
         </nav>
       </main>
+      {breadcrumb}
       {overlay ? <OfficeOverlay locale={locale} /> : null}
     </div>
   );

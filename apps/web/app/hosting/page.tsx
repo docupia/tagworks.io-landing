@@ -22,6 +22,7 @@ import { setPageLive, setPageSearchable } from "./dashboard/actions";
 import { getDatabase } from "@/lib/database";
 import { ApiKeysPanel, type KeyRow } from "./dashboard/api-keys/panel";
 import styles from "./dashboard/dashboard.module.css";
+import { OG_IMAGES } from "@/lib/seo";
 
 // TagWorks Hosting, the app (2026-12-10): same frame as /notes. The app bar has
 // "+ Upload HTML" where Notes has "+ New note", and a Settings gear for the public
@@ -31,10 +32,12 @@ import styles from "./dashboard/dashboard.module.css";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const brand = brandCopy[locale];
+  const title = `TagWorks Hosting — ${brand.title}`;
   return {
-    title: { absolute: `TagWorks Hosting — ${brand.title}` },
+    title: { absolute: title },
     description: brand.description,
     alternates: { canonical: "https://tagworks.io/hosting" },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: "https://tagworks.io/hosting", title, description: brand.description },
   };
 }
 

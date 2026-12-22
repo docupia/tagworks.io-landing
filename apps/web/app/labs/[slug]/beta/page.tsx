@@ -11,6 +11,7 @@ import { fill } from "@/lib/plans";
 import home from "../../../brand-home.module.css";
 import styles from "../../labs.module.css";
 import { applyForNotesBeta, withdrawFromNotesBeta } from "./actions";
+import { OG_IMAGES } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -36,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: `${title} | TagWorks` },
     description,
     alternates: { canonical: `https://tagworks.io${BETA_PATH}` },
-    openGraph: { type: "website", siteName: "TagWorks", url: `https://tagworks.io${BETA_PATH}`, title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: `https://tagworks.io${BETA_PATH}`, title, description },
   };
 }
 

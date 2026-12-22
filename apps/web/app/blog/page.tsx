@@ -15,6 +15,7 @@ import { SubscribeBox } from "@/components/site/subscribe-form";
 import { BlogCta } from "./blog-cta";
 import home from "../brand-home.module.css";
 import styles from "./blog.module.css";
+import { OG_IMAGES } from "@/lib/seo";
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     // Filtered lists combine tags, so their links form endless combinations for crawlers
     // (ClaudeBot sent ~470K such requests in 12h on 2026-12-13): neither index nor follow them.
     robots: filtered ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: { type: "website", siteName: "TagWorks", url: blogUrl(), title: BLOG_INDEX.title, description: BLOG_INDEX.description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: blogUrl(), title: BLOG_INDEX.title, description: BLOG_INDEX.description },
     twitter: { card: "summary_large_image", title: BLOG_INDEX.title, description: BLOG_INDEX.description },
   };
 }

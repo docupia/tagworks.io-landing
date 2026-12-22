@@ -6,6 +6,7 @@ import { text } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import home from "../brand-home.module.css";
 import styles from "./webdesign.module.css";
+import { OG_IMAGES } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "https://tagworks.io/webdesign" },
-    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/webdesign", title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: "https://tagworks.io/webdesign", title, description },
   };
 }
 

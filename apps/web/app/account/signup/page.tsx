@@ -13,7 +13,11 @@ import { billingChoiceLine } from "@/lib/billing-choice-copy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: text(locale, "Sign up", "회원가입") };
+  return {
+    title: text(locale, "Sign up", "회원가입"),
+    // ?next=, ?plan= and ?error= show the same form: one address for search engines.
+    alternates: { canonical: "https://tagworks.io/account/signup" },
+  };
 }
 
 type SearchParams = Promise<{ error?: string; next?: string; plan?: string; interval?: string }>;

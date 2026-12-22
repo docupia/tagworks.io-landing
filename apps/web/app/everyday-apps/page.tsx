@@ -8,6 +8,7 @@ import { getLocale } from "@/lib/i18n-server";
 import { everydayApps } from "@/lib/works";
 import home from "../brand-home.module.css";
 import labs from "../labs/labs.module.css";
+import { OG_IMAGES } from "@/lib/seo";
 
 // Everyday Apps (2026-12-16): the apps people can use today (Notes, Account Book, Health Routine),
 // each card opening the app itself. Same WORKS data as Labs, so a beta reads the same in both places.
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "https://tagworks.io/everyday-apps" },
-    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/everyday-apps", title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: "https://tagworks.io/everyday-apps", title, description },
   };
 }
 

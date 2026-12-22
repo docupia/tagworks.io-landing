@@ -16,6 +16,7 @@ import { SubscribeBox } from "@/components/site/subscribe-form";
 import { BlogCta, WorkCta } from "../blog-cta";
 import home from "../../brand-home.module.css";
 import styles from "../blog.module.css";
+import { OG_IMAGES } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: "article",
       siteName: "TagWorks",
+      images: OG_IMAGES,
       url,
       title: post.title,
       description: post.description,

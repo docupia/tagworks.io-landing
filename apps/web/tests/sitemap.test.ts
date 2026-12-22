@@ -25,7 +25,7 @@ test("every sitemap URL is a page of its own, listed once, with a date", () => {
     if (route === `${path.slice(1)}/page.tsx`) {
       assert.doesNotMatch(readFileSync(join(appDir, route), "utf8"), /^\s*robots:\s*\{\s*index:\s*false/m, `${path} is noindex`);
       // A page whose whole body is redirect(...) is not a page of its own.
-      assert.doesNotMatch(readFileSync(join(appDir, route), "utf8"), /export default (async )?function \w+\([^)]*\)\s*\{\s*redirect\(/, `${path} only redirects`);
+      assert.doesNotMatch(readFileSync(join(appDir, route), "utf8"), /export default (async )?function \w+\([^)]*\)\s*\{\s*(?:permanentR|r)edirect\(/, `${path} only redirects`);
     }
   }
 });

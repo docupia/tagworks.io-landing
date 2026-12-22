@@ -14,6 +14,8 @@ import { getLocale } from "@/lib/i18n-server";
 import { fill } from "@/lib/plans";
 import { everydayApps, projectsInOrder, sortWorks } from "@/lib/works";
 import styles from "./brand-home.module.css";
+import { jsonLd } from "@/lib/blog";
+import { OG_IMAGES, siteJsonLd } from "@/lib/seo";
 
 // TagWorks home (2026-12-19): search → Web Design Lab (newest three experiments) → projects as
 // compact cards, three to a row (what it is, how to start) → request a website (/consulting) →
@@ -35,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "https://tagworks.io/" },
-    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/", title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: "https://tagworks.io/", title, description },
   };
 }
 
@@ -212,6 +214,7 @@ export default async function BrandHomePage({ searchParams }: {
           </div>
         </nav>
       </main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }} />
     </div>
   );
 }

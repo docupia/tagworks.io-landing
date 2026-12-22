@@ -9,6 +9,7 @@ import { getLocale } from "@/lib/i18n-server";
 import { filterWorks, isWorkKind, LABS_STATUS_ORDER, sortWorks, WORK_KINDS, WORKS, type WorkStatus, workTags } from "@/lib/works";
 import home from "../brand-home.module.css";
 import styles from "./labs.module.css";
+import { OG_IMAGES } from "@/lib/seo";
 
 type SearchParams = Promise<{ kind?: string | string[]; tag?: string | string[] }>;
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     title: { absolute: title },
     description,
     alternates: { canonical: "https://tagworks.io/labs" },
-    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/labs", title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: "https://tagworks.io/labs", title, description },
     // Filtered views are the same list again.
     ...(params.kind || params.tag ? { robots: { index: false, follow: true } } : {}),
   };

@@ -5,11 +5,16 @@ import { text } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/current-user";
 import { GlobalHeader } from "@/components/site/global-header";
 import { SiteVisitBeacon } from "./components/site-visit-beacon";
+import { OG_IMAGES, SITE_ORIGIN } from "@/lib/seo";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return {
+    metadataBase: new URL(SITE_ORIGIN),
+    // Pages without their own openGraph take this one; Next fills in their title and description.
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES },
+    twitter: { card: "summary_large_image" },
     title: {
       default: text(locale, "TagWorks — latest writing and apps", "TagWorks — 최신 글과 앱"),
       template: "%s · TagWorks",

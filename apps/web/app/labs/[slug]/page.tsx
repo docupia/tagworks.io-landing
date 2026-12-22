@@ -16,6 +16,8 @@ import { WebdesignGallery } from "@/components/webdesign/gallery";
 import { WEBDESIGNS } from "@/lib/webdesign";
 import home from "../../brand-home.module.css";
 import styles from "../labs.module.css";
+import { jsonLd } from "@/lib/blog";
+import { breadcrumbJsonLd, OG_IMAGES } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", siteName: "TagWorks", url, title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url, title, description },
   };
 }
 
@@ -141,6 +143,7 @@ export default async function WorkPage({ params }: Props) {
           </>
         )}
       </main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ name: "Labs", path: "/labs" }, { name: work.name, path: `/labs/${work.slug}` }])) }} />
     </div>
   );
 }

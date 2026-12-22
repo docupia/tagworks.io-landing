@@ -10,6 +10,7 @@ import { fill } from "@/lib/plans";
 import { getPublicNote } from "@/lib/public-search";
 import notes from "@/app/notes/notes.module.css";
 import styles from "../public-note.module.css";
+import { OG_IMAGES, SITE_ORIGIN } from "@/lib/seo";
 
 // A note its writer made public in TagWorks Notes. Opens without logging in;
 // making the note private (or deleting it) closes this page at once.
@@ -20,13 +21,15 @@ type Props = { params: Promise<{ slug: string }> };
 const load = cache((slug: string) => getPublicNote(slug));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const note = await load((await params).slug).catch(() => null);
+  const { slug } = await params;
+  const note = await load(slug).catch(() => null);
   if (!note) return { title: "TagWorks Notes", robots: { index: false } };
   const title = noteTitle(note.body, 70) || "TagWorks Notes";
   return {
     title: `${title} · TagWorks Notes`,
     description: note.body.replace(/\s+/g, " ").slice(0, 160),
-    openGraph: { title, type: "article" },
+    alternates: { canonical: `${SITE_ORIGIN}/n/${slug}` },
+    openGraph: { title, type: "article", siteName: "TagWorks", images: OG_IMAGES },
   };
 }
 

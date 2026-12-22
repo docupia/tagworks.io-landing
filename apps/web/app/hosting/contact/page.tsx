@@ -12,7 +12,11 @@ import { submitCustomInquiry } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: text(locale, "Custom plan inquiry", "Custom 플랜 문의") };
+  return {
+    title: text(locale, "Custom plan inquiry", "Custom 플랜 문의"),
+    description: text(locale, "Tell us what you need and we'll set up a plan with the links and traffic you expect.", "필요한 링크 수와 예상 트래픽을 알려 주시면 맞춤 플랜을 설정해 드려요."),
+    alternates: { canonical: "https://tagworks.io/hosting/contact" },
+  };
 }
 
 type SearchParams = Promise<{ sent?: string; error?: string }>;

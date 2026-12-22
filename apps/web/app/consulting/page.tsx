@@ -19,6 +19,7 @@ import home from "../brand-home.module.css";
 import works from "../labs/labs.module.css";
 import styles from "./consulting.module.css";
 import { submitConsultingInquiry } from "./actions";
+import { OG_IMAGES } from "@/lib/seo";
 
 // "Request a Website" (2026-12-18, formerly Consulting). The address stays /consulting so old links keep working.
 // Hosting is where people publish HTML themselves; this page is for asking TagWorks to build a site.
@@ -37,8 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: `${title} | TagWorks` },
     description,
     alternates: { canonical: `https://tagworks.io${CONSULTING_PATH}` },
-    openGraph: { type: "website", siteName: "TagWorks", url: `https://tagworks.io${CONSULTING_PATH}`, title, description },
-    twitter: { card: "summary", title, description },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: `https://tagworks.io${CONSULTING_PATH}`, title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

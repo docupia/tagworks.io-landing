@@ -7,6 +7,7 @@ import { BambooApp } from "./bamboo-app";
 import { BAMBOO_COPY } from "./copy";
 import { drawSequence, loadPosts, todayCount } from "./data";
 import { BAMBOO_DAILY_LIMIT, BAMBOO_PAGE_SIZE } from "./rules";
+import { OG_IMAGES } from "@/lib/seo";
 
 // Bamboo Echo (project 3): an anonymous bamboo forest. Everything for the app
 // lives in this folder; the data is in supabase/migrations/202612140001_bamboo_echo.sql.
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: copy.metaTitle },
     description: copy.metaDescription,
     alternates: { canonical: "https://tagworks.io/bambooecho" },
-    openGraph: { type: "website", siteName: "TagWorks", url: "https://tagworks.io/bambooecho", title: "Bamboo Echo", description: copy.metaDescription },
+    openGraph: { type: "website", siteName: "TagWorks", images: OG_IMAGES, url: "https://tagworks.io/bambooecho", title: "Bamboo Echo", description: copy.metaDescription },
   };
 }
 

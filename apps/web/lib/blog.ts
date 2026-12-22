@@ -1,5 +1,6 @@
 import { BLOG_POSTS, postLang, type BlogPost } from "./blog-posts";
 import { relatedByTags } from "./blog-tags";
+import { OG_IMAGES, ORGANIZATION } from "./seo";
 
 export const SITE_URL = "https://tagworks.io";
 
@@ -37,7 +38,6 @@ export function blogIndexJsonLd() {
 }
 
 export function blogPostJsonLd(post: BlogPost) {
-  const organization = { "@type": "Organization", name: "TagWorks", url: SITE_URL };
   const items: unknown[] = [
     {
       "@context": "https://schema.org",
@@ -49,8 +49,9 @@ export function blogPostJsonLd(post: BlogPost) {
       inLanguage: postLang(post),
       keywords: post.tags.join(", "),
       mainEntityOfPage: blogUrl(post.slug),
-      author: organization,
-      publisher: organization,
+      image: OG_IMAGES[0].url,
+      author: ORGANIZATION,
+      publisher: ORGANIZATION,
     },
     {
       "@context": "https://schema.org",
