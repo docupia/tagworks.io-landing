@@ -149,6 +149,8 @@ export function TowerNav({ locale, still = false }: { locale: Locale; still?: bo
     for (const [key, el] of panelRefs.current) {
       const lit = navFacing(Number(key.split(":")[1]), state.yaw);
       el.style.setProperty("--shade", lit > 0 ? (0.62 * (1 - lit)).toFixed(3) : "0.62");
+      // Faces round the back can't be seen: drop them, GPU layer and all. Boards stay, for Tab.
+      if (!key.startsWith("a")) el.style.display = lit < -0.25 ? "none" : "";
     }
     const flight = navFlightAt(state.seconds, items.length);
     for (const [k, el] of boardRefs.current) {

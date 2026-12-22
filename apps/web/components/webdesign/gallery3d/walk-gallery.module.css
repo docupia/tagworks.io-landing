@@ -5,7 +5,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #2a2622;
+  /* Also the ceiling: whatever no wall or floor covers is plain ceiling white. */
+  background: linear-gradient(#fbf8f1, #ece6da 50%, #d8cfc0);
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   touch-action: pan-y;
@@ -104,7 +105,7 @@
 .cornerSign {
   font-size: 54px;
   border-radius: 18px;
-  box-shadow: 0 0 80px 20px rgba(255, 236, 190, 0.5), inset 0 -12px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 28px 6px rgba(255, 236, 190, 0.5), inset 0 -12px 0 rgba(0, 0, 0, 0.18);
 }
 
 /* A picture on the wall: frame, art, caption, and a plate to press. */
@@ -117,7 +118,8 @@
   outline: 4px solid #c9a46a;
   outline-offset: -14px;
   background: #fffdf7;
-  box-shadow: 0 0 90px 30px rgba(255, 236, 190, 0.55);
+  /* A small glow: a wide one makes every picture's GPU layer much bigger. */
+  box-shadow: 0 0 28px 6px rgba(255, 236, 190, 0.5);
   color: var(--ink);
   text-decoration: none;
   cursor: pointer;
@@ -290,6 +292,7 @@
 }
 
 .fade {
+  display: none;
   position: absolute;
   inset: 0;
   background: #f6f1e7;

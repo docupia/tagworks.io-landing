@@ -116,8 +116,10 @@ export function WalkGallery({ locale, still = false }: { locale: Locale; still?:
     const world = worldRef.current;
     if (world) world.style.transform = `translateZ(${perspRef.current}px) rotateX(${c.pitch}deg) rotateY(${c.yaw}deg) translate3d(${-c.x}px, 0px, ${-c.z}px)`;
     const side = sideAt(c);
+    // Out of view: display none, not just hidden, so the GPU layer goes too.
+    const half = Math.min(80, (Math.atan2((rootRef.current?.offsetWidth ?? 1440) / 2, perspRef.current) * 180) / Math.PI + 18);
     for (const { el, plane } of elRefs.current.values()) {
-      el.style.visibility = planeVisible(plane, c, c.yaw, side) ? "visible" : "hidden";
+      el.style.display = planeVisible(plane, c, c.yaw, side, half) ? "" : "none";
     }
     // Arrows lie on the floor a step ahead, pointing to the next stop and back to the last.
     const here = STOPS[stopRef.current];
@@ -160,13 +162,21 @@ export function WalkGallery({ locale, still = false }: { locale: Locale; still?:
       return;
     }
     // Further than one stop: a quick fade, like Street View's jump.
+    // The cover only exists while it's in use: even at opacity 0 it would hold a full-window layer.
     const fade = fadeRef.current;
-    if (fade) fade.style.opacity = "1";
+    if (fade) {
+      fade.style.display = "block";
+      void fade.offsetWidth;
+      fade.style.opacity = "1";
+    }
     window.setTimeout(() => {
       Object.assign(cam.current, to);
       dirty.current = true;
       finishMove(index);
-      if (fade) fade.style.opacity = "0";
+      if (fade) {
+        fade.style.opacity = "0";
+        window.setTimeout(() => { fade.style.display = "none"; }, 300);
+      }
     }, 260);
   }, [finishMove]);
 

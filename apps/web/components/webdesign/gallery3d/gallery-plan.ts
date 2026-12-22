@@ -100,20 +100,24 @@ function tiles(t0: number, t1: number, count: number) {
   return Array.from({ length: count }, (_, i) => [t0 + i * size, t0 + (i + 1) * size] as const);
 }
 
-/** Walls, floors and ceilings of the whole loop, cut into tiles. */
+/**
+ * Walls and floors of the whole loop, cut into short tiles. Every tile is a GPU layer, so
+ * short ones let more of what's out of view be dropped. There's no ceiling plane: a flat
+ * ceiling looks the same as the room's own background colour, and costs nothing.
+ */
 export function architecture(): Plane[] {
   const planes: Plane[] = [];
   for (let side = 0; side < 4; side += 1) {
     const l = left(side);
     const inward = { x: -l.x, z: -l.z };
-    // Each side owns its starting corner: floor and ceiling from −HALF to SIDE − HALF.
-    for (const [i, [t0, t1]] of tiles(-HALF, SIDE - HALF, 4).entries()) {
-      planes.push(level(`f${side}-${i}`, "floor", side, t0, t1), level(`c${side}-${i}`, "ceiling", side, t0, t1));
+    // Each side owns its starting corner: floor from −HALF to SIDE − HALF.
+    for (const [i, [t0, t1]] of tiles(-HALF, SIDE - HALF, 8).entries()) {
+      planes.push(level(`f${side}-${i}`, "floor", side, t0, t1));
     }
-    for (const [i, [t0, t1]] of tiles(HALF, SIDE - HALF, 3).entries()) {
+    for (const [i, [t0, t1]] of tiles(HALF, SIDE - HALF, 6).entries()) {
       planes.push(upright(`wi${side}-${i}`, "wall", side, (t0 + t1) / 2, HALF, (EYE + CEIL) / 2, t1 - t0, WALL_H, inward, { inner: true }));
     }
-    for (const [i, [t0, t1]] of tiles(-HALF, SIDE + HALF, 5).entries()) {
+    for (const [i, [t0, t1]] of tiles(-HALF, SIDE + HALF, 10).entries()) {
       planes.push(upright(`wo${side}-${i}`, "wall", side, (t0 + t1) / 2, -HALF, (EYE + CEIL) / 2, t1 - t0, WALL_H, l, { inner: false }));
     }
   }
@@ -203,9 +207,31 @@ export function sideAt(p: Vec) {
   return 0;
 }
 
-/** Whether a plane could be seen from here looking along yaw: not on the far side of the core, not behind. */
-export function planeVisible(plane: Plane, eye: Vec, yaw: number, side: number) {
+/**
+ * Whether a plane could be seen from here looking along yaw. Out: the far side of the
+ * core, anything wholly behind, and anything wholly outside the view to the left or
+ * right (`half`: half the view's width in degrees, with some margin). Every plane left in
+ * is a GPU layer, so this is what keeps the gallery's memory down (it shares it with any
+ * page that frames it, like 0013).
+ */
+export function planeVisible(plane: Plane, eye: Vec, yaw: number, side: number, half = 62) {
   if ((plane.side - side + 4) % 4 === 2) return false;
   const look = lookVector(yaw);
-  return plane.corners.some((corner) => (corner.x - eye.x) * look.x + (corner.z - eye.z) * look.z > 10);
+  const right = { x: -look.z, z: look.x };
+  let ahead = false;
+  let low = Infinity;
+  let high = -Infinity;
+  for (const corner of plane.corners) {
+    const dx = corner.x - eye.x;
+    const dz = corner.z - eye.z;
+    const forward = dx * look.x + dz * look.z;
+    if (forward > 10) ahead = true;
+    const angle = (Math.atan2(dx * right.x + dz * right.z, forward) * 180) / Math.PI;
+    low = Math.min(low, angle);
+    high = Math.max(high, angle);
+  }
+  if (!ahead) return false;
+  // Corners all round you (the floor you stand on): in view.
+  if (high - low > 180) return true;
+  return high > -half && low < half;
 }
