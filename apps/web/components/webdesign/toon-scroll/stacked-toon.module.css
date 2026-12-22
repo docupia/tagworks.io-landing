@@ -1,0 +1,329 @@
+/* 0014 — a webtoon whose cuts pile up as you scroll. */
+.root {
+  --ink: #1b1b1f;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #2b2622;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  outline: none;
+}
+
+.root:focus-visible {
+  box-shadow: inset 0 0 0 4px #ffd23f;
+}
+
+.track {
+  position: relative;
+}
+
+/* The stage stays put while the track scrolls under it. */
+.stage {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 236, 190, 0.16), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 6px),
+    #2b2622;
+}
+
+.title,
+.end {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: min(640px, 88%);
+  color: #fdf3dc;
+  text-align: center;
+}
+
+.title {
+  transform: translate(-50%, -50%);
+}
+
+/* Hidden until the script places them, so nothing flashes stacked in the middle. */
+.cut,
+.end {
+  visibility: hidden;
+}
+
+.end {
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  padding: 36px 28px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: #fdf3dc;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+}
+
+.kicker {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: #ffd23f;
+  color: var(--ink);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.title h2 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 64px);
+  font-weight: 900;
+  line-height: 1.1;
+  word-break: keep-all;
+  text-shadow: 4px 4px 0 var(--ink);
+}
+
+.tagline {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 700;
+  color: #e9dcc4;
+  word-break: keep-all;
+}
+
+.scroll {
+  margin: 34px 0 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffd23f;
+  animation: nudge 1.4s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.endMark {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 900;
+}
+
+.endCredit {
+  margin: 8px 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #4b4b55;
+}
+
+.end button {
+  padding: 10px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #ffd23f;
+  box-shadow: 4px 4px 0 var(--ink);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.end button:focus-visible {
+  outline: 4px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* A cut: the drawing, its caption and its speech, all moving together. */
+.cut {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  border: 5px solid var(--ink);
+  border-radius: 6px;
+  background: #fdfaf0;
+  box-shadow: 12px 14px 0 rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* Cuts further down the pile darken. */
+.cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #120e0b;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  position: absolute;
+  left: -14px;
+  bottom: 18px;
+  max-width: 78%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  background: #fff6c2;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-size: clamp(14px, 1.6vw, 17px);
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.year {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #8a5a2b;
+  font-variant-numeric: tabular-nums;
+}
+
+.speech {
+  position: absolute;
+  max-width: 46%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  font-size: clamp(14px, 1.7vw, 18px);
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.speech::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+
+.tail-down::after {
+  left: 26px;
+  bottom: -10px;
+  transform: rotate(45deg);
+}
+
+.tail-left::after {
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%) rotate(135deg);
+}
+
+.tail-right::after {
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.man {
+  background: #e3efff;
+}
+
+/* The voice down the phone line comes out of the radio. */
+.radio {
+  border-style: dashed;
+  border-radius: 6px;
+  background: #fff6c2;
+}
+
+.credit {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* How far along, and the year of the cut on top. */
+.meter {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  z-index: 50;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.meterYear {
+  min-height: 1.2em;
+  color: #ffd23f;
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  writing-mode: vertical-rl;
+}
+
+.meterTrack {
+  position: relative;
+  width: 6px;
+  height: 180px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.meterBar {
+  position: absolute;
+  inset: 0;
+  background: #ffd23f;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.still .scroll {
+  animation: none;
+}
+
+@media (max-width: 640px) {
+  .caption {
+    left: -6px;
+    max-width: 88%;
+  }
+
+  .speech {
+    max-width: 58%;
+    padding: 8px 10px;
+  }
+
+  .meter {
+    right: 6px;
+  }
+
+  .meterTrack {
+    height: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll {
+    animation: none;
+  }
+}

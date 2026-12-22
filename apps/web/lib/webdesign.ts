@@ -348,7 +348,7 @@ export const WEBDESIGNS: Webdesign[] = [
       {
         heading: ["A menu you can turn", "돌리는 메뉴"],
         paragraphs: [
-          ["The tower has eight sides and six floors, with two boards a floor, newest at the top, each floor turned three sides on from the one above so the boards wind round it. Clicking a board shows that experiment in the frame and swings the tower so its board faces you, lit up. The address keeps the choice (#0007), so a link opens on the same experiment.", "빌딩은 8면 6층이고 층마다 광고판이 2개, 최신 실험이 맨 위예요. 층마다 세 면씩 돌려 붙여서 광고판이 빌딩을 휘감듯 올라가요. 광고판을 누르면 그 실험이 오른쪽에 열리고, 빌딩이 돌아 그 광고판이 불 켜진 채 정면에 와요. 주소에 선택이 남아서(#0007) 링크로 열어도 같은 실험이 보여요."],
+          ["The tower has eight sides and seven floors, with two boards a floor, newest at the top, each floor turned three sides on from the one above so the boards wind round it. Clicking a board shows that experiment in the frame and swings the tower so its board faces you, lit up. The address keeps the choice (#0007), so a link opens on the same experiment.", "빌딩은 8면 7층이고 층마다 광고판이 2개, 최신 실험이 맨 위예요. 층마다 세 면씩 돌려 붙여서 광고판이 빌딩을 휘감듯 올라가요. 광고판을 누르면 그 실험이 오른쪽에 열리고, 빌딩이 돌아 그 광고판이 불 켜진 채 정면에 와요. 주소에 선택이 남아서(#0007) 링크로 열어도 같은 실험이 보여요."],
           ["Each experiment now has a bare version of itself at /webdesign/0007/embed: the stage, overlay, canvas or app alone, with no header and no text. Those pages can be framed by this site and by no other, and they're not counted as visits.", "실험마다 /webdesign/0007/embed 같은 '샘플만' 주소가 생겼어요. 머리글도 설명도 없이 스테이지, 오버레이, 캔버스, 앱만 보여요. 이 페이지는 이 사이트 안에서만 iframe에 넣을 수 있고, 방문 수에는 세지 않아요."],
         ],
       },
@@ -357,6 +357,32 @@ export const WEBDESIGNS: Webdesign[] = [
       ["Drag the tower left and right to turn it; up and down tilts it a little.", "빌딩을 좌우로 끌면 돌고, 위아래로 끌면 조금 기울어요."],
       ["Click a board to show that experiment on the right. Cmd/Ctrl-click opens its full page instead.", "광고판을 누르면 그 실험이 오른쪽에 열려요. Cmd/Ctrl을 누른 채 누르면 전체 페이지가 열려요."],
       ["The ↑ ↓ buttons above the frame (or the arrow keys, on the tower) go to the previous or next experiment; \"Open full page\" opens it in a new tab.", "화면 위의 ↑ ↓ 버튼(빌딩에서는 방향키)으로 이전·다음 실험으로 가고, \"전체 페이지로\"는 새 탭으로 열어요."],
+    ],
+  },
+  {
+    id: "0014",
+    title: ["A webtoon that piles up", "쌓이는 웹툰"],
+    summary: [
+      "Scroll, and the cuts of a webtoon don't slide past: each one rises and lands on top of the pile, and the ones beneath fade, so your eye stays on the last two or three. The story is an original one, drawn for this page: two friends from a rainy alley, from eight years old to forty-eight.",
+      "스크롤하면 웹툰 컷이 지나가는 게 아니라, 한 컷씩 올라와 위에 쌓이고 아래 컷은 흐려져요. 그래서 눈은 늘 최근 두세 컷에 머물러요. 이야기와 그림은 이 페이지를 위해 새로 만든 오리지널이에요. 비 오는 골목의 두 친구가 여덟 살부터 마흔여덟 살까지 자라는 이야기예요.",
+    ],
+    made: "2026-12-22",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["A pile, not a strip", "띠가 아니라 더미"],
+        paragraphs: [
+          ["A webtoon is usually a long strip that slides up past you. Here the stage stands still and the scroll only drives time: each cut rises from below, turns a little as it lands, and settles on the cut before. Each landing pushes the older ones up, smaller and darker, until the fourth one back has gone, so the last two or three are what you read.", "웹툰은 보통 긴 띠가 위로 지나가요. 여기서는 무대가 가만히 있고 스크롤은 시간만 움직여요. 컷이 아래에서 올라와 살짝 돌며 내려앉고, 앞 컷 위에 쌓여요. 새 컷이 올 때마다 이전 컷은 위로 밀리며 작고 어두워지다가 네 번째 뒤에는 사라져요. 그래서 읽게 되는 건 늘 최근 두세 컷이에요."],
+          ["\"The Light at the End of the Alley\" was written and drawn for this page, in SVG: sixteen cuts across forty years, small moments that pile up slowly and pay off all at once. A cut can also take a picture instead of its drawing, with a credit line under it, for images the site has the rights to use.", "「골목 끝의 불빛」은 이 페이지를 위해 쓰고 SVG로 그렸어요. 40년에 걸친 열여섯 컷으로, 작은 장면이 천천히 쌓이다가 한 번에 터지는 이야기예요. 사이트에 사용 권한이 있는 이미지라면 컷마다 그림 대신 사진을 넣고 아래에 출처를 표시할 수도 있어요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Scroll (or swipe, or press Space and the arrow keys) to bring in the next cut; scroll back up to take it away.", "스크롤(밀기, 스페이스, 방향키)하면 다음 컷이 올라오고, 위로 되돌리면 컷이 다시 내려가요."],
+      ["The bar on the right shows how far along you are, with the year of the cut on top.", "오른쪽 막대에 읽은 만큼과 맨 위 컷의 연도가 나와요."],
     ],
   },
 ];

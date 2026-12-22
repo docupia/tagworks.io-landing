@@ -8,6 +8,7 @@ import { KineticShowcase } from "./kinetic/kinetic-showcase";
 import { OfficeOverlay } from "./office-overlay";
 import { TagworksDesktop } from "./os/desktop";
 import { WebdesignStage } from "./stage";
+import { StackedToon } from "./toon-scroll/stacked-toon";
 import { AdTower } from "./tower/ad-tower";
 import { TowerNav } from "./tower/tower-nav";
 
@@ -19,6 +20,7 @@ export function DesktopApp({ id, locale }: { id: string; locale: Locale }) {
     case "0011": return <WalkGallery locale={locale} />;
     case "0012": return <KineticShowcase locale={locale} />;
     case "0013": return <TowerNav locale={locale} />;
+    case "0014": return <StackedToon locale={locale} />;
     default: return <TagworksDesktop locale={locale} />;
   }
 }

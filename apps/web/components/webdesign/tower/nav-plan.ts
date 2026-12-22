@@ -1,6 +1,6 @@
 /**
  * 0013 — the billboard tower as a side menu. The 0010 tower made tall and thin: eight
- * sides, six floors, two boards a floor, one for each Web Design Lab experiment, newest at
+ * sides, seven floors, two boards a floor, one for each Web Design Lab experiment, newest at
  * the top. Pure geometry and timing for the page and the tests (degrees, tower pixels).
  */
 export const NAV_SIDES = 8;
@@ -9,7 +9,7 @@ export const NAV_PANEL_H = 196;
 export const NAV_BAND_H = 18;
 export const NAV_CROWN_H = 96;
 export const NAV_BASE_H = 64;
-export const NAV_RINGS = 6;
+export const NAV_RINGS = 7;
 export const NAV_RADIUS = NAV_PANEL_W / (2 * Math.tan(Math.PI / NAV_SIDES));
 export const NAV_STEP = 360 / NAV_SIDES;
 export const NAV_SLOTS = NAV_RINGS * 2;

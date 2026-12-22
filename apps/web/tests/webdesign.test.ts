@@ -540,3 +540,26 @@ test("0013 samples can be framed by this site only, and aren't counted as visits
   assert.match(rule, /frame-ancestors 'self'/);
   assert.equal(getWebdesign("0013")?.layout, "desktop");
 });
+
+// 0014 — a webtoon that piles up
+import { cutState, fadeFor } from "../components/webdesign/toon-scroll/stack-plan";
+
+test("0014: the newest cut is sharp, older ones fade, the fourth back is gone", () => {
+  assert.equal(fadeFor(0), 1);
+  assert.equal(fadeFor(1), 1);
+  assert.ok(fadeFor(2) < 1 && fadeFor(2) > fadeFor(3));
+  assert.equal(fadeFor(4), 0);
+  const top = cutState(5, 6, 560, 600);
+  assert.ok(top.visible && top.opacity === 1 && top.dim === 0);
+  assert.equal(cutState(1, 6, 560, 600).visible, false);
+  assert.equal(cutState(9, 6, 560, 600).visible, false);
+  assert.deepEqual(cutState(3, 4.5, 560, 600), cutState(3, 4.5, 560, 600));
+});
+
+test("0014: 10 to 20 cuts, each with years in order", () => {
+  // The cuts hold JSX, so read their years from the source instead of importing them.
+  const src = readFileSync(join(process.cwd(), "components/webdesign/toon-scroll/scenes.tsx"), "utf8");
+  const years = [...src.matchAll(/^\s+year: (\d{4}),/gm)].map((m) => Number(m[1]));
+  assert.ok(years.length >= 10 && years.length <= 20, `${years.length} cuts`);
+  for (let i = 1; i < years.length; i++) assert.ok(years[i] >= years[i - 1]);
+});
