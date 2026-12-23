@@ -727,6 +727,58 @@ export const ALL_BLOG_POSTS: BlogPost[] = [
 <p>✍️ <strong>(직접 채우기)</strong> 베타 테스터 모집 안내나, 써 보고 의견을 보내 달라는 한마디(연락처: info@tagworks.io).</p>
 <p><a href="/notes">TagWorks Notes 써 보기 →</a></p>`,
   },
+  {
+    // Work Alone beta launch (2026-12-23): Web Design Lab 0004 as an everyday app, no account.
+    slug: "work-alone-beta",
+    kind: "story",
+    lang: "en",
+    work: "workalone",
+    tag: "TagWorks Work Alone",
+    tags: ["TagWorks Work Alone", "만들기", "Product update", "To-do app"],
+    short: "Work Alone: a to-do list you work off, not one you file",
+    card: "A new beta in Everyday Apps. Hand a task in at the window, put it up on the whiteboard, rub it clean and throw the paper in the bin. No account needed.",
+    title: "Work Alone: a to-do list for the desk in front of you (beta)",
+    description: "Work Alone is a new TagWorks beta: a to-do list as an office mini-game. Pile up tasks, focus on one on the whiteboard, rub it clean and bin it. No account needed.",
+    h1: "Work Alone: a to-do list for the desk in front of you",
+    lead: "It's Christmas season, so the name is a nod to Home Alone. Kevin gets the house to himself; you get an office to yourself, a pile of papers on the desk, and one big whiteboard that says what to do right now.",
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    readMinutes: 3,
+    faq: [],
+    body: `<p><a href="/workalone">Work Alone</a> is the newest app in <a href="/everyday-apps">Everyday Apps</a>, out today as a beta. It started as <a href="/webdesign/0004">Web Design Lab experiment 0004</a>, a to-do list drawn as a little cartoon office. It turned out to be a to-do list worth using every day, so it now has a home of its own.</p>
+
+<h2>Not a database of tasks</h2>
+<p>Most to-do apps want to become a filing system. Projects, due dates, priorities, labels, recurring rules. That's useful when you're planning a quarter. It's less useful at 2 pm, when you just need to get the next thing done.</p>
+<p>Work Alone doesn't try to organise anything. There are no categories, no dates and no history to search. It only shows two things:</p>
+<ul>
+<li><strong>The pile on your desk</strong>: everything you've handed in and haven't finished.</li>
+<li><strong>The whiteboard</strong>: the one task you picked, written large, so it's the only thing in front of you.</li>
+</ul>
+<p>That's the whole idea. The list tells you what's waiting. The board tells you what you're doing.</p>
+
+<h2>Hand it in, whatever it is</h2>
+<p>Type a task at the reception window on the left and press Enter. A courier carries the paper over and drops it on your desk. A daily routine, something that came up in a meeting, an errand on the way home: it doesn't matter what kind of task it is. It goes on the pile, and the pile grows as you add more.</p>
+<p>Getting things out of your head and onto the desk is the first relief. You don't have to decide yet when or how. You just have to hand it in.</p>
+
+<h2>One task on the board</h2>
+<p>Click a paper on the desk and the task goes up on the whiteboard behind you. Now there's one thing to do. The rest of the pile is still there, but it isn't asking for attention.</p>
+<p>When the task is done, rub the board clean. Longer tasks take a few more rubs. It's a small physical action, and that's on purpose: finishing should feel like something happened, not like ticking a box.</p>
+
+<h2>Then throw it in the bin</h2>
+<p>A finished paper goes back on the desk, marked done. Drag it into the bin by the window. The counter on the wall goes up, the pile gets shorter, and you get the small, slightly silly satisfaction of a good throw.</p>
+<p>That loop of handing in, working on, wiping clean and binning is where the satisfaction comes from. Crossing out a line is fine. Throwing the paper away is better.</p>
+
+<h2>No account, just this device</h2>
+<ul>
+<li>No sign-up and no login. Open <a href="/workalone">/workalone</a> and start typing.</li>
+<li>Your desk is saved in this browser on this device. If you clear the site's data, the desk is cleared too.</li>
+<li>On a phone, the reception window moves above the office so it stays easy to type in.</li>
+<li>The weather outside the office window follows your city, and the clock on the wall shows your time.</li>
+</ul>
+<p>Because it's a beta, there's no backup file or sync between devices yet. If you use it every day and want either, tell me at <a href="mailto:info@tagworks.io">info@tagworks.io</a>. That's exactly the kind of feedback that decides what comes next.</p>
+
+<p><a href="/workalone">Open Work Alone →</a> · <a href="/labs/workalone">About Work Alone</a></p>`,
+  },
 ];
 
 /** Published posts: what lists, the sitemap and related links show. */
