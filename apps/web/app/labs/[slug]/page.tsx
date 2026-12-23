@@ -100,7 +100,7 @@ export default async function WorkPage({ params }: Props) {
         {work.slug === "webdesign" ? (
           <section className={`${home.inner} ${home.section}`} aria-labelledby="experiments-title">
             <h2 id="experiments-title">{tx("Experiments", "실험")} <span className={styles.count}>{WEBDESIGNS.length}</span></h2>
-            <WebdesignGallery locale={locale} headingLevel={3} />
+            <WebdesignGallery locale={locale} headingLevel={3} kinetic />
           </section>
         ) : null}
 

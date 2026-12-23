@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { text, type Locale } from "@/lib/i18n";
-import { webdesignsNewestFirst, type Webdesign } from "@/lib/webdesign";
+import { getWebdesign, type Webdesign } from "@/lib/webdesign";
 import { drawHero } from "../toon/draw";
 import type { Hero } from "../toon/physics";
 import {
   NAV_BAND_H, NAV_BASE_H, NAV_BASE_Y, NAV_BOTTOM, NAV_CROWN_H, NAV_HEIGHT, NAV_PANEL_H, NAV_PANEL_W, NAV_RADIUS, NAV_RINGS,
-  NAV_SIDES, NAV_SLOTS, NAV_TOP, navAngle, navBandY, navFacing, navFlightAt, navRingY, navSlot, navYawToFace,
+  NAV_BOARDS, NAV_SIDES, NAV_TOP, navAngle, navBandY, navFacing, navFlightAt, navRingY, navYawToFace,
 } from "./nav-plan";
 import { litWindows } from "./tower-plan";
 import styles from "./tower-nav.module.css";
@@ -40,7 +40,9 @@ const embedUrl = (id: string) => `/webdesign/${id}/embed`;
 
 export function TowerNav({ locale, still = false }: { locale: Locale; still?: boolean }) {
   const tx = useCallback((english: string, korean: string) => text(locale, english, korean), [locale]);
-  const items = useMemo(() => webdesignsNewestFirst().filter((item) => item.id !== SELF).slice(0, NAV_SLOTS), []);
+  // The hand-picked boards (NAV_BOARDS), each in its own window.
+  const boards = useMemo(() => NAV_BOARDS.filter((board) => board.id !== SELF && getWebdesign(board.id)), []);
+  const items = useMemo(() => boards.map((board) => getWebdesign(board.id)!), [boards]);
   const kindLabel = (item: Webdesign) =>
     item.layout === "desktop" ? tx("Full page", "전체 화면") : item.interactive ? tx("Interactive", "인터랙티브") : tx("Motion", "모션");
   const labels = {
@@ -70,7 +72,7 @@ export function TowerNav({ locale, still = false }: { locale: Locale; still?: bo
 
   const turnTo = useCallback((k: number) => {
     const state = view.current;
-    state.target = navYawToFace(navSlot(k).side, state.yaw);
+    state.target = navYawToFace(boards[k].side, state.yaw);
     state.spin = 0;
     state.idle = 0;
   }, []);
@@ -96,10 +98,10 @@ export function TowerNav({ locale, still = false }: { locale: Locale; still?: bo
           if (current !== k) setLoading(true);
           return k;
         });
-        if (first) view.current.yaw = navYawToFace(navSlot(k).side, view.current.yaw);
+        if (first) view.current.yaw = navYawToFace(boards[k].side, view.current.yaw);
         else turnTo(k);
       } else if (first) {
-        view.current.yaw = navYawToFace(navSlot(0).side, 0) + 18;
+        view.current.yaw = navYawToFace(boards[0].side, 0) + 18;
       }
     };
     fromHash(true);
@@ -152,7 +154,7 @@ export function TowerNav({ locale, still = false }: { locale: Locale; still?: bo
       // Faces round the back can't be seen: drop them, GPU layer and all. Boards stay, for Tab.
       if (!key.startsWith("a")) el.style.display = lit < -0.25 ? "none" : "";
     }
-    const flight = navFlightAt(state.seconds, items.length);
+    const flight = navFlightAt(state.seconds, boards);
     for (const [k, el] of boardRefs.current) {
       if (k === flight.touching && flight.tap < 0.7) el.dataset.touched = "true";
       else delete el.dataset.touched;
@@ -171,7 +173,7 @@ export function TowerNav({ locale, still = false }: { locale: Locale; still?: bo
         drawHero(ctx, h, Math.round(state.seconds * 60), { noShadow: true });
       }
     }
-  }, [items.length]);
+  }, [boards]);
 
   useEffect(() => {
     paint();
@@ -276,7 +278,7 @@ export function TowerNav({ locale, still = false }: { locale: Locale; still?: bo
         className={`${styles.face} ${styles.base}`} style={placed(angle, NAV_BASE_Y, NAV_PANEL_W, NAV_BASE_H)} aria-hidden="true" />,
     );
   }
-  const boardAt = new Map(items.map((item, k) => [`${navSlot(k).ring}:${navSlot(k).side}`, k]));
+  const boardAt = new Map(boards.map((board, k) => [`${board.ring}:${board.side}`, k]));
   for (let ring = 0; ring < NAV_RINGS; ring += 1) {
     for (let side = 0; side < NAV_SIDES; side += 1) {
       const angle = navAngle(side);

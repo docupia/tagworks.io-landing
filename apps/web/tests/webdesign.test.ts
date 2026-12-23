@@ -509,25 +509,29 @@ test("0012 a title splits into the same words and letters every time", () => {
 });
 
 // 0013 — the billboard tower menu, and the bare samples it frames
-import { NAV_SIDES, NAV_SLOTS, navFlightAt, navSlot, NAV_RINGS } from "../components/webdesign/tower/nav-plan";
+import { NAV_BOARDS, NAV_RINGS, NAV_SIDES, navFlightAt } from "../components/webdesign/tower/nav-plan";
 
-test("0013 every experiment but this one gets its own board, two a floor on opposite sides", () => {
-  const others = WEBDESIGNS.filter((item) => item.id !== "0013");
-  assert.ok(others.length <= NAV_SLOTS, "room on the tower for every experiment");
+test("0013 the tower keeps seven floors and hand-picked boards, each in its own window", () => {
+  // The height is fixed (2026-12-23): new experiments go into free windows, only when asked.
+  assert.equal(NAV_RINGS, 7);
   const spots = new Set<string>();
-  for (let k = 0; k < NAV_SLOTS; k += 1) {
-    const { ring, side } = navSlot(k);
-    assert.ok(ring < NAV_RINGS && side < NAV_SIDES);
-    spots.add(`${ring}:${side}`);
-    if (k % 2 === 1) assert.equal((side - navSlot(k - 1).side + NAV_SIDES) % NAV_SIDES, NAV_SIDES / 2);
+  const ids = new Set<string>();
+  for (const board of NAV_BOARDS) {
+    assert.ok(getWebdesign(board.id), `${board.id} is an experiment`);
+    assert.notEqual(board.id, "0013");
+    assert.ok(Number.isInteger(board.ring) && board.ring >= 0 && board.ring < NAV_RINGS);
+    assert.ok(Number.isInteger(board.side) && board.side >= 0 && board.side < NAV_SIDES);
+    spots.add(`${board.ring}:${board.side}`);
+    ids.add(board.id);
   }
-  assert.equal(spots.size, NAV_SLOTS);
+  assert.equal(spots.size, NAV_BOARDS.length, "one board per window");
+  assert.equal(ids.size, NAV_BOARDS.length, "one board per experiment");
   const touched = new Set<number>();
-  for (let s = 0; s < 60; s += 0.05) {
-    const flight = navFlightAt(s, others.length);
+  for (let s = 0; s < 80; s += 0.05) {
+    const flight = navFlightAt(s, NAV_BOARDS);
     if (flight.touching !== null) touched.add(flight.touching);
   }
-  assert.equal(touched.size, others.length);
+  assert.equal(touched.size, NAV_BOARDS.length);
 });
 
 test("0013 samples can be framed by this site only, and aren't counted as visits", () => {
