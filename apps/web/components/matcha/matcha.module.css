@@ -11,6 +11,16 @@
   font-family: "Helvetica Neue", Arial, sans-serif;
 }
 
+/* In the lab's frame (and the gallery still): fill the frame, not the window. */
+.framed {
+  position: absolute;
+  z-index: auto;
+}
+
+.framed .hero {
+  min-height: calc(100% - 50px);
+}
+
 .bar {
   position: sticky;
   top: 0;

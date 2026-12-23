@@ -385,6 +385,34 @@ export const WEBDESIGNS: Webdesign[] = [
       ["The bar on the right shows how far along you are, with the year of the cut on top.", "오른쪽 막대에 읽은 만큼과 맨 위 컷의 연도가 나와요."],
     ],
   },
+  {
+    id: "0015",
+    title: ["TagWorks Matcha: whisk your own bowl", "TagWorks Matcha: 직접 젓는 말차"],
+    summary: [
+      "A made-up matcha brand: the name fills with tea, then you whisk a live, simulated bowl. Quick W strokes raise fine foam; circles only swirl it.",
+      "가상 말차 브랜드. 이름에 말차가 차오르고, 실시간으로 시뮬레이션되는 말차를 직접 저어요. W자로 빠르게 저으면 고운 거품이 일고, 원을 그리면 소용돌이만 생겨요.",
+    ],
+    made: "2026-12-23",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["Tea that really flows", "진짜로 흐르는 말차"],
+        paragraphs: [
+          ["The bowl isn't a video. The tea is a small fluid simulation (stable fluids, on a 96×96 grid) that runs as you watch: the whisk pushes the flow, and the flow carries the dark clumps of powder and the foam with it. Each frame the tea is painted with light from the top left, a window reflected in the wet surface, and tiny bubbles once the foam comes up.", "다완 속 말차는 영상이 아니에요. 96×96 격자의 작은 유체 시뮬레이션(stable fluids)이 보는 동안 계속 돌아가요. 차선이 물살을 밀고, 물살이 진한 가루 덩어리와 거품을 함께 실어 날라요. 매 프레임 왼쪽 위에서 오는 빛, 젖은 표면에 비친 창문, 거품이 올라오면 생기는 작은 기포까지 함께 그려요."],
+          ["Whisking is scored the way tea is really made. Usucha is whisked from the wrist in quick M or W strokes, so a stroke that turns back sharply counts for more than one that goes round: a brisk W finishes the bowl in seconds with fine foam, while circles take much longer and leave mostly swirl.", "젓는 점수도 실제 다도처럼 매겨요. 우스차는 손목으로 M자나 W자를 빠르게 그리며 저어요. 그래서 날카롭게 꺾어 돌아오는 동작이 빙빙 도는 동작보다 더 쳐줘요. W자로 빠르게 저으면 몇 초 만에 고운 거품으로 완성되고, 원을 그리면 훨씬 오래 걸리고 소용돌이만 남아요."],
+          ["First, the name: big letters fill with matcha, with a pale line of foam riding the swaying surface, and the tea sloshes where the cursor passes. TagWorks Matcha is a made-up brand for this page.", "첫 화면은 이름이에요. 큰 글자에 말차가 차오르고, 출렁이는 표면에 연한 거품 줄이 얹히고, 커서가 지나가는 곳에서 말차가 출렁여요. TagWorks Matcha는 이 페이지를 위해 만든 가상 브랜드예요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Press on the bowl and drag to whisk; on a phone, use a finger. Quick side-to-side strokes make the best foam.", "다완을 누른 채 끌어서 저어요. 폰에서는 손가락으로요. 좌우로 빠르게 저으면 거품이 가장 잘 나요."],
+      ["No mouse? Press Whisk with a tap: each press whisks for a second.", "마우스가 없으면 눌러서 젓기 버튼을 누르세요. 한 번 누를 때마다 1초씩 저어요."],
+      ["When the bowl is done, Whisk another bowl pours a fresh one.", "완성되면 한 잔 더 젓기로 새로 따를 수 있어요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

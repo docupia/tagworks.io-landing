@@ -11,7 +11,13 @@ import styles from "./matcha.module.css";
  * TagWorks Matcha: a made-up tea brand for a Web Design Lab page.
  * First the name fills with matcha; then you whisk your own bowl.
  */
-export function MatchaApp({ locale }: { locale: Locale }) {
+export function MatchaApp({ locale, framed = false, still = false }: {
+  locale: Locale;
+  /** Inside the Web Design Lab (0015): fills its frame instead of the whole window, no home link. */
+  framed?: boolean;
+  /** The gallery still: the full name, nothing moving. */
+  still?: boolean;
+}) {
   const tx = useCallback((english: string, korean: string) => text(locale, english, korean), [locale]);
   const [reduced, setReduced] = useState(false);
   const [report, setReport] = useState<BowlReport>({ progress: 0, foam: 0, done: false, grade: "rough" });
@@ -52,17 +58,17 @@ export function MatchaApp({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${framed || still ? styles.framed : ""}`}>
       <header className={styles.bar}>
         <span className={styles.brand}>TagWorks Matcha</span>
-        <Link prefetch={false} href="/" className={styles.back}>{tx("TagWorks home", "TagWorks 홈")}</Link>
+        {framed || still ? <span className={styles.back}>{tx("A made-up brand", "가상 브랜드")}</span> : <Link prefetch={false} href="/" className={styles.back}>{tx("TagWorks home", "TagWorks 홈")}</Link>}
       </header>
 
       <section className={styles.hero} aria-labelledby="matcha-title">
         <h1 id="matcha-title" className={styles.srOnly}>TagWorks Matcha</h1>
         <p className={styles.kicker}>{tx("Stone-ground matcha · whisked to order", "맷돌로 간 말차 · 주문하면 바로 저어서")}</p>
         <div className={styles.titleBox}>
-          <MatchaTitle lines={lines} reduced={reduced} label={tx("The words TagWorks Matcha filling up with green tea", "초록 말차가 차오르는 TagWorks Matcha 글자")} />
+          <MatchaTitle lines={lines} reduced={reduced} still={still} label={tx("The words TagWorks Matcha filling up with green tea", "초록 말차가 차오르는 TagWorks Matcha 글자")} />
         </div>
         <button type="button" className={styles.cta} onClick={() => bowlRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" })}>
           {tx("Whisk your own bowl ↓", "직접 한 잔 저어 보기 ↓")}
@@ -108,6 +114,7 @@ export function MatchaApp({ locale }: { locale: Locale }) {
             pour={pour}
             burst={burst}
             reduced={reduced}
+            still={still}
             onReport={setReport}
             label={tx("A bowl of matcha seen from above. Drag across it to whisk.", "위에서 본 말차 한 잔. 끌어서 저어요.")}
           />
