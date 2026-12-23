@@ -563,3 +563,36 @@ test("0014: 10 to 20 cuts, each with years in order", () => {
   assert.ok(years.length >= 10 && years.length <= 20, `${years.length} cuts`);
   for (let i = 1; i < years.length; i++) assert.ok(years[i] >= years[i - 1]);
 });
+
+// TagWorks Matcha (/matcha): the bowl's fluid and the whisk score
+import { createFluid, foamLevel, stepFluid, stir } from "../components/matcha/fluid";
+import { grade, newWhisk, whiskMove } from "../components/matcha/whisk";
+
+test("matcha: the fluid stays finite and whisking raises foam", () => {
+  const fluid = createFluid(48);
+  assert.equal(foamLevel(fluid), 0);
+  for (let k = 0; k < 90; k++) {
+    stir(fluid, 24 + Math.sin(k) * 10, 24, (k % 10 < 5 ? 1 : -1) * 0.6, 0, 5, 0.08);
+    stepFluid(fluid, 1 / 60);
+  }
+  assert.ok(foamLevel(fluid) > 0);
+  assert.ok([...fluid.u, ...fluid.v, ...fluid.tea, ...fluid.foam].every(Number.isFinite));
+});
+
+test("matcha: quick W strokes finish sooner, and grade finer, than circles", () => {
+  const seconds = (move: (i: number) => [number, number]) => {
+    const state = newWhisk();
+    for (let i = 1; i < 6000; i++) {
+      const [dx, dy] = move(i);
+      whiskMove(state, dx, dy, 1 / 60);
+      if (state.progress >= 1) return { time: i / 60, grade: grade(state) };
+    }
+    return { time: Infinity, grade: grade(state) };
+  };
+  const w = seconds((i) => [(Math.floor(i / 6) % 2 ? 1 : -1) * 0.05, 0.01]);
+  const circle = seconds((i) => [Math.cos(i * 0.15) * 0.05, Math.sin(i * 0.15) * 0.05]);
+  assert.ok(w.time < 10, `W took ${w.time}s`);
+  assert.ok(circle.time > w.time * 2);
+  assert.equal(w.grade, "fine");
+  assert.equal(circle.grade, "rough");
+});
