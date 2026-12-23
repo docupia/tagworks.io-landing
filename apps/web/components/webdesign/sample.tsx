@@ -10,6 +10,7 @@ import { TagworksDesktop } from "./os/desktop";
 import { WebdesignStage } from "./stage";
 import { StackedToon } from "./toon-scroll/stacked-toon";
 import { MatchaApp } from "@/components/matcha/matcha-app";
+import { SurvivalKit } from "@/components/survival-kit/survival-kit";
 import { AdTower } from "./tower/ad-tower";
 import { TowerNav } from "./tower/tower-nav";
 
@@ -23,6 +24,7 @@ export function DesktopApp({ id, locale }: { id: string; locale: Locale }) {
     case "0013": return <TowerNav locale={locale} />;
     case "0014": return <StackedToon locale={locale} />;
     case "0015": return <MatchaApp locale={locale} framed />;
+    case "0016": return <SurvivalKit locale={locale} />;
     default: return <TagworksDesktop locale={locale} />;
   }
 }

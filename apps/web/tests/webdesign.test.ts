@@ -600,3 +600,21 @@ test("matcha: quick W strokes finish sooner, and grade finer, than circles", () 
   assert.equal(w.grade, "fine");
   assert.equal(circle.grade, "rough");
 });
+
+// 0016 — TagWorks AI Survival Kit: the calculator
+import { household } from "../components/survival-kit/kit-plan";
+
+test("0016: three people live from one kit, a fourth needs the reserve, a linked kit fixes it", () => {
+  assert.equal(household(3, "mild", 1).days, Infinity);
+  const four = household(4, "mild", 1);
+  assert.ok(Number.isFinite(four.days) && four.food.days < four.water.days, "food runs out first");
+  assert.equal(household(4, "mild", 2).days, Infinity);
+  const dry = household(3, "dry", 1);
+  assert.ok(Number.isFinite(dry.days) && dry.water.days < dry.food.days, "water runs out first inland");
+});
+
+test("0016: more people never last longer", () => {
+  for (const climate of ["humid", "mild", "dry"] as const) {
+    for (let people = 1; people < 12; people++) assert.ok(household(people + 1, climate, 1).days <= household(people, climate, 1).days);
+  }
+});

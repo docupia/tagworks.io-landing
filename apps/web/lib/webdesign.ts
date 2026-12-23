@@ -413,6 +413,32 @@ export const WEBDESIGNS: Webdesign[] = [
       ["When the bowl is done, Whisk another bowl pours a fresh one.", "완성되면 한 잔 더 젓기로 새로 따를 수 있어요."],
     ],
   },
+  {
+    id: "0016",
+    title: ["TagWorks AI Survival Kit", "TagWorks AI 생존키트"],
+    summary: [
+      "The home page of a made-up company: a container that grows food, makes water, prints clothes and radios the neighbours. First deliveries from 2029.",
+      "가상 회사의 홈페이지. 먹거리를 기르고, 물을 만들고, 옷을 프린트하고, 이웃과 통신하는 컨테이너예요. 첫 납품은 2029년부터예요.",
+    ],
+    made: "2026-12-23",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["The product is the menu", "제품이 곧 메뉴"],
+        paragraphs: [
+          ["The first screen is the container with its side taken off. Each of the eight compartments is a drawing you can press, and it takes you to the part of the page that explains it. All of it is drawn in SVG, so there are no photos of a product that doesn't exist.", "첫 화면은 옆면을 떼어 낸 컨테이너예요. 여덟 칸을 하나씩 그렸고, 칸을 누르면 그 칸을 설명하는 곳으로 내려가요. 모두 SVG로 그려서, 있지도 않은 제품을 사진처럼 꾸미지 않았어요."],
+          ["The numbers agree with each other. The harvest and water figures in the text are the same ones the calculator uses, so you can see where one kit stops being enough: three people can live from it in a mild climate, a fourth starts eating into the reserve, and linking a neighbour's kit fixes it.", "숫자끼리 서로 맞아요. 본문의 수확량과 물의 양을 계산기도 그대로 써요. 그래서 키트 하나로 모자라는 지점이 보여요. 온화한 지역에서 세 사람은 계속 살 수 있고, 네 사람부터는 비축분을 먹기 시작하고, 이웃 키트를 이으면 해결돼요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Press a compartment of the container to jump to it.", "컨테이너의 칸을 누르면 그 설명으로 이동해요."],
+      ["In the calculator, change the number of people, the climate and how many kits are linked.", "계산기에서 사람 수, 사는 곳, 이어 쓰는 키트 수를 바꿔 보세요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {
