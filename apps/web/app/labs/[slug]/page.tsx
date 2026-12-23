@@ -1,6 +1,7 @@
 import { HostingOverview, hostingSections } from "@/components/hosting/hosting-overview";
 import { PeerPushBadge } from "@/components/marketing/site-chrome";
 import { getCurrentUser } from "@/lib/current-user";
+import { Feedback } from "@/components/feedback/feedback";
 import { PageHeader } from "@/components/site/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -142,6 +143,7 @@ export default async function WorkPage({ params }: Props) {
             </section>
           </>
         )}
+        <Feedback locale={locale} page={`labs/${work.slug}`} className={home.inner} />
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([{ name: "Labs", path: "/labs" }, { name: work.name, path: `/labs/${work.slug}` }])) }} />
     </div>

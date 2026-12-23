@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { attachReferral } from "@/lib/affiliates";
 import { createClient } from "@/lib/supabase/server";
 import {
-  ALLOWED_DESTINATIONS,
+  isAllowedDestination,
   billingChoice,
   billingChoiceFromCookie,
   DEFAULT_DESTINATION,
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     if (pendingChoice) response.cookies.set("tagworks-billing-choice", "", { path: "/auth/callback", maxAge: 0 });
     return response;
   }
-  const next = requestedNext && ALLOWED_DESTINATIONS.has(requestedNext) ? requestedNext : DEFAULT_DESTINATION;
+  const next = requestedNext && isAllowedDestination(requestedNext) ? requestedNext : DEFAULT_DESTINATION;
   // The plan and billing period picked on a pricing table: in the confirmation link's query,
   // or in a cookie for Google sign-in. Only billing uses it.
   const params = request.nextUrl.searchParams;

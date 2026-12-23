@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Feedback } from "@/components/feedback/feedback";
 import { PageHeader } from "@/components/site/page-header";
 import { BeachCanvas } from "@/components/webdesign/beach-canvas";
 import { OfficeOverlay } from "@/components/webdesign/office-overlay";
@@ -86,6 +87,7 @@ export default async function WebdesignPage({ params }: Props) {
               </ul>
             </section>
           ) : null}
+          <Feedback locale={locale} page={`webdesign/${item.id}`} className={`${styles.card} ${styles.feedbackCard}`} />
           <nav className={`${styles.card} ${styles.pager}`} aria-label={tx("More experiments", "다른 실험")}>
             {previous ? (
               <Link prefetch={false} href={`/webdesign/${previous.id}`} className={styles.pagerLink} rel="prev">
@@ -166,6 +168,7 @@ export default async function WebdesignPage({ params }: Props) {
             </div>
           </dl>
         </section>}
+        <Feedback locale={locale} page={`webdesign/${item.id}`} className={home.inner} />
         <nav className={`${home.inner} ${styles.pager}`} aria-label={tx("More experiments", "다른 실험")}>
           {previous ? (
             <Link prefetch={false} href={`/webdesign/${previous.id}`} className={styles.pagerLink} rel="prev">

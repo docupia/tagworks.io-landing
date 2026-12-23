@@ -12,6 +12,7 @@ import { getWork } from "@/lib/works";
 import { blogPostJsonLd, blogUrl, jsonLd, relatedPosts } from "@/lib/blog";
 import { blogFilterHref, postTopicTags } from "@/lib/blog-tags";
 import { tagQueryToken } from "@/lib/tags";
+import { Feedback } from "@/components/feedback/feedback";
 import { SubscribeBox } from "@/components/site/subscribe-form";
 import { BlogCta, WorkCta } from "../blog-cta";
 import home from "../../brand-home.module.css";
@@ -112,6 +113,8 @@ export default async function BlogPostPage({ params }: Props) {
               ))}
             </div>
           </section>
+          {/* Drafts take no feedback: the API doesn't know them until they are published. */}
+          {post.draft ? null : <Feedback locale={locale} page={`blog/${post.slug}`} />}
         </article>
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(blogPostJsonLd(post)) }} />

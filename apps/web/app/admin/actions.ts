@@ -69,6 +69,17 @@ export async function decideNotesBeta(data: FormData) {
   redirect("/admin?tab=beta&saved=beta");
 }
 
+/** Comments on Labs, blog and Web Design Lab pages: delete one. */
+export async function deleteFeedbackComment(data: FormData) {
+  const admin = await getSuperAdmin();
+  if (!admin) notFound();
+  const id = String(data.get("id") ?? "");
+  if (!UUID.test(id)) redirect("/admin?tab=feedback&error=invalid");
+  await getDatabase()`select public.feedback_delete_comment(${admin.id}::uuid, ${id}::uuid)`;
+  revalidatePath("/admin");
+  redirect("/admin?tab=feedback&saved=feedback");
+}
+
 /** /consulting inquiries: move along new → replied → call → proposal → won/closed. */
 export async function updateConsultingInquiry(data: FormData) {
   const admin = await getSuperAdmin();

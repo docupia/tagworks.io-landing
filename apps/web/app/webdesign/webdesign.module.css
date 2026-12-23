@@ -204,6 +204,12 @@
   margin-top: 18px;
 }
 
+/* 0006: ratings and comments in a card like the rest of the column. */
+.canvasColumn .feedbackCard {
+  padding-block: 22px;
+  border-top: 4px solid #1b1b1f;
+}
+
 .canvasColumn .pager {
   padding: 16px 20px;
   border-top: 4px solid #1b1b1f;

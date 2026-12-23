@@ -10,9 +10,10 @@ import { getLocale } from "@/lib/i18n-server";
 import { fill, parsePlanOverrides, PLANS } from "@/lib/plans";
 import { CONSULTING_STATUSES, type ConsultingStatus, type ConsultingTopic } from "@/lib/consulting";
 import { ADMIN_BETA_STATUSES, BETA_TARGET, type BetaStatus } from "@/lib/notes/beta";
-import { decideNotesBeta, setCustomPlan, updateConsultingInquiry, updateInquiry } from "./actions";
+import { decideNotesBeta, deleteFeedbackComment, setCustomPlan, updateConsultingInquiry, updateInquiry } from "./actions";
 import bar from "@/components/app/app-bar.module.css";
 import { SITE_SECTIONS, type SiteSection, type SiteSectionVisitSummary, type SiteVisitSummary } from "@/lib/site-visits";
+import { feedbackPageTitle } from "@/lib/feedback-pages";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -67,6 +68,9 @@ type ConsultingRow = {
   created_at: Date;
 };
 
+type FeedbackRow = { id: string; page: string; email: string; username: string | null; stars: number | null; body: string; created_at: Date };
+type FeedbackRatingRow = { page: string; average: string; ratings: string };
+
 type AdminCounts = { new_consulting: number; new_inquiries: number; beta_applied: number; confirmed_subscribers: number };
 
 type NewsletterSummary = { confirmed: number; pending: number; unsubscribed: number; confirmed_last_30_days: number };
@@ -81,7 +85,7 @@ const displayCount = (value: unknown, locale: keyof typeof LOCALE_TAGS) => {
 };
 
 // Admin menu (2026-12-12): one area at a time instead of one long page.
-const TABS = ["overview", "consulting", "plans", "beta", "newsletter"] as const;
+const TABS = ["overview", "consulting", "plans", "beta", "feedback", "newsletter"] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function AdminPage({ searchParams }: { searchParams: SearchParams }) {
@@ -100,7 +104,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   // went past the 20s query limit. The menu badges and the overview use admin_counts.
   const load = <T,>(when: boolean, query: () => PromiseLike<T>): Promise<T | null> =>
     when ? Promise.resolve(query()).catch(() => null) : Promise.resolve(null);
-  const [counts, inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits, sectionVisits] = await Promise.all([
+  const [counts, inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits, sectionVisits, feedback, feedbackRatings] = await Promise.all([
     // Before migration 202612120002 is applied this fails; badges are then left out.
     sql<AdminCounts[]>`select * from public.admin_counts(${admin.id}::uuid)`.then((rows) => rows[0] ?? null).catch(() => null),
     load(tab === "plans", () => sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`),
@@ -113,6 +117,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     load(tab === "overview", () => sql<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`),
     // Null before migration 202612230001 is applied.
     load(tab === "overview", () => sql<SiteSectionVisitSummary[]>`select * from public.get_site_section_visit_summary()`),
+    load(tab === "feedback", () => sql<FeedbackRow[]>`select * from public.admin_list_feedback(${admin.id}::uuid, 100)`),
+    load(tab === "feedback", () => sql<FeedbackRatingRow[]>`select * from public.admin_feedback_ratings(${admin.id}::uuid)`),
   ]);
   const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
   const account = found?.[0];
@@ -154,6 +160,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     consulting: tx("Consulting", "상담 문의"),
     plans: tx("Custom plans", "Custom 플랜"),
     beta: tx("Notes beta", "Notes 베타"),
+    feedback: tx("Comments", "댓글·평점"),
     newsletter: tx("Subscribers", "메일 구독자"),
   };
   const rangeLabel = (days: number) => days === 1 ? tx("Today", "오늘") : days === 7 ? tx("Last 7 days", "최근 7일") : tx("Last 30 days", "최근 30일");
@@ -443,6 +450,51 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                   </ul>
                 )}
                 <p className={styles.muted}>{tx("Selecting records a Notes “beta-tester” plan on the account (one year free once paid features exist). Selection emails are not sent automatically.", "선정하면 계정에 Notes “beta-tester” 권한이 기록돼요(나중에 유료 기능 1년 무료). 선정 안내 메일은 자동으로 보내지 않아요.")}</p>
+              </>
+            )}
+          </section>
+        ) : null}
+
+        {tab === "feedback" ? (
+          <section className={styles.panel} aria-labelledby="feedback-title">
+            <h2 id="feedback-title">{tx("Ratings and comments", "평점과 댓글")}</h2>
+            {feedback === null || feedbackRatings === null ? (
+              <p className={styles.error} role="alert">{tx("Could not load comments. Is migration 202612230002 applied?", "댓글을 불러오지 못했어요. 마이그레이션 202612230002를 적용했나요?")}</p>
+            ) : (
+              <>
+                {feedbackRatings.length ? (
+                  <table className={styles.visits}>
+                    <thead><tr><th scope="col">{tx("Page", "페이지")}</th><th scope="col">{tx("Average", "평균")}</th><th scope="col">{tx("Ratings", "평가 수")}</th></tr></thead>
+                    <tbody>
+                      {feedbackRatings.map((row) => (
+                        <tr key={row.page}>
+                          <th scope="row"><Link prefetch={false} href={`/${row.page}`}>{feedbackPageTitle(row.page) ?? row.page}</Link></th>
+                          <td>{number.format(Number(row.average))}</td>
+                          <td>{number.format(Number(row.ratings))}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : null}
+                {feedback.length === 0 ? <p className={styles.muted}>{tx("No comments yet.", "아직 댓글이 없어요.")}</p> : (
+                  <ul className={styles.list}>
+                    {feedback.map((row) => (
+                      <li key={row.id} className={styles.card}>
+                        <div className={styles.cardHead}>
+                          <strong><Link prefetch={false} href={`/${row.page}#feedback`}>{feedbackPageTitle(row.page) ?? row.page}</Link></strong>
+                          {row.stars ? <span className={styles.badge}>★ {row.stars}</span> : null}
+                        </div>
+                        <p className={styles.muted}>{date.format(new Date(row.created_at))} · {row.username ? `${row.username} · ` : ""}<a href={`mailto:${row.email}`}>{row.email}</a></p>
+                        <p className={styles.useCase}>{row.body}</p>
+                        <form className={styles.inline} action={deleteFeedbackComment}>
+                          <input type="hidden" name="id" value={row.id} />
+                          <button className={styles.secondary}>{tx("Delete", "삭제")}</button>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className={styles.muted}>{tx("The newest 100 comments. Deleting can't be undone.", "최근 댓글 100개예요. 삭제하면 되돌릴 수 없어요.")}</p>
               </>
             )}
           </section>
