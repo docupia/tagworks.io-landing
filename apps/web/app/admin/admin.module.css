@@ -85,6 +85,13 @@
 .stats dt { color: var(--tw-muted); font-size: 0.82rem; font-weight: 700; }
 .stats dd { margin: 4px 0 0; color: var(--tw-ink); font-size: 1.6rem; font-weight: 800; }
 
+.visits { width: 100%; margin: 14px 0 4px; border-collapse: collapse; font-size: 0.9rem; }
+.visits th,
+.visits td { padding: 9px 8px; border-bottom: 1px solid var(--tw-line); text-align: right; font-variant-numeric: tabular-nums; }
+.visits th:first-child { padding-left: 0; text-align: left; }
+.visits thead th { color: var(--tw-muted); font-size: 0.82rem; }
+.visits td { color: var(--tw-ink); font-weight: 700; }
+
 @media (max-width: 560px) {
   .tabs { order: 3; flex-basis: 100%; }
 }

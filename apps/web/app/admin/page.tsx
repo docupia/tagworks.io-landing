@@ -12,7 +12,7 @@ import { CONSULTING_STATUSES, type ConsultingStatus, type ConsultingTopic } from
 import { ADMIN_BETA_STATUSES, BETA_TARGET, type BetaStatus } from "@/lib/notes/beta";
 import { decideNotesBeta, setCustomPlan, updateConsultingInquiry, updateInquiry } from "./actions";
 import bar from "@/components/app/app-bar.module.css";
-import type { SiteVisitSummary } from "@/lib/site-visits";
+import { SITE_SECTIONS, type SiteSection, type SiteSectionVisitSummary, type SiteVisitSummary } from "@/lib/site-visits";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -100,7 +100,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   // went past the 20s query limit. The menu badges and the overview use admin_counts.
   const load = <T,>(when: boolean, query: () => PromiseLike<T>): Promise<T | null> =>
     when ? Promise.resolve(query()).catch(() => null) : Promise.resolve(null);
-  const [counts, inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits] = await Promise.all([
+  const [counts, inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits, sectionVisits] = await Promise.all([
     // Before migration 202612120002 is applied this fails; badges are then left out.
     sql<AdminCounts[]>`select * from public.admin_counts(${admin.id}::uuid)`.then((rows) => rows[0] ?? null).catch(() => null),
     load(tab === "plans", () => sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`),
@@ -111,6 +111,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     load(tab === "newsletter", () => sql<NewsletterSummary[]>`select * from public.admin_newsletter_summary(${admin.id}::uuid)`.then((rows) => rows[0] ?? null)),
     // tagworks.io unique visitors (moved here from the Hosting app on 2026-12-12).
     load(tab === "overview", () => sql<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`),
+    // Null before migration 202612230001 is applied.
+    load(tab === "overview", () => sql<SiteSectionVisitSummary[]>`select * from public.get_site_section_visit_summary()`),
   ]);
   const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
   const account = found?.[0];
@@ -155,6 +157,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     newsletter: tx("Subscribers", "메일 구독자"),
   };
   const rangeLabel = (days: number) => days === 1 ? tx("Today", "오늘") : days === 7 ? tx("Last 7 days", "최근 7일") : tx("Last 30 days", "최근 30일");
+  const sectionLabels: Record<SiteSection, string> = {
+    hosting: tx("Hosting", "호스팅"), blog: tx("Blog", "블로그"), labs: tx("Labs", "랩스"),
+  };
   // Badge numbers: from the open tab's list when it is loaded (always current), else from admin_counts.
   const newConsulting = consultingRows ? consultingRows.filter((row) => row.status === "new").length : counts?.new_consulting ?? 0;
   const newInquiries = inquiries ? inquiries.filter((row) => row.status === "new").length : counts?.new_inquiries ?? 0;
@@ -193,7 +198,27 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                   ))}
                 </div>
               ) : <p className={styles.error}>{tx("We could not load visitor counts. Please try again shortly.", "방문자 수를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")}</p>}
-              <p className={styles.muted}>{tx("Unique visitors, counted once per browser (Korea time). Signed-in app screens are not counted.", "브라우저 기준 순방문자 수예요(한국 시간 기준). 로그인 후 앱 화면은 세지 않아요.")}</p>
+              {sectionVisits ? (
+                <table className={styles.visits}>
+                  <thead>
+                    <tr>
+                      <th scope="col">{tx("Section", "구역")}</th>
+                      {[1, 7, 30].map((days) => <th key={days} scope="col">{rangeLabel(days)}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SITE_SECTIONS.map((section) => (
+                      <tr key={section}>
+                        <th scope="row">{sectionLabels[section]}</th>
+                        {[1, 7, 30].map((days) => (
+                          <td key={days}>{displayCount(sectionVisits.find((row) => row.section === section && Number(row.range_days) === days)?.visitors, locale)}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : <p className={styles.muted}>{tx("Visitors by section appear once database migration 202612230001 is applied.", "구역별 방문자는 DB 마이그레이션 202612230001을 적용하면 표시돼요.")}</p>}
+              <p className={styles.muted}>{tx("Unique visitors, counted once per browser (Korea time). Browsers where you signed in as administrator, member screens such as the Hosting dashboard, and known bots are not counted. One visitor can be in several sections.", "브라우저 기준 순방문자 수예요(한국 시간 기준). 관리자로 로그인한 브라우저, 호스팅 대시보드 같은 회원 화면, 알려진 봇은 세지 않아요. 한 방문자가 여러 구역에 들어갈 수 있어요.")}</p>
             </section>
             {/* Production settings (2026-12-13): which features are missing an environment variable. */}
             <section className={styles.panel} aria-labelledby="config-title">
