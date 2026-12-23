@@ -1,0 +1,41 @@
+/* The page-loading bar: over everything, including full-screen pages (0015's matcha page is z 60). */
+.track {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2147483000;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.track[data-phase="loading"],
+.track[data-phase="done"] {
+  opacity: 1;
+}
+
+.track[data-phase="done"] {
+  transition-delay: 0.15s;
+  opacity: 0;
+}
+
+.bar {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.6);
+  transform-origin: left center;
+  transition: transform 0.2s ease-out;
+}
+
+.track[data-phase="idle"] .bar {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .track {
+    transition: none;
+  }
+}

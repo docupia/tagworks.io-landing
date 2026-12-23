@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { text, type Locale } from "@/lib/i18n";
+import { skipRouteProgress } from "@/lib/route-progress";
 import { webdesignsNewestFirst } from "@/lib/webdesign";
 import styles from "./walk-gallery.module.css";
 import {
@@ -238,6 +239,7 @@ export function WalkGallery({ locale, still = false }: { locale: Locale; still?:
     const facingIt = Math.abs(angleDiff(cam.current.yaw, view.yaw)) < 40;
     if (stopRef.current === view.stop && facingIt && !move.current) return;
     event.preventDefault();
+    skipRouteProgress(event); // no page loads: we walk to it first
     walkTo(view.stop, view.yaw);
   };
 
@@ -288,6 +290,7 @@ export function WalkGallery({ locale, still = false }: { locale: Locale; still?:
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
     if (dragged.current) {
       event.preventDefault();
+      skipRouteProgress(event);
       event.stopPropagation();
       dragged.current = false;
     }
