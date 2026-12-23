@@ -5,6 +5,7 @@ import { getSuperAdmin } from "@/lib/admin";
 
 // Admin lives in the signed-in space, under Settings in the left menu.
 export default async function Layout({ children }: { children: ReactNode }) {
-  if (!(await getSuperAdmin().catch(() => null))) notFound();
+  // A database problem shows the "couldn't load" screen (app/error.tsx), not a misleading 404.
+  if (!(await getSuperAdmin())) notFound();
   return <AccountShell>{children}</AccountShell>;
 }

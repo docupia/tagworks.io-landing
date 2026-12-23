@@ -70,16 +70,23 @@ function guarded(client: Sql, slot: Slot): Sql {
   });
 }
 
+/**
+ * max_pipeline 0: one query at a time on a connection. By default postgres.js sends queries
+ * without parameters back to back before the first answer arrives. That is a poor fit for
+ * Supabase's transaction pooler and the likely cause of /admin queries that never got an answer
+ * and ran into the deadline above (2026-12-23). 1 is not enough: the driver would still send a second query behind the first.
+ */
+export const CONNECTION_OPTIONS = {
+  max: 1,
+  max_pipeline: 0,
+  idle_timeout: 20,
+  connect_timeout: 10,
+  prepare: false,
+  ssl: "require",
+} as const;
+
 function open(slot: Slot, url: string) {
-  if (!globalThis[slot]) {
-    globalThis[slot] = postgres(url, {
-      max: 1,
-      idle_timeout: 20,
-      connect_timeout: 10,
-      prepare: false,
-      ssl: "require",
-    });
-  }
+  if (!globalThis[slot]) globalThis[slot] = postgres(url, CONNECTION_OPTIONS);
   return guarded(globalThis[slot]!, slot);
 }
 

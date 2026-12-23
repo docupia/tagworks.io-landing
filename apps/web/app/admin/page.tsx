@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { PendingQuery, Row } from "postgres";
 import { configChecks, publicAddresses } from "@/lib/config-check";
 import { notFound } from "next/navigation";
 import { getAccountPlan } from "@/lib/account-plan";
@@ -28,7 +29,7 @@ type InquiryRow = {
   locale: string;
   status: InquiryStatus;
   admin_note: string | null;
-  created_at: Date;
+  created_at: string;
 };
 
 type AccountRow = {
@@ -36,7 +37,7 @@ type AccountRow = {
   email: string;
   plan: string;
   plan_overrides: unknown;
-  custom_price_usd: string | null;
+  custom_price_usd: number | null;
   contract_note: string | null;
   is_super_admin: boolean;
   subscription_status: string | null;
@@ -51,8 +52,8 @@ type BetaRow = {
   locale: string;
   status: BetaStatus;
   admin_note: string | null;
-  created_at: Date;
-  decided_at: Date | null;
+  created_at: string;
+  decided_at: string | null;
 };
 
 type ConsultingRow = {
@@ -65,11 +66,11 @@ type ConsultingRow = {
   locale: string;
   status: ConsultingStatus;
   admin_note: string | null;
-  created_at: Date;
+  created_at: string;
 };
 
-type FeedbackRow = { id: string; page: string; email: string; username: string | null; stars: number | null; body: string; created_at: Date };
-type FeedbackRatingRow = { page: string; average: string; ratings: string };
+type FeedbackRow = { id: string; page: string; email: string; username: string | null; stars: number | null; body: string; created_at: string };
+type FeedbackRatingRow = { page: string; average: number; ratings: number };
 
 type AdminCounts = { new_consulting: number; new_inquiries: number; beta_applied: number; confirmed_subscribers: number };
 
@@ -88,6 +89,59 @@ const displayCount = (value: unknown, locale: keyof typeof LOCALE_TAGS) => {
 const TABS = ["overview", "consulting", "plans", "beta", "feedback", "newsletter"] as const;
 type Tab = (typeof TABS)[number];
 
+type AdminTabData = {
+  counts: AdminCounts | null;
+  inquiries?: InquiryRow[];
+  customAccounts?: CustomAccountRow[];
+  found?: AccountRow[];
+  betaRows?: BetaRow[];
+  consultingRows?: ConsultingRow[];
+  newsletter?: NewsletterSummary;
+  siteVisits?: SiteVisitSummary[];
+  sectionVisits?: SiteSectionVisitSummary[];
+  feedback?: FeedbackRow[];
+  feedbackRatings?: FeedbackRatingRow[];
+};
+
+/**
+ * Everything one tab shows, in a single query: the menu badges plus that tab's lists, each as
+ * a JSON array in the function's own order. One trip to the database instead of one per list.
+ * When a function is missing (a migration not applied yet) the parts are read one by one, so
+ * only the missing one stays empty.
+ */
+async function loadAdminTab(adminId: string, tab: Tab, lookupEmail: string): Promise<Partial<AdminTabData>> {
+  const sql = getDatabase();
+  const id = sql`${adminId}::uuid`;
+  const list = (call: PendingQuery<Row[]>) => sql`(select coalesce(jsonb_agg(to_jsonb(r) - 'ordinality' order by r.ordinality), '[]'::jsonb) from ${call} with ordinality as r)`;
+  const parts: Record<Tab, () => Partial<Record<keyof AdminTabData, PendingQuery<Row[]>>>> = {
+    overview: () => ({ siteVisits: list(sql`public.get_site_visit_summary()`), sectionVisits: list(sql`public.get_site_section_visit_summary()`) }),
+    consulting: () => ({ consultingRows: list(sql`public.admin_list_consulting_inquiries(${id}, 200)`) }),
+    plans: () => ({
+      inquiries: list(sql`public.admin_list_inquiries(${id}, 100)`),
+      customAccounts: list(sql`public.admin_list_custom_accounts(${id})`),
+      ...(lookupEmail ? { found: list(sql`public.admin_find_account(${id}, ${lookupEmail})`) } : {}),
+    }),
+    beta: () => ({ betaRows: list(sql`public.admin_list_notes_beta(${id}, 500)`) }),
+    feedback: () => ({ feedback: list(sql`public.admin_list_feedback(${id}, 100)`), feedbackRatings: list(sql`public.admin_feedback_ratings(${id})`) }),
+    newsletter: () => ({ newsletter: sql`(select to_jsonb(n) from public.admin_newsletter_summary(${id}) as n)` }),
+  };
+  // Fragments can be used only once, so they are built again for each query.
+  const build = () => Object.entries({ counts: sql`(select to_jsonb(c) from public.admin_counts(${id}) as c)`, ...parts[tab]() });
+  try {
+    const columns = build().map(([name, value]) => sql`${value} as ${sql(name)}`);
+    const [row] = await sql<AdminTabData[]>`select ${columns.flatMap((column, index) => (index ? [sql`, `, column] : [column]))}`;
+    return row ?? {};
+  } catch (error) {
+    console.error(`Could not load the admin tab "${tab}"`, error);
+    if ((error as { code?: string }).code !== "42883") return {};
+  }
+  const data: Record<string, unknown> = {};
+  for (const [name, value] of build()) {
+    data[name] = await sql`select ${value} as value`.then((rows) => rows[0]?.value ?? null, () => null);
+  }
+  return data as Partial<AdminTabData>;
+}
+
 export default async function AdminPage({ searchParams }: { searchParams: SearchParams }) {
   const admin = await getSuperAdmin();
   if (!admin) notFound();
@@ -97,29 +151,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const tab: Tab = (TABS as readonly string[]).includes(params.tab ?? "") ? params.tab as Tab : params.email ? "plans" : "overview";
   const number = new Intl.NumberFormat(LOCALE_TAGS[locale]);
   const date = new Intl.DateTimeFormat(LOCALE_TAGS[locale], { dateStyle: "medium", timeStyle: "short" });
-  const sql = getDatabase();
-
   const lookupEmail = params.email?.trim().slice(0, 254) ?? "";
-  // Only the open tab's lists are read (2026-12-12): reading every list on every visit
-  // went past the 20s query limit. The menu badges and the overview use admin_counts.
-  const load = <T,>(when: boolean, query: () => PromiseLike<T>): Promise<T | null> =>
-    when ? Promise.resolve(query()).catch(() => null) : Promise.resolve(null);
-  const [counts, inquiries, customAccounts, found, betaRows, consultingRows, newsletter, siteVisits, sectionVisits, feedback, feedbackRatings] = await Promise.all([
-    // Before migration 202612120002 is applied this fails; badges are then left out.
-    sql<AdminCounts[]>`select * from public.admin_counts(${admin.id}::uuid)`.then((rows) => rows[0] ?? null).catch(() => null),
-    load(tab === "plans", () => sql<InquiryRow[]>`select * from public.admin_list_inquiries(${admin.id}::uuid, 100)`),
-    load(tab === "plans", () => sql<CustomAccountRow[]>`select * from public.admin_list_custom_accounts(${admin.id}::uuid)`),
-    load(tab === "plans" && Boolean(lookupEmail), () => sql<AccountRow[]>`select * from public.admin_find_account(${admin.id}::uuid, ${lookupEmail})`),
-    load(tab === "beta", () => sql<BetaRow[]>`select * from public.admin_list_notes_beta(${admin.id}::uuid, 500)`),
-    load(tab === "consulting", () => sql<ConsultingRow[]>`select * from public.admin_list_consulting_inquiries(${admin.id}::uuid, 200)`),
-    load(tab === "newsletter", () => sql<NewsletterSummary[]>`select * from public.admin_newsletter_summary(${admin.id}::uuid)`.then((rows) => rows[0] ?? null)),
-    // tagworks.io unique visitors (moved here from the Hosting app on 2026-12-12).
-    load(tab === "overview", () => sql<SiteVisitSummary[]>`select * from public.get_site_visit_summary()`),
-    // Null before migration 202612230001 is applied.
-    load(tab === "overview", () => sql<SiteSectionVisitSummary[]>`select * from public.get_site_section_visit_summary()`),
-    load(tab === "feedback", () => sql<FeedbackRow[]>`select * from public.admin_list_feedback(${admin.id}::uuid, 100)`),
-    load(tab === "feedback", () => sql<FeedbackRatingRow[]>`select * from public.admin_feedback_ratings(${admin.id}::uuid)`),
-  ]);
+  const {
+    counts = null, inquiries = null, customAccounts = null, found = null, betaRows = null, consultingRows = null,
+    newsletter = null, siteVisits = null, sectionVisits = null, feedback = null, feedbackRatings = null,
+  } = await loadAdminTab(admin.id, tab, lookupEmail);
   const betaCount = (status: BetaStatus) => (betaRows ?? []).filter((row) => row.status === status).length;
   const account = found?.[0];
   const accountPlan = account ? await getAccountPlan(account.owner_id) : null;
@@ -329,7 +365,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                     </label>
                     <label className={styles.field}>
                       {tx("Monthly price (USD)", "월 요금(USD)")}
-                      <input name="price_usd" type="number" min={0} step="0.01" defaultValue={account.custom_price_usd ?? ""} />
+                      <input name="price_usd" type="number" min={0} step="0.01" defaultValue={account.custom_price_usd?.toFixed(2) ?? ""} />
                     </label>
                     <label className={`${styles.field} ${styles.full}`}>
                       {tx("Contract note", "계약 메모")}
@@ -400,7 +436,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                             <td><Link href={`/admin?tab=plans&email=${encodeURIComponent(row.email)}#account-title`}>{row.email}</Link></td>
                             <td>{number.format(row.live_links)} / {number.format(limits.maxLinks ?? 0)}</td>
                             <td>{number.format(limits.monthlyViews ?? PLANS.custom.monthlyViews)}</td>
-                            <td>{row.custom_price_usd === null ? "—" : `$${row.custom_price_usd}`}</td>
+                            <td>{row.custom_price_usd === null ? "—" : `$${row.custom_price_usd.toFixed(2)}`}</td>
                           </tr>
                         );
                       })}
