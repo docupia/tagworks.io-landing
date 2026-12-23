@@ -6,7 +6,7 @@
 
 import { tagKey } from "./blog-pillars";
 
-export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine" | "webdesign";
+export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine" | "workalone" | "webdesign";
 type Copy = [english: string, korean: string];
 
 /** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
@@ -219,6 +219,34 @@ export const WORKS: Work[] = [
     everyday: ["Check off today’s routine", "오늘의 루틴 체크하기"],
   },
   {
+    // Beta since 2026-12-23: Web Design Lab 0004 as an everyday app. No account; the list stays on the device.
+    slug: "workalone",
+    name: "TagWorks Work Alone",
+    href: "/workalone",
+    status: "beta",
+    kind: "app",
+    tags: ["만들기", "할일", "게임"],
+    home: false,
+    art: { from: "#facc15", to: "#f97316", mark: "✓" },
+    started: "2026-12",
+    summary: [
+      "A to-do list as an office mini-game: hand a task in at the window, work it off on the board, and throw the finished paper in the bin.",
+      "할 일 관리를 사무실 미니게임으로. 창구에 할 일을 접수하고, 보드를 문질러 처리하고, 끝난 서류는 쓰레기통에 던져요.",
+    ],
+    why: [
+      "Crossing a line off a list is a small reward. I wanted finishing a task to feel like something happened: a courier brings the paper, you rub the board clean, and the paper goes in the bin. It began as Web Design Lab experiment 0004, and is now a beta you can use every day.",
+      "목록에서 줄 하나 긋는 건 작은 보상이에요. 할 일을 끝냈을 때 뭔가 일어난 느낌이 들게 하고 싶었어요. 동료가 서류를 가져오고, 보드를 문질러 지우고, 서류를 쓰레기통에 던지죠. 웹디자인 랩 실험 0004에서 시작해서, 매일 쓸 수 있는 베타가 됐어요.",
+    ],
+    features: [
+      ["Type a task at the reception window: the courier carries it to your desk, and the papers pile up.", "접수 창구에 할 일을 적으면 동료가 책상으로 가져다주고, 서류가 차곡차곡 쌓여요."],
+      ["Click a paper to put it on the board, and rub the board clean to finish it.", "서류를 누르면 보드에 적히고, 보드를 문질러 다 지우면 끝나요."],
+      ["Throw finished papers in the bin; the wall keeps count of what's done and what's left.", "끝난 서류는 쓰레기통에 던져요. 벽에 끝낸 일과 남은 일이 표시돼요."],
+      ["No account needed: your list stays in this browser on this device. Clearing site data erases it.", "계정 없이 써요. 할 일은 이 기기의 브라우저에 저장되고, 사이트 데이터를 지우면 함께 지워져요."],
+    ],
+    open: ["Open Work Alone", "나홀로 일해 열기"],
+    everyday: ["Work off today’s tasks", "오늘 할 일 해치우기"],
+  },
+  {
     // A package of numbered experiments (/webdesign/0001, 0002 …). The list on /labs/webdesign
     // and /webdesign comes from lib/webdesign.ts, so a new experiment needs no change here.
     slug: "webdesign",
@@ -249,7 +277,7 @@ export const WORKS: Work[] = [
 ];
 
 /** /everyday-apps: apps people can use today, in this order. Same WORKS entries as Labs. */
-export const EVERYDAY_APP_SLUGS: WorkSlug[] = ["notes", "accountbook", "healthroutine"];
+export const EVERYDAY_APP_SLUGS: WorkSlug[] = ["notes", "accountbook", "healthroutine", "workalone"];
 
 export function everydayApps(): Work[] {
   return EVERYDAY_APP_SLUGS.map((slug) => WORKS.find((work) => work.slug === slug)).filter((work): work is Work => Boolean(work?.everyday));

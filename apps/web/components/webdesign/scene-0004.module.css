@@ -22,6 +22,31 @@
   width: 308px;
 }
 
+/* The same window outside the stage, at normal size (the app on a phone). */
+.windowOut {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.windowOut .input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border-width: 3px;
+  font-size: 17px;
+}
+
+.windowOut .submit {
+  height: 48px;
+  padding: 0 16px;
+  border-width: 3px;
+  font-size: 16px;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 #1b1b1f;
+}
+
 .input {
   height: 66px;
   padding: 0 18px;

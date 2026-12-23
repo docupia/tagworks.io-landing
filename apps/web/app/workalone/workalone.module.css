@@ -1,0 +1,82 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: calc(100dvh - 120px);
+  padding: 24px 28px 28px;
+}
+
+.head {
+  display: grid;
+  gap: 6px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.beta {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.note {
+  margin: 0;
+  color: #57534e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.note a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.formSpot[hidden] {
+  display: none;
+}
+
+/* The 1920×1080 office, scaled to fit whatever room is left. */
+.box {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 210px);
+  overflow: hidden;
+  border: 3px solid #1b1b1f;
+  border-radius: 16px;
+  background: #1b1b1f;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center;
+}
+
+@media (max-width: 720px) {
+  .app {
+    padding: 16px 12px 20px;
+  }
+
+  .box {
+    flex: none;
+    width: 100%;
+    max-height: none;
+  }
+}

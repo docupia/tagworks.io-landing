@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { text } from "@/lib/i18n";
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/webdesign";
 import type { SceneProps } from "./scene-types";
@@ -18,17 +19,28 @@ import styles from "./scene-0004.module.css";
  * their own list kept in this browser.
  */
 const STORAGE_KEY = "tagworks-webdesign-0004";
+/** The Everyday Apps beta (/workalone) keeps its own list; it starts from the lab's list once. */
+export const APP_STORAGE_KEY = "tagworks-workalone";
 
-function readSaved() {
+function readSaved(key: string) {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(key) ?? (key === APP_STORAGE_KEY ? window.localStorage.getItem(STORAGE_KEY) : null);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, still = false }: SceneProps) {
+/**
+ * `app`: the Everyday Apps beta. No demo: the desk is the visitor's from the first frame,
+ * kept on this device under its own key.
+ */
+export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, still = false, app = false, formTarget = null }: SceneProps & {
+  app?: boolean;
+  /** Where to put the reception window instead of the stage (the app on a small screen, where the stage is tiny). */
+  formTarget?: HTMLElement | null;
+}) {
+  const storageKey = app ? APP_STORAGE_KEY : STORAGE_KEY;
   const tx = useCallback((english: string, korean: string) => text(locale, english, korean), [locale]);
   const words = useMemo(() => ({ done: tx("DONE!", "끝!"), dunk: tx("IN!", "골인!") }), [tx]);
   const demoTexts = useMemo(() => [
@@ -113,13 +125,13 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, st
     const office = officeRef.current;
     if (!office || !liveRef.current) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saveOffice(office)));
+      window.localStorage.setItem(storageKey, JSON.stringify(saveOffice(office)));
     } catch {
       // Private mode or storage full: the desk still works for this visit.
     }
     savedLog.current = office.log.length;
     setVersion((value) => value + 1);
-  }, []);
+  }, [storageKey]);
 
   // Demo: a replay of the script up to `t`.
   useEffect(() => {
@@ -163,12 +175,17 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, st
   const takeOver = useCallback(() => {
     if (liveRef.current) return;
     liveRef.current = true;
-    officeRef.current = loadOffice(words, readSaved());
+    officeRef.current = loadOffice(words, readSaved(storageKey));
     savedLog.current = officeRef.current.log.length;
     setLive(true);
     onLive?.();
     paint();
-  }, [onLive, paint, words]);
+  }, [onLive, paint, storageKey, words]);
+
+  // The app opens straight onto the visitor's own desk.
+  useEffect(() => {
+    if (app) takeOver();
+  }, [app, takeOver]);
 
   const point = (event: PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -246,10 +263,12 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, st
         onPointerUp={onPointerUp}
         onPointerCancel={() => { if (officeRef.current) officeRef.current.held = null; }}
       />
-      <form className={styles.window} onSubmit={submit}>
+      {(() => {
+        const form = (
+      <form className={formTarget ? styles.windowOut : styles.window} onSubmit={submit}>
         <input
           className={styles.input}
-          value={live ? draft : demoTyping(actions, t)}
+          value={live || app ? draft : demoTyping(actions, t)}
           onChange={(event) => setDraft(event.currentTarget.value)}
           onFocus={takeOver}
           maxLength={MAX_TASK_LENGTH}
@@ -259,6 +278,9 @@ export function Scene0004({ t, locale, playing = true, seekCount = 0, onLive, st
         />
         <button type="submit" className={styles.submit}>{tx("Hand it in", "접수하기")}</button>
       </form>
+        );
+        return formTarget ? createPortal(form, formTarget) : form;
+      })()}
       {/* The same desk for keyboards and screen readers. */}
       {live && desk.length ? (
         <ul className={styles.access} aria-label={tx("Papers on the desk", "책상 위 서류")}>
