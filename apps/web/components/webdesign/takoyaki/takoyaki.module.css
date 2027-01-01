@@ -1,0 +1,425 @@
+/* 0017. An iron plate with ten moulds. Cells and the board must not get a transform or an
+   opacity of their own: an enlarged window climbs over the shade with z-index. */
+.app {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 18px 18px;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+  background: #2a2624;
+  color: #fff3dc;
+  font-family: "Avenir Next", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.count {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pips {
+  display: flex;
+  gap: 5px;
+}
+
+.pips i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #574d47;
+  transition: background 0.3s;
+}
+
+.fresh,
+.quiet {
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  padding: 0 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background: #ffcf5c;
+  color: #2a1a08;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fresh:active {
+  scale: 1.04 0.92;
+}
+
+.fresh > span:last-child {
+  position: relative;
+}
+
+.quiet {
+  background: #463e39;
+  color: #fff3dc;
+}
+
+.app button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.timer {
+  position: absolute;
+  inset: 0;
+  background: #ff8f3c;
+  transform-origin: left;
+  animation: timer linear both;
+}
+
+@keyframes timer {
+  from { transform: scaleX(0); }
+}
+
+.board {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cell[data-side="up"],
+.cell[data-side="down"] {
+  z-index: 2;
+}
+
+.cell[data-big] {
+  z-index: 20;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgb(16 12 10 / 0.82);
+  animation: appear 0.25s;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+/* The mould: a dark bowl with an oily rim. */
+.mould {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--d) * 1.08);
+  height: calc(var(--d) * 1.08);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #0e0c0b 0 52%, #1b1816 74%, #47403b 100%);
+  translate: -50% -50%;
+}
+
+.body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--d) * 0.97);
+  height: calc(var(--d) * 0.97);
+  margin: calc(var(--d) * -0.485) 0 0 calc(var(--d) * -0.485);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 30%, #f3c470 0, #d99238 45%, #ad661f 82%, #7c4413 100%);
+  pointer-events: none;
+}
+
+.flying {
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.flying > * {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* The ball, raw side up. */
+.dough {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, #fff1c9 0 8%, #f8d993 34%, #eebb62 66%, #c9822f 88%, #9a5a1c 100%);
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M3 3l22 22' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M3 3l22 22' stroke='%23777' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M24 24l12 12' stroke='%23d33a2c' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app:not([data-still]) .cell[data-side="raw"] .doughArt {
+  animation: simmer 1.6s var(--beat) ease-in-out infinite;
+}
+
+@keyframes simmer {
+  50% { transform: scale(1.03, 0.97) translateY(0.6px); }
+}
+
+.cell[data-side="raw"] .dough {
+  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), translate 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@media (hover: hover) {
+  .cell[data-side="raw"] .dough:hover {
+    scale: 1.04;
+    translate: 0 -4px;
+  }
+}
+
+.cell[data-side="raw"] .dough:active {
+  scale: 1.08 0.9;
+  translate: 0 4px;
+}
+
+.doughArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The same ball, turned over: a window in its own colour. */
+.window {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--frame);
+  color: #1d1512;
+}
+
+.flying .window {
+  transform: rotateX(180deg);
+}
+
+.picture {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #120e0c;
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--frame) 32%, #fff6e2);
+  color: var(--frame);
+}
+
+.art svg {
+  width: 34%;
+}
+
+.caption {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 4px 0 0 6px;
+}
+
+.caption p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption span {
+  margin-left: 7px;
+}
+
+.caption button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.caption button:hover {
+  background: rgb(255 255 255 / 0.35);
+}
+
+.caption svg {
+  width: 19px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cell[data-big] .caption {
+  height: 44px;
+}
+
+.cell[data-big] .caption p {
+  font-size: 16px;
+}
+
+.cell[data-big] .caption button {
+  width: 44px;
+  height: 38px;
+}
+
+/* Oil and toppings thrown out at take-off; steam after landing. */
+.splash,
+.steam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.splash i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: splash 0.72s calc(var(--wait) + 70ms) cubic-bezier(0.2, 0.7, 0.5, 1);
+}
+
+@keyframes splash {
+  0% { opacity: 1; transform: none; }
+  55% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.35), calc(var(--dy) * -0.5)) scale(0.5); }
+}
+
+/* Steam rises from the top edge of the window, never in front of the player. */
+.steam {
+  top: 0;
+  z-index: -1;
+}
+
+.steam i {
+  position: absolute;
+  bottom: -14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff3dc;
+  opacity: 0;
+  animation: steam 0.9s ease-out;
+}
+
+.steam i:nth-child(1) { left: -62px; }
+.steam i:nth-child(2) { left: -10px; animation-delay: 0.08s; }
+.steam i:nth-child(3) { left: 42px; animation-delay: 0.16s; }
+
+@keyframes steam {
+  0% { opacity: 0.5; transform: scale(0.5); }
+  100% { opacity: 0; transform: translateY(-34px) scale(1.5); }
+}
+
+@container (max-width: 620px) {
+  .bar { gap: 8px; }
+  .status { font-size: 14px; }
+  .pips { display: none; }
+  .fresh,
+  .quiet { padding: 0 14px; font-size: 14px; }
+  .caption span { display: none; }
+  .cell[data-big] .caption span { display: inline; }
+}
+
+@media (max-width: 620px) {
+  .app { padding: 8px 12px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app:not([data-still]) .cell[data-side="raw"] .doughArt,
+  .splash i,
+  .steam i,
+  .shade { animation: none; }
+  .timer { animation-timing-function: steps(9); }
+}

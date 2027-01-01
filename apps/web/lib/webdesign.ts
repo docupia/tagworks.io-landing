@@ -439,6 +439,33 @@ export const WEBDESIGNS: Webdesign[] = [
       ["In the calculator, change the number of people, the climate and how many kits are linked.", "계산기에서 사람 수, 사는 곳, 이어 쓰는 키트 수를 바꿔 보세요."],
     ],
   },
+  {
+    id: "0017",
+    title: ["Flip the algorithm", "알고리즘 뒤집기"],
+    summary: [
+      "Ten identical balls in an iron plate. Press one and it hops, turns over in the air like takoyaki and lands as a window with a video you didn't choose.",
+      "철판에 똑같은 공 열 개가 있어요. 누르면 타코야키처럼 팔딱 뛰어 뒤집히고, 내가 고르지 않은 영상이 나오는 창이 돼요.",
+    ],
+    made: "2027-01-01",
+    duration: 10,
+    poster: 0,
+    interactive: true,
+    layout: "desktop",
+    article: [
+      {
+        heading: ["Nothing to choose from", "고를 것이 없는 화면"],
+        paragraphs: [
+          ["A feed shows you more of what you already watched. Here every ball looks the same, so there is no thumbnail to pick and no title to judge. You find out what it is after you flip it.", "피드는 이미 본 것과 비슷한 것을 더 보여 줘요. 여기서는 공이 모두 똑같아서 고를 썸네일도, 따져 볼 제목도 없어요. 무엇인지는 뒤집은 다음에 알게 돼요."],
+          ["There are thirty videos, dealt ten at a time, and none repeats until all thirty have come up. YouTube plays them itself, and this page doesn't contact YouTube until you flip the first ball.", "영상은 30개이고 한 판에 10개씩 나와요. 30개가 다 나오기 전에는 겹치지 않아요. 영상은 유튜브가 직접 재생하고, 첫 공을 뒤집기 전에는 이 화면이 유튜브에 접속하지 않아요."],
+        ],
+      },
+    ],
+    controls: [
+      ["Press a ball to flip it. On a large screen the video plays right there, without sound.", "공을 누르면 뒤집혀요. 큰 화면에서는 그 자리에서 소리 없이 재생돼요."],
+      ["Enlarge a window to keep watching with sound. Press Esc or the dark area to go back.", "창을 크게 하면 소리와 함께 이어서 볼 수 있어요. Esc나 어두운 곳을 누르면 돌아가요."],
+      ["Flip all ten and a new plate comes by itself. Press New plate earlier and the open windows turn back over first.", "열 개를 다 뒤집으면 새 판이 저절로 나와요. 중간에 새 판 굽기를 누르면 열린 창이 모두 다시 뒤집힌 다음 바뀌어요."],
+    ],
+  },
 ];
 
 export function isWebdesignId(value: string) {

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { easeInOutCubic, easeOutBack, progress, seeded } from "../components/webdesign/motion";
+import { bigRect, gridFor, nextPlate, PLATE, VIDEOS } from "../components/webdesign/takoyaki/plate-plan";
 import { getWebdesign, isWebdesignId, parseStageTime, WEBDESIGNS } from "../lib/webdesign";
 
 test("web design experiments have unique four-digit ids, a scene and sane timing", () => {
@@ -616,5 +617,32 @@ test("0016: three people live from one kit, a fourth needs the reserve, a linked
 test("0016: more people never last longer", () => {
   for (const climate of ["humid", "mild", "dry"] as const) {
     for (let people = 1; people < 12; people++) assert.ok(household(people + 1, climate, 1).days <= household(people, climate, 1).days);
+  }
+});
+
+// 0017 — flip the algorithm: dealing the plates and sizing the windows
+test("0017: thirty videos come up once each before any repeats, and a new round starts with others", () => {
+  assert.equal(VIDEOS.length, 30);
+  assert.equal(new Set(VIDEOS.map((video) => video.id)).size, 30);
+  assert.ok(VIDEOS.every((video) => /^[\w-]{11}$/.test(video.id)));
+  const random = seeded(17);
+  let deal = nextPlate([], [], random);
+  const round = [deal.plate];
+  for (let i = 0; i < 2; i += 1) { deal = nextPlate(deal.rest, deal.plate, random); round.push(deal.plate); }
+  assert.equal(new Set(round.flat().map((video) => video.id)).size, 30);
+  const next = nextPlate(deal.rest, deal.plate, random);
+  assert.equal(next.plate.length, PLATE);
+  assert.ok(next.plate.every((video) => !deal.plate.includes(video)));
+  assert.equal(new Set([...next.plate, ...next.rest].map((video) => video.id)).size, 30);
+});
+
+test("0017: a player never goes into a window under 200×200, and the big window fits the screen", () => {
+  assert.equal(gridFor(1400, 650, 14).plays, true);
+  assert.equal(gridFor(1400, 650, 14).cols, 5);
+  const phone = gridFor(366, 620, 14);
+  assert.deepEqual([phone.cols, phone.rows, phone.plays], [2, 5, false]);
+  for (const [w, h] of [[1440, 740], [390, 700], [820, 1100]]) {
+    const big = bigRect(w, h, 12);
+    assert.ok(big.x >= 11.9 && big.y >= 11.9 && big.w > 200 && big.h > 200, `${w}×${h}`);
   }
 });

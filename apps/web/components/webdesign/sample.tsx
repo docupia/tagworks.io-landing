@@ -8,6 +8,7 @@ import { KineticShowcase } from "./kinetic/kinetic-showcase";
 import { OfficeOverlay } from "./office-overlay";
 import { TagworksDesktop } from "./os/desktop";
 import { WebdesignStage } from "./stage";
+import { Takoyaki } from "./takoyaki/takoyaki";
 import { StackedToon } from "./toon-scroll/stacked-toon";
 import { MatchaApp } from "@/components/matcha/matcha-app";
 import { SurvivalKit } from "@/components/survival-kit/survival-kit";
@@ -25,6 +26,7 @@ export function DesktopApp({ id, locale }: { id: string; locale: Locale }) {
     case "0014": return <StackedToon locale={locale} />;
     case "0015": return <MatchaApp locale={locale} framed />;
     case "0016": return <SurvivalKit locale={locale} />;
+    case "0017": return <Takoyaki locale={locale} />;
     default: return <TagworksDesktop locale={locale} />;
   }
 }
