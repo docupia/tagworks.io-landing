@@ -1,5 +1,5 @@
-// Opt-in account sync for Account Book and Health Routine: the API route, shared by
-// app/api/accountbook/sync and app/api/healthroutine/sync. Each app has its own
+// Opt-in account sync for Account Book, Health Routine and Subscriptions: the API route,
+// shared by app/api/{accountbook,healthroutine,subscriptions}/sync. Each app has its own
 // endpoint, table and database function; nothing here is shared with Notes.
 //
 // Only the signed-in account (checked by Supabase Auth on the server) is read or
@@ -58,6 +58,8 @@ export function createSyncRoute(app: SyncApp, validate: (id: string, data: unkno
       const rows = app === "accountbook"
         ? await sql<{ result: SyncResponse }[]>`
             select public.accountbook_sync(${user.id}::uuid, ${parsed.cursor}, ${sql.json(changes)}, ${SYNC_RECORD_LIMIT}, ${SYNC_PAGE_LIMIT}) as result`
+        : app === "subscriptions" ? await sql<{ result: SyncResponse }[]>`
+            select public.subscriptions_sync(${user.id}::uuid, ${parsed.cursor}, ${sql.json(changes)}, ${SYNC_RECORD_LIMIT}, ${SYNC_PAGE_LIMIT}) as result`
         : await sql<{ result: SyncResponse }[]>`
             select public.healthroutine_sync(${user.id}::uuid, ${parsed.cursor}, ${sql.json(changes)}, ${SYNC_RECORD_LIMIT}, ${SYNC_PAGE_LIMIT}) as result`;
       const result = rows[0]?.result;

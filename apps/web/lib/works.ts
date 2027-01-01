@@ -6,7 +6,7 @@
 
 import { tagKey } from "./blog-pillars";
 
-export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine" | "workalone" | "webdesign";
+export type WorkSlug = "hosting" | "notes" | "bambooecho" | "accountbook" | "healthroutine" | "workalone" | "webdesign" | "subscriptions" | "healthrecord";
 type Copy = [english: string, korean: string];
 
 /** Released (running for real users), beta (usable, still changing), experiment (a try-out). */
@@ -274,10 +274,66 @@ export const WORKS: Work[] = [
     ],
     open: ["See the experiments", "실험 보러 가기"],
   },
+  {
+    // Beta since 2027-01-01: what every subscription costs, what is charged next, and which to cancel.
+    slug: "subscriptions",
+    name: "TagWorks Subscriptions",
+    href: "/subscriptions",
+    status: "beta",
+    kind: "app",
+    tags: ["만들기", "구독", "돈관리"],
+    home: false,
+    art: { from: "#155e75", to: "#0891b2", mark: "↻" },
+    started: "2027-01",
+    summary: [
+      "See what all your subscriptions cost, what gets charged next, and which ones are worth cancelling.",
+      "구독료가 모두 얼마인지, 다음에 무엇이 결제되는지, 어떤 구독을 해지하면 좋을지 한눈에 봐요.",
+    ],
+    why: [
+      "Video, music, and now a handful of AI and developer services: each one is small, so nobody adds them up. I kept paying for things I no longer used. This app puts them in one list and points at the ones to look at first.",
+      "영상, 음악에 이제는 AI와 개발 서비스까지. 하나하나는 작은 돈이라 다 더해 보지 않게 돼요. 저도 안 쓰는 서비스에 계속 돈을 내고 있었어요. 그래서 한 목록에 모으고, 먼저 살펴볼 구독을 짚어 주는 앱을 만들었어요.",
+    ],
+    features: [
+      ["One total for a month and a year, even when charges come in different currencies.", "통화가 달라도 한 달, 1년 합계를 한 번에 봐요."],
+      ["Suggests what to cancel, with the reason: unused, overlapping, or a free trial about to turn paid.", "안 쓰는 구독, 겹치는 구독, 곧 유료로 바뀌는 무료 체험을 이유와 함께 해지 후보로 보여 줘요."],
+      ["Paste a card statement to find subscriptions you forgot. The text is read in your browser and never saved or sent.", "카드 명세서를 붙여 넣으면 잊고 있던 구독을 찾아요. 내용은 브라우저에서만 읽고 저장하거나 보내지 않아요."],
+      ["No account needed, with a backup file to export. Log in to sync your list across devices if you want.", "계정 없이 쓰고 백업 파일로 내보낼 수 있어요. 원하면 로그인해서 여러 기기에서 목록을 동기화해요."],
+    ],
+    open: ["Open Subscriptions", "구독 관리 열기"],
+    everyday: ["Find subscriptions to cancel", "해지할 구독 찾기"],
+  },
+  {
+    // Beta since 2027-01-01. Device only, on purpose (see app/healthrecord/page.tsx).
+    slug: "healthrecord",
+    name: "TagWorks Health Record",
+    href: "/healthrecord",
+    status: "beta",
+    kind: "app",
+    tags: ["만들기", "건강", "기록"],
+    home: false,
+    art: { from: "#115e59", to: "#0d9488", mark: "✚" },
+    started: "2027-01",
+    summary: [
+      "Keep your illnesses, injuries, operations and allergies in one place, with a summary ready to show a doctor.",
+      "질병, 부상, 수술, 알레르기 이력을 한곳에 적어 두고, 병원에서 보여 줄 요약을 바로 꺼내요.",
+    ],
+    why: [
+      "At the clinic I could never say exactly when something started or what I took last time. So this app keeps each illness or injury with its own timeline, and turns it all into one page when someone asks.",
+      "병원에 가면 언제부터 아팠는지, 지난번에 무슨 약을 먹었는지 정확히 말하지 못했어요. 그래서 병이나 부상마다 경과를 이어서 적고, 필요할 때 한 장으로 모아 주는 앱을 만들었어요.",
+    ],
+    features: [
+      ["Record each illness, injury, operation or allergy. Just the year is enough for old ones.", "질병, 부상, 수술, 알레르기를 각각 기록해요. 오래된 일은 연도만 적어도 돼요."],
+      ["Add visits, symptoms, tests and medicines to its timeline, and search all of it.", "진료, 증상, 검사, 약을 경과로 이어 적고 전체에서 검색해요."],
+      ["Copy a one-page summary for the doctor: allergies, current conditions, medicines and operations.", "알레르기, 치료 중인 병, 먹는 약, 수술 이력을 한 장으로 모아 복사해요."],
+      ["Records stay in your browser and are never sent to a server. It records only; it doesn't diagnose.", "기록은 내 브라우저에만 저장되고 서버로 보내지 않아요. 기록만 도울 뿐 진단은 하지 않아요."],
+    ],
+    open: ["Open Health Record", "건강 이력 열기"],
+    everyday: ["Keep your health history", "아팠던 기록 남기기"],
+  },
 ];
 
 /** /everyday-apps: apps people can use today, in this order. Same WORKS entries as Labs. */
-export const EVERYDAY_APP_SLUGS: WorkSlug[] = ["notes", "accountbook", "healthroutine", "workalone"];
+export const EVERYDAY_APP_SLUGS: WorkSlug[] = ["notes", "accountbook", "healthroutine", "subscriptions", "healthrecord", "workalone"];
 
 export function everydayApps(): Work[] {
   return EVERYDAY_APP_SLUGS.map((slug) => WORKS.find((work) => work.slug === slug)).filter((work): work is Work => Boolean(work?.everyday));

@@ -10,7 +10,7 @@ import home from "../brand-home.module.css";
 import labs from "../labs/labs.module.css";
 import { OG_IMAGES } from "@/lib/seo";
 
-// Everyday Apps (2026-12-16): the apps people can use today (Notes, Account Book, Health Routine),
+// Everyday Apps (2026-12-16): the apps people can use today (Notes, Account Book, Health Routine…),
 // each card opening the app itself. Same WORKS data as Labs, so a beta reads the same in both places.
 // Labs keeps everything, including experiments and works in progress.
 
@@ -19,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const tx = (english: string, korean: string) => text(locale, english, korean);
   const title = tx("Everyday Apps — small tools for everyday life | TagWorks", "생활 앱 | TagWorks");
   const description = tx(
-    "Take notes, track spending, and stay on top of your routines. TagWorks Notes, Account Book and Health Routine, free to use in your browser.",
-    "메모하고, 지출을 관리하고, 매일의 루틴을 챙기세요. TagWorks Notes, 가계부, 건강루틴 관리기를 브라우저에서 무료로 써 보세요.",
+    "Take notes, track spending and subscriptions, and keep up with your routines and health records. Free to use in your browser.",
+    "메모, 지출과 구독료, 매일의 루틴과 건강 이력까지. 브라우저에서 무료로 써 보세요.",
   );
   return {
     title: { absolute: title },

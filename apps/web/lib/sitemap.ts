@@ -13,7 +13,7 @@ import { WORKS } from "./works";
 export const SITE_ORIGIN = "https://tagworks.io";
 
 /** When the site's page structure last changed (home, Labs, Hosting outline…). */
-export const SITE_UPDATED = "2026-12-18";
+export const SITE_UPDATED = "2027-01-01";
 
 export interface SitemapEntry { path: string; lastmod: string }
 

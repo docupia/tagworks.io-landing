@@ -1,4 +1,4 @@
-// Opt-in account sync for the small everyday apps (Account Book, Health Routine):
+// Opt-in account sync for the small everyday apps (Account Book, Health Routine, Subscriptions):
 // pure rules shared by the browser and the server, kept free of React and storage.
 //
 // Each app keeps its whole state in the browser as before. For sync, the state is
@@ -11,9 +11,10 @@
 //
 // Notes keeps its own sync (lib/notes/sync.ts); these apps never share its data,
 // endpoint or tables, nor each other's. The database side is
-// supabase/migrations/202612170001_accountbook_healthroutine_sync.sql.
+// supabase/migrations/202612170001_accountbook_healthroutine_sync.sql and
+// 202701010001_subscriptions_sync.sql.
 
-export const SYNC_APPS = ["accountbook", "healthroutine"] as const;
+export const SYNC_APPS = ["accountbook", "healthroutine", "subscriptions"] as const;
 export type SyncApp = (typeof SYNC_APPS)[number];
 
 /** Changes per request (the database function refuses more than 200). */

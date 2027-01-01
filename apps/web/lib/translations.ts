@@ -1,4 +1,5 @@
 import { PLAN_TRANSLATIONS } from "./translations-plans";
+import { EVERYDAY_TRANSLATIONS } from "./translations-everyday";
 import { WEBSITE_REQUEST_TRANSLATIONS } from "./translations-website-request";
 
 type TranslationLocale = "ja" | "es" | "de" | "zh";
@@ -7,6 +8,7 @@ export type Translation = [japanese: string, spanish: string, german: string, ch
 const translations: Record<string, Translation> = {
   ...PLAN_TRANSLATIONS,
   ...WEBSITE_REQUEST_TRANSLATIONS,
+  ...EVERYDAY_TRANSLATIONS,
   // Home page (2026-11 simplified layout)
   "Free forever for your first link": ["最初のリンクはずっと無料", "Tu primer enlace, gratis para siempre", "Dein erster Link bleibt kostenlos", "第一个链接永久免费"],
   "Turn AI-made pages into links. See who clicks.": ["AIで作ったページをリンクに。誰がクリックしたかまで。", "Convierte páginas creadas con IA en enlaces. Descubre quién hace clic.", "Mach KI-Seiten zu Links. Sieh, wer klickt.", "把 AI 制作的页面变成链接，还能看到谁点击了。"],
@@ -363,7 +365,6 @@ const translations: Record<string, Translation> = {
   "Publish an HTML page": ["HTMLページを公開する", "Publica una página HTML", "Eine HTML-Seite veröffentlichen", "发布 HTML 页面"],
   "All everyday apps": ["毎日のアプリをすべて見る", "Todas las apps cotidianas", "Alle Alltags-Apps", "全部日常应用"],
   "Everyday Apps — small tools for everyday life | TagWorks": ["毎日のアプリ | TagWorks", "Apps cotidianas — pequeñas herramientas para la vida diaria | TagWorks", "Alltags-Apps — kleine Werkzeuge für den Alltag | TagWorks", "日常应用 | TagWorks"],
-  "Take notes, track spending, and stay on top of your routines. TagWorks Notes, Account Book and Health Routine, free to use in your browser.": ["メモ、支出管理、毎日のルーティン。TagWorks Notes、家計簿、健康ルーティンをブラウザで無料で使えます。", "Toma notas, controla tus gastos y mantén tus rutinas. TagWorks Notes, Account Book y Health Routine, gratis en tu navegador.", "Notizen, Ausgaben und tägliche Routinen. TagWorks Notes, Account Book und Health Routine, kostenlos im Browser.", "记笔记、管理开支、坚持日常习惯。TagWorks Notes、记账本和健康习惯，可在浏览器中免费使用。"],
   "Looking for betas and experiments?": ["ベータ版や実験中のアプリをお探しですか？", "¿Buscas betas y experimentos?", "Auf der Suche nach Betas und Experimenten?", "想看测试版和实验项目？"],
   "See everything in Labs": ["ラボですべて見る", "Ver todo en Labs", "Alles in den Labs ansehen", "在实验室查看全部"],
   "About": ["紹介", "Acerca de", "Info", "介绍"],

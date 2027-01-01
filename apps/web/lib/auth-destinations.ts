@@ -16,6 +16,7 @@ export const CARRIED_DESTINATIONS = {
   // Account sync in the everyday apps (opt-in, from each app's settings).
   "/accountbook": "accountbook",
   "/healthroutine": "healthroutine",
+  "/subscriptions": "subscriptions",
 } as const;
 
 /**
